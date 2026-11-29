@@ -59,11 +59,11 @@ type Response struct {
 
 // DeprecationNotice is what the deprecation handler receives (see [WithDeprecationHandler]).
 type DeprecationNotice struct {
-	// OperationID is the operation answered with a deprecated behavior: listProducts.
+	// OperationID is the operation answered with a deprecated behavior: listArticles.
 	OperationID string
 	// Method is its HTTP method.
 	Method string
-	// Path is its path template: /organizations/{id}/products.
+	// Path is its path template: /organizations/{id}/articles.
 	Path string
 	// APIVersion is the Myle-API-Version the client sent.
 	APIVersion string

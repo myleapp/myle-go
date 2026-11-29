@@ -10,20 +10,200 @@ import "context"
 //
 // Reach it as client.Organization("organization_…").DeliveryNotes.
 type DeliveryNotesService struct {
+	// StatusHistory — /organizations/{id}/delivery-notes/{deliveryNoteId}/status-history.
+	StatusHistory *DeliveryNoteStatusHistoryService
+
 	core           *clientCore
 	organizationID string
 }
 
 func newDeliveryNotesService(core *clientCore, organizationID string) *DeliveryNotesService {
 	s := &DeliveryNotesService{core: core, organizationID: organizationID}
+	s.StatusHistory = newDeliveryNoteStatusHistoryService(core, organizationID)
 	return s
+}
+
+// List — List the delivery notes.
+//
+// Returns the organization's delivery notes the caller can see (its tag scope applies), deleted ones never,
+// filtered and sorted, one page at a time. For a synchronization: updatedAfter with the largest updatedAt already
+// seen, sort updatedAt.
+//
+// GET /organizations/{id}/delivery-notes · requires DELIVERYFORMS_LIST.
+//
+// It answers a *Paginator (a page of delivery notes): range over All() for every item, page after page; FirstPage
+// for one page; CollectMax for the first ones. Nothing is sent until then.
+//
+// Errors worth handling (errors.As):
+//
+//   - *CoreModuleRequiredError (402 core.module-required): The organization's plan or settings lack the module this
+//     operation belongs to.
+//   - *AuthRightMissingError (403 auth.right.missing): The caller lacks the right this operation requires in this
+//     organization.
+//   - *CoreNotFoundError (404 core.not-found): What the path names does not exist, or the caller cannot see it (the
+//     same answer for both).
+//   - *CoreValidationFailedError (422 core.validation-failed): Fields of the request are invalid.
+//
+// Example:
+//
+//	org := client.Organization("organization_…")
+//	for deliveryNote, err := range org.DeliveryNotes.List(ctx, &myle.DeliveryNoteListParams{Status: []myle.DeliveryNoteListStatus{myle.DeliveryNoteListStatusWaitingForInvoicing}}).All() {
+//		if err != nil {
+//			return err
+//		}
+//		fmt.Println(deliveryNote.ID)
+//	}
+func (s *DeliveryNotesService) List(ctx context.Context, params *DeliveryNoteListParams, opts ...RequestOption) *Paginator[DeliveryNote] {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/delivery-notes"
+	op := &operation{id: "listDeliveryNotes", method: "GET", pathTemplate: "/organizations/{id}/delivery-notes", retrySafe: true}
+	return newPaginator[DeliveryNote](ctx, s.core, op, path, params.query(), nil, true, opts)
+}
+
+// Create — Create a delivery note.
+//
+// Records goods handed to a customer, as from the web app: a delivery note born WAITING_FOR_INVOICING with its
+// number (a delivery note has no draft). A line naming a stock (one of the organization's stocks of its article,
+// 422 otherwise) and a lot writes the stock movement the goods leave by; a lot blocked, by hand or by a recall, no
+// longer leaves (409 delivery-notes.delivery-note.lot-blocked). Without DELIVERYFORMS_CUSTOMIZE_PRICE, lines take
+// their catalog price. The organization is notified, its webhooks called, the note published to the customer's
+// linked organization if any, and mailed at once to the customer's addresses marked « Bon de livraison » (the
+// company's emailAddresses with DELIVERY_NOTE among their purposes), as the web app does. Billed later: alone (POST
+// …/invoice), with others (POST …/batch-invoice), or by the nightly invoicing as the customer's invoicing period
+// says. Send an Idempotency-Key to retry safely.
+//
+// POST /organizations/{id}/delivery-notes · requires DELIVERYFORMS_CREATE.
+//
+// Safe to retry: an Idempotency-Key is generated for the call and reused by its retries (give your own with
+// myle.IdempotencyKey).
+//
+// It answers the new delivery note. It carries its ETag().
+//
+// Errors worth handling (errors.As):
+//
+//   - *CoreModuleRequiredError (402 core.module-required): The organization's plan or settings lack the module this
+//     operation belongs to.
+//   - *CoreSubscriptionRequiredError (402 core.subscription-required): The organization has no active paid
+//     subscription: it is read-only, it can read and export but not write.
+//   - *AuthRightMissingError (403 auth.right.missing): The caller lacks the right this operation requires in this
+//     organization.
+//   - *CoreNotFoundError (404 core.not-found): What the path names does not exist, or the caller cannot see it (the
+//     same answer for both).
+//   - *DeliveryNoteDeliveryNoteLotBlockedError (409 delivery-notes.delivery-note.lot-blocked): A line takes stock
+//     out of a lot that is blocked (by hand, or by a recall): a blocked lot no longer leaves the stock, on no
+//     delivery note. Unblock the lot, or choose another one. Nothing was written.
+//   - *CoreValidationFailedError (422 core.validation-failed): Fields of the request are invalid.
+//   - *CoreIdempotencyKeyReusedError (422 core.idempotency-key-reused): This Idempotency-Key was already used for a
+//     request with another body.
+//   - *DeliveryNoteDeliveryNoteForeignArticleError (422 delivery-notes.delivery-note.foreign-article): A line names
+//     an article of another organization: nothing was written.
+//   - *DeliveryNoteDeliveryNoteOutOfScopeReferenceError (422 delivery-notes.delivery-note.out-of-scope-reference):
+//     The delivery note references a customer or articles outside the caller's tag scope: nothing was written.
+//
+// Example:
+//
+//	org := client.Organization("organization_…")
+//	deliveryNote, err := org.DeliveryNotes.Create(ctx, &myle.DeliveryNoteCreateParams{CompanyID: "company_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f", Lines: []myle.DeliveryNoteLineInput{{Name: "name", Quantity: "20", UnitPrice: myle.Money{Amount: "12.50", Currency: "EUR"}, VatRate: "20"}}})
+//	if err != nil {
+//		return err
+//	}
+//	fmt.Println(deliveryNote.ID, deliveryNote.ETag())
+func (s *DeliveryNotesService) Create(ctx context.Context, params *DeliveryNoteCreateParams, opts ...RequestOption) (*DeliveryNote, error) {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/delivery-notes"
+	op := &operation{id: "createDeliveryNote", method: "POST", pathTemplate: "/organizations/{id}/delivery-notes", idempotent: true, retrySafe: true, contentType: "application/json"}
+	return call[DeliveryNote](ctx, s.core, op, path, nil, bodyOf(params), opts)
+}
+
+// ListTags — List the delivery notes' tags.
+//
+// Returns the tags the organization's delivery notes carry, sorted: the values a tag filter of the list can take.
+// For a tag-scoped caller, only the tags of the notes in its scope. All of them at once: nextCursor is never
+// present.
+//
+// GET /organizations/{id}/delivery-notes/tags · requires DELIVERYFORMS_LIST.
+//
+// It answers a *Paginator over a single page (the tags, sorted). Nothing is sent until you iterate.
+//
+// Errors worth handling (errors.As):
+//
+//   - *CoreModuleRequiredError (402 core.module-required): The organization's plan or settings lack the module this
+//     operation belongs to.
+//   - *AuthRightMissingError (403 auth.right.missing): The caller lacks the right this operation requires in this
+//     organization.
+//   - *CoreNotFoundError (404 core.not-found): What the path names does not exist, or the caller cannot see it (the
+//     same answer for both).
+//
+// Example:
+//
+//	org := client.Organization("organization_…")
+//	for tag, err := range org.DeliveryNotes.ListTags(ctx).All() {
+//		if err != nil {
+//			return err
+//		}
+//		fmt.Println(tag)
+//	}
+func (s *DeliveryNotesService) ListTags(ctx context.Context, opts ...RequestOption) *Paginator[string] {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/delivery-notes/tags"
+	op := &operation{id: "listDeliveryNoteTags", method: "GET", pathTemplate: "/organizations/{id}/delivery-notes/tags", retrySafe: true}
+	return newPaginator[string](ctx, s.core, op, path, nil, nil, false, opts)
+}
+
+// BatchInvoice — Bill several delivery notes: one invoice per customer.
+//
+// Bills several delivery notes at once, as « Facturer » on the web app's list: one invoice per customer, holding
+// its notes' lines, each made as POST …/invoice makes one (VALIDATED, numbered, sent and booked), the notes
+// INVOICED. At most 1000 ids, each answered once. The answer is one result per id, in the order sent: SUCCEEDED
+// with createdId, the invoice that billed it (shared by the notes of one customer), or FAILED with its error
+// (core.not-found for unknown, deleted, outside the caller's tag scope;
+// delivery-notes.delivery-note.already-invoiced, .billed-with-order, .deposit-draft-pending;
+// core.plan-limit-reached once the plan's invoices of the month ran out on the way, the notes left waiting), the
+// others billed all the same. Counts in the plan's invoices per month (402 once reached before any). Send an
+// Idempotency-Key to retry safely.
+//
+// POST /organizations/{id}/delivery-notes/batch-invoice · requires DELIVERYFORMS_TRANSFORM_TO_INVOICE.
+//
+// Safe to retry: an Idempotency-Key is generated for the call and reused by its retries (give your own with
+// myle.IdempotencyKey).
+//
+// It answers a *Paginator over a single page (the result per delivery note, with the invoice that billed it).
+// Nothing is sent until you iterate.
+//
+// Errors worth handling (errors.As):
+//
+//   - *CoreModuleRequiredError (402 core.module-required): The organization's plan or settings lack the module this
+//     operation belongs to.
+//   - *CoreSubscriptionRequiredError (402 core.subscription-required): The organization has no active paid
+//     subscription: it is read-only, it can read and export but not write.
+//   - *CorePlanLimitReachedError (402 core.plan-limit-reached): The organization's plan allows no more of what this
+//     operation creates.
+//   - *AuthRightMissingError (403 auth.right.missing): The caller lacks the right this operation requires in this
+//     organization.
+//   - *CoreNotFoundError (404 core.not-found): What the path names does not exist, or the caller cannot see it (the
+//     same answer for both).
+//   - *CoreValidationFailedError (422 core.validation-failed): Fields of the request are invalid.
+//   - *CoreIdempotencyKeyReusedError (422 core.idempotency-key-reused): This Idempotency-Key was already used for a
+//     request with another body.
+//
+// Example:
+//
+//	org := client.Organization("organization_…")
+//	for itemResultWithCreatedID, err := range org.DeliveryNotes.BatchInvoice(ctx, &myle.DeliveryNoteBatchInvoiceParams{IDs: []string{"ids"}}).All() {
+//		if err != nil {
+//			return err
+//		}
+//		fmt.Println(itemResultWithCreatedID.ID)
+//	}
+func (s *DeliveryNotesService) BatchInvoice(ctx context.Context, params *DeliveryNoteBatchInvoiceParams, opts ...RequestOption) *Paginator[ItemResultWithCreatedID] {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/delivery-notes/batch-invoice"
+	op := &operation{id: "batchInvoiceDeliveryNotes", method: "POST", pathTemplate: "/organizations/{id}/delivery-notes/batch-invoice", idempotent: true, retrySafe: true, contentType: "application/json"}
+	return newPaginator[ItemResultWithCreatedID](ctx, s.core, op, path, nil, bodyOf(params), false, opts)
 }
 
 // Get — Get a delivery note.
 //
-// Returns a delivery note the caller can see — one an order's delivery made (POST …/orders/{orderId}/deliver), or
-// any other —; one outside its tag scope, deleted or unknown is a 404. The rest of the delivery notes comes with
-// their own lot.
+// Returns a delivery note the caller can see; one outside its tag scope, deleted or unknown is a 404. As JSON by
+// default; with Accept: application/pdf, its PDF (the delivery note Myle prints and sends).
+//
+// The file answers have their own method: DeliveryNotesService.DownloadPDF.
 //
 // GET /organizations/{id}/delivery-notes/{deliveryNoteId} · requires DELIVERYFORMS_LIST.
 //
@@ -50,4 +230,376 @@ func (s *DeliveryNotesService) Get(ctx context.Context, deliveryNoteID string, o
 	path := "/organizations/" + pathEscape(s.organizationID) + "/delivery-notes/" + pathEscape(deliveryNoteID)
 	op := &operation{id: "getDeliveryNote", method: "GET", pathTemplate: "/organizations/{id}/delivery-notes/{deliveryNoteId}", retrySafe: true}
 	return call[DeliveryNote](ctx, s.core, op, path, nil, nil, opts)
+}
+
+// DownloadPDF — Get a delivery note as a PDF file.
+//
+// Returns a delivery note the caller can see; one outside its tag scope, deleted or unknown is a 404. As JSON by
+// default; with Accept: application/pdf, its PDF (the delivery note Myle prints and sends).
+//
+// GET /organizations/{id}/delivery-notes/{deliveryNoteId} · requires DELIVERYFORMS_LIST, with Accept:
+// application/pdf.
+//
+// It answers a *FileDownload: the bytes as received (Data, never decoded), Filename (from Content-Disposition, ""
+// when none), ContentType and the Response; Save(path) writes it. An error answer is JSON as for any call, returned
+// as the type of its code.
+//
+// Errors worth handling (errors.As):
+//
+//   - *CoreModuleRequiredError (402 core.module-required): The organization's plan or settings lack the module this
+//     operation belongs to.
+//   - *AuthRightMissingError (403 auth.right.missing): The caller lacks the right this operation requires in this
+//     organization.
+//   - *CoreNotFoundError (404 core.not-found): What the path names does not exist, or the caller cannot see it (the
+//     same answer for both).
+//
+// Example:
+//
+//	org := client.Organization("organization_…")
+//	file, err := org.DeliveryNotes.DownloadPDF(ctx, "deliveryNote_…")
+//	if err != nil {
+//		return err
+//	}
+//	if err := file.Save(cmp.Or(file.Filename, "delivery-note.pdf")); err != nil {
+//		return err
+//	}
+func (s *DeliveryNotesService) DownloadPDF(ctx context.Context, deliveryNoteID string, opts ...RequestOption) (*FileDownload, error) {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/delivery-notes/" + pathEscape(deliveryNoteID)
+	op := &operation{id: "getDeliveryNote", method: "GET", pathTemplate: "/organizations/{id}/delivery-notes/{deliveryNoteId}", retrySafe: true}
+	return callFile(ctx, s.core, op, path, nil, nil, "application/pdf", opts)
+}
+
+// Delete — Delete a delivery note.
+//
+// Deletes a delivery note, as the web app does: not an INVOICED one (409: credit its invoice). Its stock movements
+// are cancelled (the goods are back in stock), the order it was made from goes back to WAITING_FOR_DELIVERY and
+// both are unlinked, a copy published at the customer's linked organization is reversed. With If-Match, refused
+// (412) if the note changed since it was read.
+//
+// DELETE /organizations/{id}/delivery-notes/{deliveryNoteId} · requires DELIVERYFORMS_DELETE.
+//
+// Pass myle.IfMatch(resource) to change only the version you read: if it changed since, the call fails with
+// *CorePreconditionFailedError (412) and changes nothing.
+//
+// It answers nil once done (the delivery note is deleted).
+//
+// Errors worth handling (errors.As):
+//
+//   - *CoreModuleRequiredError (402 core.module-required): The organization's plan or settings lack the module this
+//     operation belongs to.
+//   - *CoreSubscriptionRequiredError (402 core.subscription-required): The organization has no active paid
+//     subscription: it is read-only, it can read and export but not write.
+//   - *AuthRightMissingError (403 auth.right.missing): The caller lacks the right this operation requires in this
+//     organization.
+//   - *CoreNotFoundError (404 core.not-found): What the path names does not exist, or the caller cannot see it (the
+//     same answer for both).
+//   - *DeliveryNoteDeliveryNoteNotDeletableError (409 delivery-notes.delivery-note.not-deletable): A billed
+//     delivery note is never deleted: its invoice carries a legal number (credit the invoice instead). Nothing was
+//     deleted.
+//   - *CorePreconditionFailedError (412 core.precondition-failed): The If-Match sent is stale: the resource has
+//     changed since.
+//
+// Example:
+//
+//	org := client.Organization("organization_…")
+//	deliveryNote, err := org.DeliveryNotes.Get(ctx, "deliveryNote_…")
+//	if err != nil {
+//		return err
+//	}
+//	err = org.DeliveryNotes.Delete(ctx, "deliveryNote_…", myle.IfMatch(deliveryNote))
+//	if err != nil {
+//		return err
+//	}
+func (s *DeliveryNotesService) Delete(ctx context.Context, deliveryNoteID string, opts ...RequestOption) error {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/delivery-notes/" + pathEscape(deliveryNoteID)
+	op := &operation{id: "deleteDeliveryNote", method: "DELETE", pathTemplate: "/organizations/{id}/delivery-notes/{deliveryNoteId}", conditional: true, retrySafe: true}
+	return callEmpty(ctx, s.core, op, path, nil, nil, opts)
+}
+
+// Update — Change a delivery note.
+//
+// Changes the members sent (a JSON merge patch): its date (its order's delivery date follows, and a published copy
+// at the customer's linked organization is updated) and its tags, whatever its status, as the web app does. Its
+// lines, customer and description: POST …/edit. A patch that changes nothing writes nothing. With If-Match, refused
+// (412) if the note changed since it was read.
+//
+// PATCH /organizations/{id}/delivery-notes/{deliveryNoteId} · requires DELIVERYFORMS_PATCH.
+//
+// Pass myle.IfMatch(resource) to change only the version you read: if it changed since, the call fails with
+// *CorePreconditionFailedError (412) and changes nothing.
+//
+// A member of params left out is unchanged; myle.Null clears it.
+//
+// It answers the delivery note, changed. It carries its ETag().
+//
+// Errors worth handling (errors.As):
+//
+//   - *CoreModuleRequiredError (402 core.module-required): The organization's plan or settings lack the module this
+//     operation belongs to.
+//   - *CoreSubscriptionRequiredError (402 core.subscription-required): The organization has no active paid
+//     subscription: it is read-only, it can read and export but not write.
+//   - *AuthRightMissingError (403 auth.right.missing): The caller lacks the right this operation requires in this
+//     organization.
+//   - *CoreNotFoundError (404 core.not-found): What the path names does not exist, or the caller cannot see it (the
+//     same answer for both).
+//   - *CorePreconditionFailedError (412 core.precondition-failed): The If-Match sent is stale: the resource has
+//     changed since.
+//   - *CoreValidationFailedError (422 core.validation-failed): Fields of the request are invalid.
+//
+// Example:
+//
+//	org := client.Organization("organization_…")
+//	deliveryNote, err := org.DeliveryNotes.Get(ctx, "deliveryNote_…")
+//	if err != nil {
+//		return err
+//	}
+//	updated, err := org.DeliveryNotes.Update(ctx, "deliveryNote_…", &myle.DeliveryNoteUpdateParams{DeliveryDate: myle.String("2026-11-21")}, myle.IfMatch(deliveryNote))
+//	if err != nil {
+//		return err
+//	}
+//	fmt.Println(updated.ETag())
+func (s *DeliveryNotesService) Update(ctx context.Context, deliveryNoteID string, params *DeliveryNoteUpdateParams, opts ...RequestOption) (*DeliveryNote, error) {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/delivery-notes/" + pathEscape(deliveryNoteID)
+	op := &operation{id: "updateDeliveryNote", method: "PATCH", pathTemplate: "/organizations/{id}/delivery-notes/{deliveryNoteId}", conditional: true, contentType: "application/merge-patch+json"}
+	return call[DeliveryNote](ctx, s.core, op, path, nil, bodyOf(params), opts)
+}
+
+// GetNeighbors — Get a delivery note's neighbors in the list.
+//
+// Returns the delivery notes right before and right after this one in the list read with the same filters and sort
+// (the list's query parameters, without limit, cursor and includeTotal): next is the first note of the page that
+// follows a page ending on this one, previous the one before it in that order. Each is null at an end of the list,
+// and both are null when the filters leave the note out of it. The note must be one the caller can see (404
+// otherwise); its tag scope applies to the neighbors too.
+//
+// GET /organizations/{id}/delivery-notes/{deliveryNoteId}/neighbors · requires DELIVERYFORMS_LIST.
+//
+// It answers the delivery note's neighbors.
+//
+// Errors worth handling (errors.As):
+//
+//   - *CoreModuleRequiredError (402 core.module-required): The organization's plan or settings lack the module this
+//     operation belongs to.
+//   - *AuthRightMissingError (403 auth.right.missing): The caller lacks the right this operation requires in this
+//     organization.
+//   - *CoreNotFoundError (404 core.not-found): What the path names does not exist, or the caller cannot see it (the
+//     same answer for both).
+//   - *CoreValidationFailedError (422 core.validation-failed): Fields of the request are invalid.
+//
+// Example:
+//
+//	org := client.Organization("organization_…")
+//	deliveryNoteNeighbors, err := org.DeliveryNotes.GetNeighbors(ctx, "deliveryNote_…", nil)
+//	if err != nil {
+//		return err
+//	}
+//	fmt.Println(deliveryNoteNeighbors)
+func (s *DeliveryNotesService) GetNeighbors(ctx context.Context, deliveryNoteID string, params *DeliveryNoteGetNeighborsParams, opts ...RequestOption) (*DeliveryNoteNeighbors, error) {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/delivery-notes/" + pathEscape(deliveryNoteID) + "/neighbors"
+	op := &operation{id: "getDeliveryNoteNeighbors", method: "GET", pathTemplate: "/organizations/{id}/delivery-notes/{deliveryNoteId}/neighbors", retrySafe: true}
+	return call[DeliveryNoteNeighbors](ctx, s.core, op, path, params.query(), nil, opts)
+}
+
+// Edit — Change a delivery note's lines, customer, date or description.
+//
+// Changes what a delivery note holds, as « Modifier » in the web app: its lines (the whole list: add, change,
+// remove and reorder them in one write), its customer and address, its date, its description; an absent member is
+// unchanged. Only while it waits for its invoice and has not left the organization: not mailed (the creation mails
+// it when the customer has an address marked « Bon de livraison »), shared, signed, published to the customer's
+// linked organization, not made from an order and having moved no stock (GET …/editability says; 409
+// delivery-notes.delivery-note.not-editable otherwise). The write replays the creation: the price customization
+// guard (a line kept as it was keeps its price), the tenant and tag scope guards, the stocks and lots of the lines
+// (their movements written), a new customer's name, address and legal details. Without lines, the stored lines are
+// kept as they are; for a new customer, a line kept as it was at the previous customer's tariff takes the new
+// customer's. A body that changes nothing writes nothing. With If-Match, refused (412) if the delivery note changed
+// since it was read. Send an Idempotency-Key to retry safely.
+//
+// POST /organizations/{id}/delivery-notes/{deliveryNoteId}/edit · requires DELIVERYFORMS_PATCH.
+//
+// Safe to retry: an Idempotency-Key is generated for the call and reused by its retries (give your own with
+// myle.IdempotencyKey).
+//
+// Pass myle.IfMatch(resource) to change only the version you read: if it changed since, the call fails with
+// *CorePreconditionFailedError (412) and changes nothing.
+//
+// It answers the delivery note, changed. It carries its ETag().
+//
+// Errors worth handling (errors.As):
+//
+//   - *CoreModuleRequiredError (402 core.module-required): The organization's plan or settings lack the module this
+//     operation belongs to.
+//   - *CoreSubscriptionRequiredError (402 core.subscription-required): The organization has no active paid
+//     subscription: it is read-only, it can read and export but not write.
+//   - *AuthRightMissingError (403 auth.right.missing): The caller lacks the right this operation requires in this
+//     organization.
+//   - *CoreNotFoundError (404 core.not-found): What the path names does not exist, or the caller cannot see it (the
+//     same answer for both).
+//   - *DeliveryNoteDeliveryNoteNotEditableError (409 delivery-notes.delivery-note.not-editable): The delivery note
+//     has left the organization (mailed, shared by a link, read online, signed, published to the customer's linked
+//     organization), was made from an order, moved stock or is no longer waiting for its invoice: its lines,
+//     customer and description are kept as they are (delete it and make another one). Nothing was written.
+//   - *DeliveryNoteDeliveryNoteLotBlockedError (409 delivery-notes.delivery-note.lot-blocked): A line takes stock
+//     out of a lot that is blocked (by hand, or by a recall): a blocked lot no longer leaves the stock, on no
+//     delivery note. Unblock the lot, or choose another one. Nothing was written.
+//   - *CorePreconditionFailedError (412 core.precondition-failed): The If-Match sent is stale: the resource has
+//     changed since.
+//   - *CoreValidationFailedError (422 core.validation-failed): Fields of the request are invalid.
+//   - *CoreIdempotencyKeyReusedError (422 core.idempotency-key-reused): This Idempotency-Key was already used for a
+//     request with another body.
+//   - *DeliveryNoteDeliveryNoteForeignArticleError (422 delivery-notes.delivery-note.foreign-article): A line names
+//     an article of another organization: nothing was written.
+//   - *DeliveryNoteDeliveryNoteOutOfScopeReferenceError (422 delivery-notes.delivery-note.out-of-scope-reference):
+//     The delivery note references a customer or articles outside the caller's tag scope: nothing was written.
+//
+// Example:
+//
+//	org := client.Organization("organization_…")
+//	deliveryNote, err := org.DeliveryNotes.Edit(ctx, "deliveryNote_…", &myle.DeliveryNoteEditParams{CompanyID: myle.String("company_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f")})
+//	if err != nil {
+//		return err
+//	}
+//	fmt.Println(deliveryNote.ID, deliveryNote.ETag())
+func (s *DeliveryNotesService) Edit(ctx context.Context, deliveryNoteID string, params *DeliveryNoteEditParams, opts ...RequestOption) (*DeliveryNote, error) {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/delivery-notes/" + pathEscape(deliveryNoteID) + "/edit"
+	op := &operation{id: "editDeliveryNote", method: "POST", pathTemplate: "/organizations/{id}/delivery-notes/{deliveryNoteId}/edit", idempotent: true, conditional: true, retrySafe: true, contentType: "application/json"}
+	return call[DeliveryNote](ctx, s.core, op, path, nil, bodyOf(params), opts)
+}
+
+// GetEditability — Tell whether a delivery note can still be changed.
+//
+// Answers whether POST …/edit can still change the lines, the customer and the description of this delivery note:
+// editable while it waits for its invoice and has not left the organization; otherwise the reason. The rule POST
+// …/edit replays under the note's lock.
+//
+// GET /organizations/{id}/delivery-notes/{deliveryNoteId}/editability · requires DELIVERYFORMS_PATCH.
+//
+// It answers whether the delivery note can be changed.
+//
+// Errors worth handling (errors.As):
+//
+//   - *CoreModuleRequiredError (402 core.module-required): The organization's plan or settings lack the module this
+//     operation belongs to.
+//   - *AuthRightMissingError (403 auth.right.missing): The caller lacks the right this operation requires in this
+//     organization.
+//   - *CoreNotFoundError (404 core.not-found): What the path names does not exist, or the caller cannot see it (the
+//     same answer for both).
+//
+// Example:
+//
+//	org := client.Organization("organization_…")
+//	deliveryNoteEditability, err := org.DeliveryNotes.GetEditability(ctx, "deliveryNote_…")
+//	if err != nil {
+//		return err
+//	}
+//	fmt.Println(deliveryNoteEditability)
+func (s *DeliveryNotesService) GetEditability(ctx context.Context, deliveryNoteID string, opts ...RequestOption) (*DeliveryNoteEditability, error) {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/delivery-notes/" + pathEscape(deliveryNoteID) + "/editability"
+	op := &operation{id: "getDeliveryNoteEditability", method: "GET", pathTemplate: "/organizations/{id}/delivery-notes/{deliveryNoteId}/editability", retrySafe: true}
+	return call[DeliveryNoteEditability](ctx, s.core, op, path, nil, nil, opts)
+}
+
+// Invoice — Bill a delivery note.
+//
+// Turns a WAITING_FOR_INVOICING delivery note into an invoice, as « Facturer » in the web app: a VALIDATED invoice
+// at once, with its legal number (the organization's sequence, without gaps) and today's date, its lines (and the
+// customer's discount), the note's stock movements and tags, linked both ways (the note lists it in invoiceIds);
+// the note becomes INVOICED. Then, as from the web app, the invoice is sent the way the customer's settings say and
+// booked. The same caller asking again gets the same invoice (409 when that invoice was deleted since); billed by
+// someone else or by the nightly invoicing, 409. A note billed with its order (deposits, then a final invoice) is
+// never billed alone (409), nor one whose order has a draft deposit (409). Counts in the plan's invoices per month
+// (402 once reached). Send an Idempotency-Key to retry safely.
+//
+// POST /organizations/{id}/delivery-notes/{deliveryNoteId}/invoice · requires DELIVERYFORMS_TRANSFORM_TO_INVOICE.
+//
+// Safe to retry: an Idempotency-Key is generated for the call and reused by its retries (give your own with
+// myle.IdempotencyKey).
+//
+// It answers the invoice it made. It carries its ETag().
+//
+// Errors worth handling (errors.As):
+//
+//   - *CoreModuleRequiredError (402 core.module-required): The organization's plan or settings lack the module this
+//     operation belongs to.
+//   - *CoreSubscriptionRequiredError (402 core.subscription-required): The organization has no active paid
+//     subscription: it is read-only, it can read and export but not write.
+//   - *CorePlanLimitReachedError (402 core.plan-limit-reached): The organization's plan allows no more of what this
+//     operation creates.
+//   - *AuthRightMissingError (403 auth.right.missing): The caller lacks the right this operation requires in this
+//     organization.
+//   - *CoreNotFoundError (404 core.not-found): What the path names does not exist, or the caller cannot see it (the
+//     same answer for both).
+//   - *DeliveryNoteDeliveryNoteAlreadyInvoicedError (409 delivery-notes.delivery-note.already-invoiced): The
+//     delivery note is billed already: by another member or key, by the nightly invoicing, or by the caller's own
+//     billing whose invoice was deleted since (the caller's own billing is otherwise answered again). Nothing was
+//     created.
+//   - *DeliveryNoteDeliveryNoteBilledWithOrderError (409 delivery-notes.delivery-note.billed-with-order): The
+//     delivery note's order is billed in several times (deposit invoices, then a final invoice that settles it):
+//     the note is billed with its order, never alone, which would bill its lines twice. Nothing was created.
+//   - *DeliveryNoteDeliveryNoteDepositDraftPendingError (409 delivery-notes.delivery-note.deposit-draft-pending):
+//     The delivery note's order is billed in proportion to its deposits, and one of them is still a draft: validate
+//     or delete it first, otherwise this invoice would not deduct it. Nothing was created.
+//   - *CoreIdempotencyKeyReusedError (422 core.idempotency-key-reused): This Idempotency-Key was already used for a
+//     request with another body.
+//
+// Example:
+//
+//	org := client.Organization("organization_…")
+//	invoice, err := org.DeliveryNotes.Invoice(ctx, "deliveryNote_…")
+//	if err != nil {
+//		return err
+//	}
+//	fmt.Println(invoice.ID, invoice.ETag())
+func (s *DeliveryNotesService) Invoice(ctx context.Context, deliveryNoteID string, opts ...RequestOption) (*Invoice, error) {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/delivery-notes/" + pathEscape(deliveryNoteID) + "/invoice"
+	op := &operation{id: "invoiceDeliveryNote", method: "POST", pathTemplate: "/organizations/{id}/delivery-notes/{deliveryNoteId}/invoice", idempotent: true, retrySafe: true}
+	return call[Invoice](ctx, s.core, op, path, nil, nil, opts)
+}
+
+// Send — Send a delivery note by e-mail.
+//
+// Sends a delivery note to some of its customer's e-mail addresses, by their ids, as from the web app: the PDF
+// attached, with the organization's letter, logged and counted in its monthly e-mail quota. Synchronous: the answer
+// is the result per recipient, in the order sent (SUCCEEDED, or FAILED with its error:
+// delivery-notes.delivery-note.recipient-unsubscribed for an address that unsubscribed, core.plan-limit-reached
+// when the quota ran out on the way, core.internal-error when the mail could not go). Refused as a whole, sending
+// nothing: an id that is not one of the customer's addresses (422), a quota short of the recipients (402
+// core.plan-limit-reached, limit emailsPerMonth). Send an Idempotency-Key to retry safely: without it, a retry
+// sends again.
+//
+// POST /organizations/{id}/delivery-notes/{deliveryNoteId}/send · requires DELIVERYFORMS_SEND_EMAIL.
+//
+// Safe to retry: an Idempotency-Key is generated for the call and reused by its retries (give your own with
+// myle.IdempotencyKey).
+//
+// It answers a *Paginator over a single page (the result per recipient). Nothing is sent until you iterate.
+//
+// Errors worth handling (errors.As):
+//
+//   - *CoreModuleRequiredError (402 core.module-required): The organization's plan or settings lack the module this
+//     operation belongs to.
+//   - *CoreSubscriptionRequiredError (402 core.subscription-required): The organization has no active paid
+//     subscription: it is read-only, it can read and export but not write.
+//   - *CorePlanLimitReachedError (402 core.plan-limit-reached): The organization's plan allows no more of what this
+//     operation creates.
+//   - *AuthRightMissingError (403 auth.right.missing): The caller lacks the right this operation requires in this
+//     organization.
+//   - *CoreNotFoundError (404 core.not-found): What the path names does not exist, or the caller cannot see it (the
+//     same answer for both).
+//   - *CoreValidationFailedError (422 core.validation-failed): Fields of the request are invalid.
+//   - *CoreIdempotencyKeyReusedError (422 core.idempotency-key-reused): This Idempotency-Key was already used for a
+//     request with another body.
+//
+// Example:
+//
+//	org := client.Organization("organization_…")
+//	for itemResult, err := range org.DeliveryNotes.Send(ctx, "deliveryNote_…", &myle.DeliveryNoteSendParams{To: []string{"to"}}).All() {
+//		if err != nil {
+//			return err
+//		}
+//		fmt.Println(itemResult.ID)
+//	}
+func (s *DeliveryNotesService) Send(ctx context.Context, deliveryNoteID string, params *DeliveryNoteSendParams, opts ...RequestOption) *Paginator[ItemResult] {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/delivery-notes/" + pathEscape(deliveryNoteID) + "/send"
+	op := &operation{id: "sendDeliveryNote", method: "POST", pathTemplate: "/organizations/{id}/delivery-notes/{deliveryNoteId}/send", idempotent: true, retrySafe: true, contentType: "application/json"}
+	return newPaginator[ItemResult](ctx, s.core, op, path, nil, bodyOf(params), false, opts)
 }

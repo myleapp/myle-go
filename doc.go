@@ -5,25 +5,25 @@
 // type per error code, auto-pagination with iterators, idempotent retries, ETag / If-Match. Standard library only.
 // Generated from the API's OpenAPI document by sdk/generator.
 //
-// This is version 0.1.1 of the SDK, built against Myle-API-Version 2026-11-21 (APIVersion).
+// This is version 0.2.0 of the SDK, built against Myle-API-Version 2026-11-21 (APIVersion).
 //
 //	client := myle.NewClient() // reads MYLE_API_KEY; or myle.NewClient(myle.WithAPIKey("…"))
 //	me, err := client.Me.Get(ctx)
 //	org := client.Organization("organization_…")
-//	for product, err := range org.Products.List(ctx, nil).All() {
+//	for article, err := range org.Articles.List(ctx, nil).All() {
 //		if err != nil {
 //			return err
 //		}
-//		fmt.Println(product.Number, product.Name)
+//		fmt.Println(article.Number, article.Name)
 //	}
 //
-// Resources follow the API's paths: client.Organization(id).Products is /organizations/{id}/products, client.Me is
+// Resources follow the API's paths: client.Organization(id).Articles is /organizations/{id}/articles, client.Me is
 // /me. Every method takes a context, the ids of its path, then its params (a pointer to its XxxParams struct, nil
 // for none), then request options (IfMatch, IdempotencyKey, AcceptLanguage, Header, MaxRetries, Timeout).
 //
 // Optional members of a request are Opt values: left out unless set, myle.Null sends null (a merge patch clears the
 // member). Members of a response that may be null are pointers.
 //
-// Errors are typed: errors.As matches the error code's type (*ProductBarcodeDuplicateError), its status's
+// Errors are typed: errors.As matches the error code's type (*ArticleBarcodeDuplicateError), its status's
 // (*ConflictError) and *APIError; a network failure is a *ConnectionError (*TimeoutError).
 package myle

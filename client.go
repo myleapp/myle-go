@@ -12,20 +12,20 @@ package myle
 //
 //	client := myle.NewClient() // MYLE_API_KEY
 //	org := client.Organization("organization_…")
-//	for product, err := range org.Products.List(ctx, nil).All() {
+//	for article, err := range org.Articles.List(ctx, nil).All() {
 //		if err != nil {
 //			return err
 //		}
-//		fmt.Println(product.Name)
+//		fmt.Println(article.Name)
 //	}
 type Client struct {
 	// Me — the caller: the signed-in user, or the user an API key acts as (/me).
 	Me *MeService
 	// Rights — the rights of the Myle permission model, which members and API keys hold (/rights).
 	Rights *RightsService
-	// Products — the organization's catalog: the products and services it sells, with their prices and barcodes
-	// (/products).
-	Products *SearchProductsService
+	// Articles — the organization's catalog: the articles it sells, goods and services, with their prices and
+	// barcodes (/articles).
+	Articles *SearchArticlesService
 	// Companies — the organization's customers: businesses, consumers and foreign clients, with their addresses and
 	// e-mail addresses (/companies).
 	Companies *SearchCompaniesService
@@ -38,6 +38,9 @@ type Client struct {
 	// Orders — the organization's orders: what its customers order, confirmed, prepared, delivered (with the stock
 	// lots the goods leave from) and billed (/orders).
 	Orders *SearchOrdersService
+	// DeliveryNotes — the organization's delivery notes: the goods handed to a customer, with the lots they left
+	// from (/delivery-notes).
+	DeliveryNotes *SearchDeliveryNotesService
 
 	core *clientCore
 }
@@ -52,11 +55,12 @@ func NewClient(opts ...ClientOption) *Client {
 	c := &Client{core: core}
 	c.Me = newMeService(core)
 	c.Rights = newRightsService(core)
-	c.Products = newSearchProductsService(core)
+	c.Articles = newSearchArticlesService(core)
 	c.Companies = newSearchCompaniesService(core)
 	c.Invoices = newSearchInvoicesService(core)
 	c.Quotations = newSearchQuotationsService(core)
 	c.Orders = newSearchOrdersService(core)
+	c.DeliveryNotes = newSearchDeliveryNotesService(core)
 	return c
 }
 
@@ -69,7 +73,7 @@ func (c *Client) APIVersion() string {
 // a method on it.
 //
 //	org := client.Organization("organization_…")
-//	product, err := org.Products.Get(ctx, "product_…")
+//	article, err := org.Articles.Get(ctx, "article_…")
 func (c *Client) Organization(organizationID string) *OrganizationScope {
 	return newOrganizationScope(c.core, organizationID)
 }

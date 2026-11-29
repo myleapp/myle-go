@@ -95,6 +95,102 @@ type APIKey struct {
 	resourceMeta
 }
 
+// Article — An article of the organization's catalog, goods or a service. unitPrice: its unit price excluding VAT,
+// up to 4 decimals, or null when the catalog gives none; costPrice: its purchase price excluding VAT (set by a
+// supplier catalog import), or null; createdBy: who created it, a person or an organization key's robot, or null
+// when that is not known; shelfLife: the dates its goods carry (DLC, DCR, DDM).
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type Article struct {
+	// The article's id (article_<uuid>).
+	ID string `json:"id"`
+	// Always "article".
+	Object string `json:"object"`
+	// The organization it belongs to (organization_<uuid>).
+	OrganizationID string `json:"organizationId"`
+	// The article's reference in the catalog, unique among the organization's articles (A0012).
+	Number string `json:"number"`
+	// The article's name.
+	Name string `json:"name"`
+	// ACTIVE. An open enum: tolerate a value you do not know. A deleted article is never returned (404).
+	Status ArticleStatus `json:"status"`
+	// Its unit price excluding VAT, up to 4 decimals, or null when the catalog gives none.
+	UnitPrice *Money `json:"unitPrice"`
+	// Its purchase price excluding VAT (set by a supplier catalog import), or null.
+	CostPrice *Money `json:"costPrice"`
+	// The VAT rate, a decimal string in percent: "20", "5.5".
+	VatRate string `json:"vatRate"`
+	// The accounting account sales of this article are booked to (706000…), or null for the default.
+	AccountingNumber *string `json:"accountingNumber"`
+	// The article's barcodes, its main one first.
+	Barcodes []Barcode `json:"barcodes"`
+	// The article's tags, sorted.
+	Tags []string `json:"tags"`
+	// When the article was created (RFC 3339, UTC).
+	CreatedAt string `json:"createdAt"`
+	// When the article last changed (RFC 3339, UTC), its barcodes included.
+	UpdatedAt string `json:"updatedAt"`
+	// Who created it, a person or an organization key's robot, or null when that is not known.
+	CreatedBy *Author `json:"createdBy"`
+	// Where the article comes from, as its labels say (« France », « Bretagne »), in their order.
+	Origins []string `json:"origins"`
+	// The dates its goods carry (DLC, DCR, DDM).
+	ShelfLife ShelfLife `json:"shelfLife"`
+	// The weight of one unit, in grams (an integer), or null when not known; a tour's load adds it up.
+	WeightGrams *int `json:"weightGrams"`
+	// The volume of one unit, in milliliters (an integer), or null when not known; a tour's load adds it up.
+	VolumeMilliliters *int `json:"volumeMilliliters"`
+	// The coefficient its unit price was derived from its cost price with (unitPrice = costPrice × coefficient), a
+	// decimal string ("1.35"), set by a supplier catalog import; null otherwise. Read-only.
+	MarginCoefficient *string `json:"marginCoefficient"`
+	// The supplier catalog it was imported from, a key of Myle's import profiles (pointp…); null for an article
+	// created otherwise. Read-only.
+	ImportSupplier *string `json:"importSupplier"`
+
+	resourceMeta
+}
+
+// ArticleBarcodeDuplicateContext — The detail of this error.
+//
+// The context of an error code.
+type ArticleBarcodeDuplicateContext struct {
+	// The barcode sent.
+	Value string `json:"value"`
+}
+
+// ArticleBarcodeOutsideCompanyPrefixContext — The detail of this error.
+//
+// The context of an error code.
+type ArticleBarcodeOutsideCompanyPrefixContext struct {
+	// The organization's GS1 company prefix.
+	CompanyPrefix string `json:"companyPrefix"`
+}
+
+// ArticleNeighbors — An article's place in the article list: previous, the article right before it, and next, the
+// article right after it; each null at an end of the list, both null when the filters leave the article out of it.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type ArticleNeighbors struct {
+	// An article, in short: enough to name it and to fetch it.
+	Previous *ArticleSummary `json:"previous"`
+	// An article, in short: enough to name it and to fetch it.
+	Next *ArticleSummary `json:"next"`
+
+	resourceMeta
+}
+
+// ArticleSummary — An article, in short: enough to name it and to fetch it.
+type ArticleSummary struct {
+	// The article's id (article_<uuid>).
+	ID string `json:"id"`
+	// Always "article".
+	Object string `json:"object"`
+	// The article's reference in the catalog.
+	Number string `json:"number"`
+	// The article's name.
+	Name string `json:"name"`
+}
+
 // AuthAPIKeyLimitReachedContext — The detail of this error.
 //
 // The context of an error code.
@@ -132,7 +228,7 @@ type Author struct {
 	APIKeyID *string `json:"apiKeyId"`
 }
 
-// Barcode — A barcode of a product (EAN-13, GTIN…).
+// Barcode — A barcode of an article (EAN-13, GTIN…).
 //
 // A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
 type Barcode struct {
@@ -142,7 +238,7 @@ type Barcode struct {
 	Value string `json:"value"`
 	// Its symbology: EAN_13, EAN_8, CODE_128 or QR_CODE. An open enum: tolerate a value you do not know.
 	Format BarcodeFormat `json:"format"`
-	// Whether it is the product's main barcode (at most one is).
+	// Whether it is the article's main barcode (at most one is).
 	IsPrimary bool `json:"isPrimary"`
 
 	resourceMeta
@@ -192,12 +288,12 @@ type BillingInvoiceCorrectionFixedContext struct {
 	Reason string `json:"reason"`
 }
 
-// BillingInvoiceForeignProductContext — The detail of this error.
+// BillingInvoiceForeignArticleContext — The detail of this error.
 //
 // The context of an error code.
-type BillingInvoiceForeignProductContext struct {
-	// The products refused (product_<uuid>), as sent.
-	ProductIDs []string `json:"productIds"`
+type BillingInvoiceForeignArticleContext struct {
+	// The articles refused (article_<uuid>).
+	ArticleIDs []string `json:"articleIds"`
 }
 
 // BillingInvoiceNotADraftContext — The detail of this error.
@@ -228,7 +324,7 @@ type BillingInvoiceNotCreditableContext struct {
 //
 // The context of an error code.
 type BillingInvoiceNotDuplicableContext struct {
-	// Why: CREDIT_NOTE (a credit note, generated or hand-made), OUT_OF_SCOPE_REFERENCE (its customer or a product
+	// Why: CREDIT_NOTE (a credit note, generated or hand-made), OUT_OF_SCOPE_REFERENCE (its customer or an article
 	// outside the caller's tag scope), CUSTOMER_NOT_FOUND (its customer is no longer on file).
 	Reason string `json:"reason"`
 }
@@ -264,9 +360,9 @@ type BillingInvoiceNotReinvoiceableContext struct {
 //
 // The context of an error code.
 type BillingInvoiceOutOfScopeReferenceContext struct {
-	// What is out of scope: company or product.
+	// What is out of scope: company or article.
 	Kind string `json:"kind"`
-	// The ids refused (company_<uuid>, product_<uuid>), as sent.
+	// The ids refused (company_<uuid>, article_<uuid>).
 	IDs []string `json:"ids"`
 }
 
@@ -641,9 +737,29 @@ func (p DeliveryAddressInput) MarshalJSON() ([]byte, error) {
 	return o.bytes()
 }
 
+// DeliveryMode — A delivery mode the organization offers: the label a delivery note carries.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type DeliveryMode struct {
+	// The delivery mode's id (deliveryMode_<uuid>).
+	ID string `json:"id"`
+	// Always "deliveryMode".
+	Object string `json:"object"`
+	// Its label, as a delivery note carries it (deliveryMode).
+	Name string `json:"name"`
+	// Its place in the organization's list, from 1.
+	Position int `json:"position"`
+	// false once retired: kept for the notes that carry it, no longer offered.
+	Active bool `json:"active"`
+	// When it was created (RFC 3339, UTC).
+	CreatedAt string `json:"createdAt"`
+
+	resourceMeta
+}
+
 // DeliveryNote — A delivery note (« bon de livraison »): the goods handed to a customer, with the stock lots they
-// left from. Read alone for now: the rest of the delivery notes (list, create, send, bill) comes with their own
-// lot.
+// left from. Born WAITING_FOR_INVOICING with its number (there is no draft). subtotal: the lines' quantity ×
+// unitPrice, excluding VAT; vat: their VAT; total: both.
 //
 // A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
 type DeliveryNote struct {
@@ -680,6 +796,101 @@ type DeliveryNote struct {
 	CreatedAt string `json:"createdAt"`
 	// When it, its lines or its status last changed (RFC 3339, UTC).
 	UpdatedAt string `json:"updatedAt"`
+	// How the goods were delivered: the label of one of the organization's delivery modes, or null.
+	DeliveryMode *string `json:"deliveryMode"`
+	// The lines' quantity × unitPrice, excluding VAT.
+	Subtotal Money `json:"subtotal"`
+	// Their VAT.
+	Vat Money `json:"vat"`
+	// Both.
+	Total Money `json:"total"`
+
+	resourceMeta
+}
+
+// DeliveryNoteDeliveryNoteAlreadyInvoicedContext — The detail of this error.
+//
+// The context of an error code.
+type DeliveryNoteDeliveryNoteAlreadyInvoicedContext struct {
+	// The invoice that billed it (invoice_<uuid>), or null when none lives any more.
+	InvoiceID string `json:"invoiceId"`
+}
+
+// DeliveryNoteDeliveryNoteBilledWithOrderContext — The detail of this error.
+//
+// The context of an error code.
+type DeliveryNoteDeliveryNoteBilledWithOrderContext struct {
+	// Its order (order_<uuid>), or null.
+	OrderID string `json:"orderId"`
+}
+
+// DeliveryNoteDeliveryNoteForeignArticleContext — The detail of this error.
+//
+// The context of an error code.
+type DeliveryNoteDeliveryNoteForeignArticleContext struct {
+	// The articles refused (article_<uuid>).
+	ArticleIDs []string `json:"articleIds"`
+}
+
+// DeliveryNoteDeliveryNoteLotBlockedContext — The detail of this error.
+//
+// The context of an error code.
+type DeliveryNoteDeliveryNoteLotBlockedContext struct {
+	// The first lot refused, as the web app shows it.
+	Lot string `json:"lot"`
+	// Every lot refused.
+	Lots []string `json:"lots"`
+	// Their stocks (stock_<uuid>), in the order of lots.
+	StockIDs []string `json:"stockIds"`
+}
+
+// DeliveryNoteDeliveryNoteNotDeletableContext — The detail of this error.
+//
+// The context of an error code.
+type DeliveryNoteDeliveryNoteNotDeletableContext struct {
+	// The delivery note's status: INVOICED.
+	Status string `json:"status"`
+}
+
+// DeliveryNoteDeliveryNoteNotEditableContext — The detail of this error.
+//
+// The context of an error code.
+type DeliveryNoteDeliveryNoteNotEditableContext struct {
+	// Why: NOT_DRAFT (no longer WAITING_FOR_INVOICING), FROM_ORDER, STOCK_MOVED, MAILED, SHARE_LINK, PUBLIC_ACCESS,
+	// SIGNED, TRANSMITTED.
+	Reason string `json:"reason"`
+}
+
+// DeliveryNoteDeliveryNoteOutOfScopeReferenceContext — The detail of this error.
+//
+// The context of an error code.
+type DeliveryNoteDeliveryNoteOutOfScopeReferenceContext struct {
+	// What is out of scope: company or article.
+	Kind string `json:"kind"`
+	// The ids refused (company_<uuid>, article_<uuid>).
+	IDs []string `json:"ids"`
+}
+
+// DeliveryNoteDeliveryNoteRecipientUnsubscribedContext — The detail of this error.
+//
+// The context of an error code.
+type DeliveryNoteDeliveryNoteRecipientUnsubscribedContext struct {
+	// The address refused (companyEmailAddress_<uuid>).
+	EmailAddressID string `json:"emailAddressId"`
+}
+
+// DeliveryNoteEditability — Whether a delivery note's lines, customer and description can still be changed:
+// editable, or reason says why not.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type DeliveryNoteEditability struct {
+	// true while it waits for its invoice and has not left the organization (no mail, link, online read, signature,
+	// publication to the customer's linked organization), was not made from an order and moved no stock.
+	Editable bool `json:"editable"`
+	// Why it cannot, or null: NOT_DRAFT (no longer WAITING_FOR_INVOICING), FROM_ORDER, STOCK_MOVED (delete it and
+	// make another), MAILED, SHARE_LINK, PUBLIC_ACCESS (read online), SIGNED, TRANSMITTED (published to the
+	// customer's linked organization). An open list.
+	Reason *string `json:"reason"`
 
 	resourceMeta
 }
@@ -689,9 +900,9 @@ type DeliveryNote struct {
 type DeliveryNoteLine struct {
 	// The line's position in the delivery note, from 0.
 	Index int `json:"index"`
-	// The catalog product it delivers (product_<uuid>), or null.
-	ProductID *string `json:"productId"`
-	// The product's reference as printed, or null.
+	// The catalog article it delivers (article_<uuid>), or null.
+	ArticleID *string `json:"articleId"`
+	// The article's reference as printed, or null.
 	Number *string `json:"number"`
 	// The line's label.
 	Name string `json:"name"`
@@ -715,6 +926,106 @@ type DeliveryNoteLine struct {
 	ConsumeBeforeDays *int `json:"consumeBeforeDays"`
 	// The days until the « date de durabilité minimale » (DDM) printed, or null.
 	BestBeforeDays *int `json:"bestBeforeDays"`
+	// The lot's best-before date (YYYY-MM-DD), or null.
+	LotBestBeforeDate *string `json:"lotBestBeforeDate"`
+	// The accounting account its invoice line is booked to (706000…), or null for the default.
+	AccountingNumber *string `json:"accountingNumber"`
+}
+
+// DeliveryNoteLineInput — A line of a delivery note. unitPrice: in EUR, excluding VAT. One line is one lot: deliver
+// from several lots with one line each. (as sent in a request)
+//
+// A member of type Opt is left out unless set; myle.Null sends null.
+type DeliveryNoteLineInput struct {
+	// The catalog article it delivers (article_<uuid>); absent for a line without an article.
+	ArticleID Opt[string] `json:"articleId"`
+	// The article's reference as printed.
+	Number Opt[string] `json:"number"`
+	// The line's label.
+	Name string `json:"name"`
+	// The quantity delivered, a decimal string: "12.5".
+	Quantity string `json:"quantity"`
+	// In EUR, excluding VAT.
+	UnitPrice Money `json:"unitPrice"`
+	// The VAT rate in percent, a decimal string from 0 to 100: "20".
+	VatRate string `json:"vatRate"`
+	// The accounting account its invoice line is booked to; absent for the default.
+	AccountingNumber Opt[string] `json:"accountingNumber"`
+	// The stock the goods leave (stock_<uuid>, one of the organization's stocks of the line's article): its stock
+	// movement is written; absent, no stock moves.
+	StockID Opt[string] `json:"stockId"`
+	// The lot's number (traceability code) the goods leave from, in the stock named (a number the stock does not
+	// know yet is created).
+	LotNumber Opt[string] `json:"lotNumber"`
+	// The lot's best-before date (YYYY-MM-DD).
+	LotBestBeforeDate Opt[string] `json:"lotBestBeforeDate"`
+	// Where the goods come from.
+	Origin Opt[string] `json:"origin"`
+	// The days until the « date limite de consommation » (DLC) to print.
+	UseByDays Opt[int] `json:"useByDays"`
+	// The days until the « date de consommation recommandée » (DCR) to print.
+	ConsumeBeforeDays Opt[int] `json:"consumeBeforeDays"`
+	// The days until the « date de durabilité minimale » (DDM) to print.
+	BestBeforeDays Opt[int] `json:"bestBeforeDays"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p DeliveryNoteLineInput) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	optField(&o, "articleId", p.ArticleID)
+	optField(&o, "number", p.Number)
+	o.field("name", p.Name)
+	o.field("quantity", p.Quantity)
+	o.field("unitPrice", p.UnitPrice)
+	o.field("vatRate", p.VatRate)
+	optField(&o, "accountingNumber", p.AccountingNumber)
+	optField(&o, "stockId", p.StockID)
+	optField(&o, "lotNumber", p.LotNumber)
+	optField(&o, "lotBestBeforeDate", p.LotBestBeforeDate)
+	optField(&o, "origin", p.Origin)
+	optField(&o, "useByDays", p.UseByDays)
+	optField(&o, "consumeBeforeDays", p.ConsumeBeforeDays)
+	optField(&o, "bestBeforeDays", p.BestBeforeDays)
+	return o.bytes()
+}
+
+// DeliveryNoteNeighbors — A delivery note's place in the list: previous, the note right before it, and next, the
+// one right after it; each null at an end of the list, both null when the filters leave the note out of it.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type DeliveryNoteNeighbors struct {
+	// A delivery note, in short: enough to name it and to fetch it.
+	Previous *DeliveryNoteSummary `json:"previous"`
+	// A delivery note, in short: enough to name it and to fetch it.
+	Next *DeliveryNoteSummary `json:"next"`
+
+	resourceMeta
+}
+
+// DeliveryNoteStatusChange — One status a delivery note went through. author: the person or the organization key's
+// robot that set it, or null when Myle did (its creation, the nightly invoicing).
+type DeliveryNoteStatusChange struct {
+	// The status it took (see the delivery note's).
+	Status string `json:"status"`
+	// When it took it (RFC 3339, UTC).
+	ChangedAt string `json:"changedAt"`
+	// Who did something: a person (USER) or the robot account of an organization API key (ROBOT), which acts in the
+	// key's name.
+	Author *Author `json:"author"`
+}
+
+// DeliveryNoteSummary — A delivery note, in short: enough to name it and to fetch it.
+type DeliveryNoteSummary struct {
+	// The delivery note's id (deliveryNote_<uuid>).
+	ID string `json:"id"`
+	// Always "deliveryNote".
+	Object string `json:"object"`
+	// Its number, or null.
+	Number *string `json:"number"`
+	// Its status (see the delivery note's).
+	Status string `json:"status"`
+	// The customer's name as the note froze it.
+	CompanyName string `json:"companyName"`
 }
 
 // Einvoice — An invoice's e-invoice on the network: its technical status, its history, the last failure read (or
@@ -1114,13 +1425,13 @@ type IncomingEinvoiceSender struct {
 	VatNumber *string `json:"vatNumber"`
 }
 
-// InitialStock — The stock created with a product, in the same transaction: the product is not created without it.
+// InitialStock — The stock created with an article, in the same transaction: the article is not created without it.
 // Requires the Stocks module and STOCKS_CREATE, and STOCKLINES_CREATE for a quantity above 0. lot: the lot of that
 // quantity (declared empty without a quantity); absent or null for none. (as sent in a request)
 //
 // A member of type Opt is left out unless set; myle.Null sends null.
 type InitialStock struct {
-	// The stock's name; absent or null: the product's name.
+	// The stock's name; absent or null: the article's name.
 	Label Opt[string] `json:"label"`
 	// The quantity in stock at once, a decimal string from 0 to 10000000, written as one « Stock initial »
 	// movement; absent or "0": no movement.
@@ -1138,7 +1449,7 @@ func (p InitialStock) MarshalJSON() ([]byte, error) {
 	return o.bytes()
 }
 
-// InitialStockLot — A lot of the stock created with a product. (as sent in a request)
+// InitialStockLot — A lot of the stock created with an article. (as sent in a request)
 //
 // A member of type Opt is left out unless set; myle.Null sends null.
 type InitialStockLot struct {
@@ -1282,9 +1593,9 @@ type InvoiceEligibility struct {
 type InvoiceLine struct {
 	// The line's position in the invoice, from 0.
 	Index int `json:"index"`
-	// The catalog product it sells (product_<uuid>), or null for a free line.
-	ProductID *string `json:"productId"`
-	// The product's reference as printed, or null.
+	// The catalog article it sells (article_<uuid>), or null for a free line.
+	ArticleID *string `json:"articleId"`
+	// The article's reference as printed, or null.
 	Number *string `json:"number"`
 	// The line's label.
 	Name string `json:"name"`
@@ -1312,9 +1623,9 @@ type InvoiceLine struct {
 //
 // A member of type Opt is left out unless set; myle.Null sends null.
 type InvoiceLineInput struct {
-	// The catalog product it sells (product_<uuid>); absent for a free line.
-	ProductID Opt[string] `json:"productId"`
-	// The product's reference as printed.
+	// The catalog article it sells (article_<uuid>); absent for a free line.
+	ArticleID Opt[string] `json:"articleId"`
+	// The article's reference as printed.
 	Number Opt[string] `json:"number"`
 	// The line's label.
 	Name string `json:"name"`
@@ -1337,7 +1648,7 @@ type InvoiceLineInput struct {
 // MarshalJSON writes the body: the members given, in the document's order.
 func (p InvoiceLineInput) MarshalJSON() ([]byte, error) {
 	var o jsonObject
-	optField(&o, "productId", p.ProductID)
+	optField(&o, "articleId", p.ArticleID)
 	optField(&o, "number", p.Number)
 	o.field("name", p.Name)
 	optField(&o, "description", p.Description)
@@ -1430,7 +1741,7 @@ type LegalForm struct {
 	Label *string `json:"label"`
 }
 
-// LineStock — A stock of a line's product, and what it can give.
+// LineStock — A stock of a line's article, and what it can give.
 type LineStock struct {
 	// The stock (stock_<uuid>): send it as a lot's stockId.
 	StockID string `json:"stockId"`
@@ -1450,13 +1761,13 @@ type LineStock struct {
 type LineStockAvailability struct {
 	// The line's index: a lot's lineIndex.
 	LineIndex int `json:"lineIndex"`
-	// Its product (product_<uuid>), or null.
-	ProductID *string `json:"productId"`
+	// Its article (article_<uuid>), or null.
+	ArticleID *string `json:"articleId"`
 	// Its label.
 	Name string `json:"name"`
 	// The quantity ordered, a decimal string.
 	Quantity string `json:"quantity"`
-	// The stocks of its product.
+	// The stocks of its article.
 	Stocks []LineStock `json:"stocks"`
 }
 
@@ -1666,9 +1977,9 @@ type OrderEligibility struct {
 type OrderLine struct {
 	// The line's position in the order, from 0.
 	Index int `json:"index"`
-	// The catalog product it orders (product_<uuid>), or null for a line without a product.
-	ProductID *string `json:"productId"`
-	// The product's reference as printed, or null.
+	// The catalog article it orders (article_<uuid>), or null for a line without an article.
+	ArticleID *string `json:"articleId"`
+	// The article's reference as printed, or null.
 	Number *string `json:"number"`
 	// The line's label.
 	Name string `json:"name"`
@@ -1700,9 +2011,9 @@ type OrderLine struct {
 //
 // A member of type Opt is left out unless set; myle.Null sends null.
 type OrderLineInput struct {
-	// The catalog product it orders (product_<uuid>).
-	ProductID string `json:"productId"`
-	// The product's reference as printed.
+	// The catalog article it orders (article_<uuid>).
+	ArticleID string `json:"articleId"`
+	// The article's reference as printed.
 	Number Opt[string] `json:"number"`
 	// The line's label.
 	Name string `json:"name"`
@@ -1727,7 +2038,7 @@ type OrderLineInput struct {
 // MarshalJSON writes the body: the members given, in the document's order.
 func (p OrderLineInput) MarshalJSON() ([]byte, error) {
 	var o jsonObject
-	o.field("productId", p.ProductID)
+	o.field("articleId", p.ArticleID)
 	optField(&o, "number", p.Number)
 	o.field("name", p.Name)
 	optField(&o, "description", p.Description)
@@ -1748,7 +2059,7 @@ type OrderLotInput struct {
 	// The order line it serves (its index; one the order does not have: 422).
 	LineIndex int `json:"lineIndex"`
 	// The stock they leave (stock_<uuid>, one of the stocks GET …/stock-availability offers the line: a stock of
-	// another product is a 422).
+	// another article is a 422).
 	StockID Opt[string] `json:"stockId"`
 	// The lot's number (its traceability code), as GET …/stock-availability gives it.
 	LotNumber Opt[string] `json:"lotNumber"`
@@ -1800,12 +2111,12 @@ type OrderOrderAlreadyInvoicedContext struct {
 	InvoiceID string `json:"invoiceId"`
 }
 
-// OrderOrderForeignProductContext — The detail of this error.
+// OrderOrderForeignArticleContext — The detail of this error.
 //
 // The context of an error code.
-type OrderOrderForeignProductContext struct {
-	// The products refused (product_<uuid>).
-	ProductIDs []string `json:"productIds"`
+type OrderOrderForeignArticleContext struct {
+	// The articles refused (article_<uuid>).
+	ArticleIDs []string `json:"articleIds"`
 }
 
 // OrderOrderNotDeletableContext — The detail of this error.
@@ -1829,9 +2140,9 @@ type OrderOrderNotEditableContext struct {
 //
 // The context of an error code.
 type OrderOrderOutOfScopeReferenceContext struct {
-	// What is out of scope: company or product.
+	// What is out of scope: company or article.
 	Kind string `json:"kind"`
-	// The ids refused (company_<uuid>, product_<uuid>).
+	// The ids refused (company_<uuid>, article_<uuid>).
 	IDs []string `json:"ids"`
 }
 
@@ -2123,102 +2434,6 @@ type PostalAddressGeocode struct {
 	GeocodedAt *string `json:"geocodedAt"`
 }
 
-// Product — A product or a service of the organization's catalog. unitPrice: its unit price excluding VAT, up to 4
-// decimals, or null when the catalog gives none; costPrice: its purchase price excluding VAT (set by a supplier
-// catalog import), or null; createdBy: who created it, a person or an organization key's robot, or null when that
-// is not known; shelfLife: the dates its goods carry (DLC, DCR, DDM).
-//
-// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
-type Product struct {
-	// The product's id (product_<uuid>).
-	ID string `json:"id"`
-	// Always "product".
-	Object string `json:"object"`
-	// The organization it belongs to (organization_<uuid>).
-	OrganizationID string `json:"organizationId"`
-	// The product's reference in the catalog, unique among the organization's products (A0012).
-	Number string `json:"number"`
-	// The product's name.
-	Name string `json:"name"`
-	// ACTIVE. An open enum: tolerate a value you do not know. A deleted product is never returned (404).
-	Status ProductStatus `json:"status"`
-	// Its unit price excluding VAT, up to 4 decimals, or null when the catalog gives none.
-	UnitPrice *Money `json:"unitPrice"`
-	// Its purchase price excluding VAT (set by a supplier catalog import), or null.
-	CostPrice *Money `json:"costPrice"`
-	// The VAT rate, a decimal string in percent: "20", "5.5".
-	VatRate string `json:"vatRate"`
-	// The accounting account sales of this product are booked to (706000…), or null for the default.
-	AccountingNumber *string `json:"accountingNumber"`
-	// The product's barcodes, its main one first.
-	Barcodes []Barcode `json:"barcodes"`
-	// The product's tags, sorted.
-	Tags []string `json:"tags"`
-	// When the product was created (RFC 3339, UTC).
-	CreatedAt string `json:"createdAt"`
-	// When the product last changed (RFC 3339, UTC), its barcodes included.
-	UpdatedAt string `json:"updatedAt"`
-	// Who created it, a person or an organization key's robot, or null when that is not known.
-	CreatedBy *Author `json:"createdBy"`
-	// Where the product comes from, as its labels say (« France », « Bretagne »), in their order.
-	Origins []string `json:"origins"`
-	// The dates its goods carry (DLC, DCR, DDM).
-	ShelfLife ShelfLife `json:"shelfLife"`
-	// The weight of one unit, in grams (an integer), or null when not known; a tour's load adds it up.
-	WeightGrams *int `json:"weightGrams"`
-	// The volume of one unit, in milliliters (an integer), or null when not known; a tour's load adds it up.
-	VolumeMilliliters *int `json:"volumeMilliliters"`
-	// The coefficient its unit price was derived from its cost price with (unitPrice = costPrice × coefficient), a
-	// decimal string ("1.35"), set by a supplier catalog import; null otherwise. Read-only.
-	MarginCoefficient *string `json:"marginCoefficient"`
-	// The supplier catalog it was imported from, a key of Myle's import profiles (pointp…); null for a product
-	// created otherwise. Read-only.
-	ImportSupplier *string `json:"importSupplier"`
-
-	resourceMeta
-}
-
-// ProductBarcodeDuplicateContext — The detail of this error.
-//
-// The context of an error code.
-type ProductBarcodeDuplicateContext struct {
-	// The barcode sent.
-	Value string `json:"value"`
-}
-
-// ProductBarcodeOutsideCompanyPrefixContext — The detail of this error.
-//
-// The context of an error code.
-type ProductBarcodeOutsideCompanyPrefixContext struct {
-	// The organization's GS1 company prefix.
-	CompanyPrefix string `json:"companyPrefix"`
-}
-
-// ProductNeighbors — A product's place in the product list: previous, the product right before it, and next, the
-// product right after it; each null at an end of the list, both null when the filters leave the product out of it.
-//
-// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
-type ProductNeighbors struct {
-	// A product, in short: enough to name it and to fetch it.
-	Previous *ProductSummary `json:"previous"`
-	// A product, in short: enough to name it and to fetch it.
-	Next *ProductSummary `json:"next"`
-
-	resourceMeta
-}
-
-// ProductSummary — A product, in short: enough to name it and to fetch it.
-type ProductSummary struct {
-	// The product's id (product_<uuid>).
-	ID string `json:"id"`
-	// Always "product".
-	Object string `json:"object"`
-	// The product's reference in the catalog.
-	Number string `json:"number"`
-	// The product's name.
-	Name string `json:"name"`
-}
-
 // PublicSectorCustomers — Public bodies among the customers of the drafts: validating mails them the original
 // (Chorus Pro).
 type PublicSectorCustomers struct {
@@ -2337,9 +2552,9 @@ type QuotationEligibility struct {
 type QuotationLine struct {
 	// The line's position in the quotation, from 0.
 	Index int `json:"index"`
-	// The catalog product it offers (product_<uuid>).
-	ProductID string `json:"productId"`
-	// The product's reference as printed, or null.
+	// The catalog article it offers (article_<uuid>).
+	ArticleID string `json:"articleId"`
+	// The article's reference as printed, or null.
 	Number *string `json:"number"`
 	// The line's label.
 	Name string `json:"name"`
@@ -2371,9 +2586,9 @@ type QuotationLine struct {
 //
 // A member of type Opt is left out unless set; myle.Null sends null.
 type QuotationLineInput struct {
-	// The catalog product it offers (product_<uuid>): a quotation's lines all name one.
-	ProductID string `json:"productId"`
-	// The product's reference as printed.
+	// The catalog article it offers (article_<uuid>): a quotation's lines all name one.
+	ArticleID string `json:"articleId"`
+	// The article's reference as printed.
 	Number Opt[string] `json:"number"`
 	// The line's label.
 	Name string `json:"name"`
@@ -2398,7 +2613,7 @@ type QuotationLineInput struct {
 // MarshalJSON writes the body: the members given, in the document's order.
 func (p QuotationLineInput) MarshalJSON() ([]byte, error) {
 	var o jsonObject
-	o.field("productId", p.ProductID)
+	o.field("articleId", p.ArticleID)
 	optField(&o, "number", p.Number)
 	o.field("name", p.Name)
 	optField(&o, "description", p.Description)
@@ -2444,12 +2659,12 @@ type QuotationQuotationConvertedContext struct {
 	ID string `json:"id"`
 }
 
-// QuotationQuotationForeignProductContext — The detail of this error.
+// QuotationQuotationForeignArticleContext — The detail of this error.
 //
 // The context of an error code.
-type QuotationQuotationForeignProductContext struct {
-	// The products refused (product_<uuid>).
-	ProductIDs []string `json:"productIds"`
+type QuotationQuotationForeignArticleContext struct {
+	// The articles refused (article_<uuid>).
+	ArticleIDs []string `json:"articleIds"`
 }
 
 // QuotationQuotationNotEditableContext — The detail of this error.
@@ -2472,9 +2687,9 @@ type QuotationQuotationNotExtendableContext struct {
 //
 // The context of an error code.
 type QuotationQuotationOutOfScopeReferenceContext struct {
-	// What is out of scope: company or product.
+	// What is out of scope: company or article.
 	Kind string `json:"kind"`
-	// The ids refused (company_<uuid>, product_<uuid>).
+	// The ids refused (company_<uuid>, article_<uuid>).
 	IDs []string `json:"ids"`
 }
 
@@ -2705,34 +2920,34 @@ type SepaQuotaLimit struct {
 	MaxAmount Money `json:"maxAmount"`
 }
 
-// ShelfLife — The dates a product's goods carry (French food labelling): useBy, the « date limite de consommation »
-// (DLC); consumeBefore, the « date de consommation recommandée » (DCR); bestBefore, the « date de durabilité
+// ShelfLife — The dates an article's goods carry (French food labelling): useBy, the « date limite de consommation
+// » (DLC); consumeBefore, the « date de consommation recommandée » (DCR); bestBefore, the « date de durabilité
 // minimale » (DDM).
 type ShelfLife struct {
-	// One of the dates a product's goods carry: whether the documents' lines give it, and its default delay.
+	// One of the dates an article's goods carry: whether the documents' lines give it, and its default delay.
 	UseBy ShelfLifeDate `json:"useBy"`
-	// One of the dates a product's goods carry: whether the documents' lines give it, and its default delay.
+	// One of the dates an article's goods carry: whether the documents' lines give it, and its default delay.
 	ConsumeBefore ShelfLifeDate `json:"consumeBefore"`
-	// One of the dates a product's goods carry: whether the documents' lines give it, and its default delay.
+	// One of the dates an article's goods carry: whether the documents' lines give it, and its default delay.
 	BestBefore ShelfLifeDate `json:"bestBefore"`
 }
 
-// ShelfLifeDate — One of the dates a product's goods carry: whether the documents' lines give it, and its default
+// ShelfLifeDate — One of the dates an article's goods carry: whether the documents' lines give it, and its default
 // delay.
 type ShelfLifeDate struct {
-	// Whether the lines of a document (quotation, order, delivery note, invoice) for this product carry this date.
+	// Whether the lines of a document (quotation, order, delivery note, invoice) for this article carry this date.
 	IsEnabled bool `json:"isEnabled"`
 	// Its default delay in days: the date a line proposes is the document's date plus this many days; null for
 	// none.
 	Days *int `json:"days"`
 }
 
-// ShelfLifeDateInput — One of a product's shelf-life dates. On a creation, an absent member takes its default
+// ShelfLifeDateInput — One of an article's shelf-life dates. On a creation, an absent member takes its default
 // (disabled, no delay); on a change (merge patch), an absent member is unchanged. (as sent in a request)
 //
 // A member of type Opt is left out unless set; myle.Null sends null.
 type ShelfLifeDateInput struct {
-	// Whether the lines of a document for this product carry this date.
+	// Whether the lines of a document for this article carry this date.
 	IsEnabled Opt[bool] `json:"isEnabled"`
 	// Its default delay in days, an integer from 0: the date a line proposes is the document's date plus this many
 	// days; null for none.
@@ -2747,18 +2962,18 @@ func (p ShelfLifeDateInput) MarshalJSON() ([]byte, error) {
 	return o.bytes()
 }
 
-// ShelfLifeInput — The dates a product's goods carry: useBy (DLC), consumeBefore (DCR), bestBefore (DDM). An absent
-// date is unchanged (a change) or disabled without a delay (a creation). (as sent in a request)
+// ShelfLifeInput — The dates an article's goods carry: useBy (DLC), consumeBefore (DCR), bestBefore (DDM). An
+// absent date is unchanged (a change) or disabled without a delay (a creation). (as sent in a request)
 //
 // A member of type Opt is left out unless set; myle.Null sends null.
 type ShelfLifeInput struct {
-	// One of a product's shelf-life dates. On a creation, an absent member takes its default (disabled, no delay);
+	// One of an article's shelf-life dates. On a creation, an absent member takes its default (disabled, no delay);
 	// on a change (merge patch), an absent member is unchanged.
 	UseBy Opt[ShelfLifeDateInput] `json:"useBy"`
-	// One of a product's shelf-life dates. On a creation, an absent member takes its default (disabled, no delay);
+	// One of an article's shelf-life dates. On a creation, an absent member takes its default (disabled, no delay);
 	// on a change (merge patch), an absent member is unchanged.
 	ConsumeBefore Opt[ShelfLifeDateInput] `json:"consumeBefore"`
-	// One of a product's shelf-life dates. On a creation, an absent member takes its default (disabled, no delay);
+	// One of an article's shelf-life dates. On a creation, an absent member takes its default (disabled, no delay);
 	// on a change (merge patch), an absent member is unchanged.
 	BestBefore Opt[ShelfLifeDateInput] `json:"bestBefore"`
 }
@@ -2826,6 +3041,13 @@ type User struct {
 
 	resourceMeta
 }
+
+// ArticleStatus is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it. Its
+// values: ACTIVE.
+type ArticleStatus string
+
+// ArticleStatusActive is "ACTIVE".
+const ArticleStatusActive ArticleStatus = "ACTIVE"
 
 // BarcodeFormat is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it. Its
 // values: EAN_13, EAN_8, CODE_128, QR_CODE.
@@ -3014,13 +3236,6 @@ const PaymentMethodPaypal PaymentMethod = "PAYPAL"
 // PaymentMethodOther is "OTHER".
 const PaymentMethodOther PaymentMethod = "OTHER"
 
-// ProductStatus is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it. Its
-// values: ACTIVE.
-type ProductStatus string
-
-// ProductStatusActive is "ACTIVE".
-const ProductStatusActive ProductStatus = "ACTIVE"
-
 // QuotationStatus is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it. Its
 // values: APPROVED, CANCELED, INVOICED, SHARED, ORDERED, EXPIRED, VALIDATED.
 type QuotationStatus string
@@ -3056,50 +3271,50 @@ const SepaMandateStatusActive SepaMandateStatus = "ACTIVE"
 // SepaMandateStatusNone is "NONE".
 const SepaMandateStatusNone SepaMandateStatus = "NONE"
 
-// SearchProductSearchTagMode is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate
+// SearchArticleSearchTagMode is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate
 // it. Its values: ANY, ALL.
-type SearchProductSearchTagMode string
+type SearchArticleSearchTagMode string
 
-// SearchProductSearchTagModeAny is "ANY".
-const SearchProductSearchTagModeAny SearchProductSearchTagMode = "ANY"
+// SearchArticleSearchTagModeAny is "ANY".
+const SearchArticleSearchTagModeAny SearchArticleSearchTagMode = "ANY"
 
-// SearchProductSearchTagModeAll is "ALL".
-const SearchProductSearchTagModeAll SearchProductSearchTagMode = "ALL"
+// SearchArticleSearchTagModeAll is "ALL".
+const SearchArticleSearchTagModeAll SearchArticleSearchTagMode = "ALL"
 
-// SearchProductSearchSort is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it.
+// SearchArticleSearchSort is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it.
 // Its values: name, -name, number, -number, accountingNumber, -accountingNumber, createdAt, -createdAt, updatedAt,
 // -updatedAt.
-type SearchProductSearchSort string
+type SearchArticleSearchSort string
 
-// SearchProductSearchSortName is "name".
-const SearchProductSearchSortName SearchProductSearchSort = "name"
+// SearchArticleSearchSortName is "name".
+const SearchArticleSearchSortName SearchArticleSearchSort = "name"
 
-// SearchProductSearchSortNameDesc is "-name".
-const SearchProductSearchSortNameDesc SearchProductSearchSort = "-name"
+// SearchArticleSearchSortNameDesc is "-name".
+const SearchArticleSearchSortNameDesc SearchArticleSearchSort = "-name"
 
-// SearchProductSearchSortNumber is "number".
-const SearchProductSearchSortNumber SearchProductSearchSort = "number"
+// SearchArticleSearchSortNumber is "number".
+const SearchArticleSearchSortNumber SearchArticleSearchSort = "number"
 
-// SearchProductSearchSortNumberDesc is "-number".
-const SearchProductSearchSortNumberDesc SearchProductSearchSort = "-number"
+// SearchArticleSearchSortNumberDesc is "-number".
+const SearchArticleSearchSortNumberDesc SearchArticleSearchSort = "-number"
 
-// SearchProductSearchSortAccountingNumber is "accountingNumber".
-const SearchProductSearchSortAccountingNumber SearchProductSearchSort = "accountingNumber"
+// SearchArticleSearchSortAccountingNumber is "accountingNumber".
+const SearchArticleSearchSortAccountingNumber SearchArticleSearchSort = "accountingNumber"
 
-// SearchProductSearchSortAccountingNumberDesc is "-accountingNumber".
-const SearchProductSearchSortAccountingNumberDesc SearchProductSearchSort = "-accountingNumber"
+// SearchArticleSearchSortAccountingNumberDesc is "-accountingNumber".
+const SearchArticleSearchSortAccountingNumberDesc SearchArticleSearchSort = "-accountingNumber"
 
-// SearchProductSearchSortCreatedAt is "createdAt".
-const SearchProductSearchSortCreatedAt SearchProductSearchSort = "createdAt"
+// SearchArticleSearchSortCreatedAt is "createdAt".
+const SearchArticleSearchSortCreatedAt SearchArticleSearchSort = "createdAt"
 
-// SearchProductSearchSortCreatedAtDesc is "-createdAt".
-const SearchProductSearchSortCreatedAtDesc SearchProductSearchSort = "-createdAt"
+// SearchArticleSearchSortCreatedAtDesc is "-createdAt".
+const SearchArticleSearchSortCreatedAtDesc SearchArticleSearchSort = "-createdAt"
 
-// SearchProductSearchSortUpdatedAt is "updatedAt".
-const SearchProductSearchSortUpdatedAt SearchProductSearchSort = "updatedAt"
+// SearchArticleSearchSortUpdatedAt is "updatedAt".
+const SearchArticleSearchSortUpdatedAt SearchArticleSearchSort = "updatedAt"
 
-// SearchProductSearchSortUpdatedAtDesc is "-updatedAt".
-const SearchProductSearchSortUpdatedAtDesc SearchProductSearchSort = "-updatedAt"
+// SearchArticleSearchSortUpdatedAtDesc is "-updatedAt".
+const SearchArticleSearchSortUpdatedAtDesc SearchArticleSearchSort = "-updatedAt"
 
 // SearchCompanySearchSort is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it.
 // Its values: name, -name, number, -number, createdAt, -createdAt, headquartersCity, -headquartersCity, updatedAt,
@@ -3238,50 +3453,101 @@ const SearchOrderSearchSortIssueDateDesc SearchOrderSearchSort = "-issueDate"
 // SearchOrderSearchSortIssueDate is "issueDate".
 const SearchOrderSearchSortIssueDate SearchOrderSearchSort = "issueDate"
 
-// ProductListTagMode is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it. Its
+// SearchDeliveryNoteSearchStatus is an enum of the API, open: a value this SDK does not know yet may arrive,
+// tolerate it. Its values: WAITING_FOR_INVOICING, INVOICED, BILLED_WITH_ORDER.
+type SearchDeliveryNoteSearchStatus string
+
+// SearchDeliveryNoteSearchStatusWaitingForInvoicing is "WAITING_FOR_INVOICING".
+const SearchDeliveryNoteSearchStatusWaitingForInvoicing SearchDeliveryNoteSearchStatus = "WAITING_FOR_INVOICING"
+
+// SearchDeliveryNoteSearchStatusInvoiced is "INVOICED".
+const SearchDeliveryNoteSearchStatusInvoiced SearchDeliveryNoteSearchStatus = "INVOICED"
+
+// SearchDeliveryNoteSearchStatusBilledWithOrder is "BILLED_WITH_ORDER".
+const SearchDeliveryNoteSearchStatusBilledWithOrder SearchDeliveryNoteSearchStatus = "BILLED_WITH_ORDER"
+
+// SearchDeliveryNoteSearchTagMode is an enum of the API, open: a value this SDK does not know yet may arrive,
+// tolerate it. Its values: ANY, ALL.
+type SearchDeliveryNoteSearchTagMode string
+
+// SearchDeliveryNoteSearchTagModeAny is "ANY".
+const SearchDeliveryNoteSearchTagModeAny SearchDeliveryNoteSearchTagMode = "ANY"
+
+// SearchDeliveryNoteSearchTagModeAll is "ALL".
+const SearchDeliveryNoteSearchTagModeAll SearchDeliveryNoteSearchTagMode = "ALL"
+
+// SearchDeliveryNoteSearchSort is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate
+// it. Its values: -number, number, -createdAt, createdAt, updatedAt, -updatedAt, -deliveryDate, deliveryDate.
+type SearchDeliveryNoteSearchSort string
+
+// SearchDeliveryNoteSearchSortNumberDesc is "-number".
+const SearchDeliveryNoteSearchSortNumberDesc SearchDeliveryNoteSearchSort = "-number"
+
+// SearchDeliveryNoteSearchSortNumber is "number".
+const SearchDeliveryNoteSearchSortNumber SearchDeliveryNoteSearchSort = "number"
+
+// SearchDeliveryNoteSearchSortCreatedAtDesc is "-createdAt".
+const SearchDeliveryNoteSearchSortCreatedAtDesc SearchDeliveryNoteSearchSort = "-createdAt"
+
+// SearchDeliveryNoteSearchSortCreatedAt is "createdAt".
+const SearchDeliveryNoteSearchSortCreatedAt SearchDeliveryNoteSearchSort = "createdAt"
+
+// SearchDeliveryNoteSearchSortUpdatedAt is "updatedAt".
+const SearchDeliveryNoteSearchSortUpdatedAt SearchDeliveryNoteSearchSort = "updatedAt"
+
+// SearchDeliveryNoteSearchSortUpdatedAtDesc is "-updatedAt".
+const SearchDeliveryNoteSearchSortUpdatedAtDesc SearchDeliveryNoteSearchSort = "-updatedAt"
+
+// SearchDeliveryNoteSearchSortDeliveryDateDesc is "-deliveryDate".
+const SearchDeliveryNoteSearchSortDeliveryDateDesc SearchDeliveryNoteSearchSort = "-deliveryDate"
+
+// SearchDeliveryNoteSearchSortDeliveryDate is "deliveryDate".
+const SearchDeliveryNoteSearchSortDeliveryDate SearchDeliveryNoteSearchSort = "deliveryDate"
+
+// ArticleListTagMode is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it. Its
 // values: ANY, ALL.
-type ProductListTagMode string
+type ArticleListTagMode string
 
-// ProductListTagModeAny is "ANY".
-const ProductListTagModeAny ProductListTagMode = "ANY"
+// ArticleListTagModeAny is "ANY".
+const ArticleListTagModeAny ArticleListTagMode = "ANY"
 
-// ProductListTagModeAll is "ALL".
-const ProductListTagModeAll ProductListTagMode = "ALL"
+// ArticleListTagModeAll is "ALL".
+const ArticleListTagModeAll ArticleListTagMode = "ALL"
 
-// ProductListSort is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it. Its
+// ArticleListSort is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it. Its
 // values: name, -name, number, -number, accountingNumber, -accountingNumber, createdAt, -createdAt, updatedAt,
 // -updatedAt.
-type ProductListSort string
+type ArticleListSort string
 
-// ProductListSortName is "name".
-const ProductListSortName ProductListSort = "name"
+// ArticleListSortName is "name".
+const ArticleListSortName ArticleListSort = "name"
 
-// ProductListSortNameDesc is "-name".
-const ProductListSortNameDesc ProductListSort = "-name"
+// ArticleListSortNameDesc is "-name".
+const ArticleListSortNameDesc ArticleListSort = "-name"
 
-// ProductListSortNumber is "number".
-const ProductListSortNumber ProductListSort = "number"
+// ArticleListSortNumber is "number".
+const ArticleListSortNumber ArticleListSort = "number"
 
-// ProductListSortNumberDesc is "-number".
-const ProductListSortNumberDesc ProductListSort = "-number"
+// ArticleListSortNumberDesc is "-number".
+const ArticleListSortNumberDesc ArticleListSort = "-number"
 
-// ProductListSortAccountingNumber is "accountingNumber".
-const ProductListSortAccountingNumber ProductListSort = "accountingNumber"
+// ArticleListSortAccountingNumber is "accountingNumber".
+const ArticleListSortAccountingNumber ArticleListSort = "accountingNumber"
 
-// ProductListSortAccountingNumberDesc is "-accountingNumber".
-const ProductListSortAccountingNumberDesc ProductListSort = "-accountingNumber"
+// ArticleListSortAccountingNumberDesc is "-accountingNumber".
+const ArticleListSortAccountingNumberDesc ArticleListSort = "-accountingNumber"
 
-// ProductListSortCreatedAt is "createdAt".
-const ProductListSortCreatedAt ProductListSort = "createdAt"
+// ArticleListSortCreatedAt is "createdAt".
+const ArticleListSortCreatedAt ArticleListSort = "createdAt"
 
-// ProductListSortCreatedAtDesc is "-createdAt".
-const ProductListSortCreatedAtDesc ProductListSort = "-createdAt"
+// ArticleListSortCreatedAtDesc is "-createdAt".
+const ArticleListSortCreatedAtDesc ArticleListSort = "-createdAt"
 
-// ProductListSortUpdatedAt is "updatedAt".
-const ProductListSortUpdatedAt ProductListSort = "updatedAt"
+// ArticleListSortUpdatedAt is "updatedAt".
+const ArticleListSortUpdatedAt ArticleListSort = "updatedAt"
 
-// ProductListSortUpdatedAtDesc is "-updatedAt".
-const ProductListSortUpdatedAtDesc ProductListSort = "-updatedAt"
+// ArticleListSortUpdatedAtDesc is "-updatedAt".
+const ArticleListSortUpdatedAtDesc ArticleListSort = "-updatedAt"
 
 // CompanyListSort is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it. Its
 // values: name, -name, number, -number, createdAt, -createdAt, headquartersCity, -headquartersCity, updatedAt,
@@ -3419,6 +3685,57 @@ const OrderListSortIssueDateDesc OrderListSort = "-issueDate"
 
 // OrderListSortIssueDate is "issueDate".
 const OrderListSortIssueDate OrderListSort = "issueDate"
+
+// DeliveryNoteListStatus is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it.
+// Its values: WAITING_FOR_INVOICING, INVOICED, BILLED_WITH_ORDER.
+type DeliveryNoteListStatus string
+
+// DeliveryNoteListStatusWaitingForInvoicing is "WAITING_FOR_INVOICING".
+const DeliveryNoteListStatusWaitingForInvoicing DeliveryNoteListStatus = "WAITING_FOR_INVOICING"
+
+// DeliveryNoteListStatusInvoiced is "INVOICED".
+const DeliveryNoteListStatusInvoiced DeliveryNoteListStatus = "INVOICED"
+
+// DeliveryNoteListStatusBilledWithOrder is "BILLED_WITH_ORDER".
+const DeliveryNoteListStatusBilledWithOrder DeliveryNoteListStatus = "BILLED_WITH_ORDER"
+
+// DeliveryNoteListTagMode is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it.
+// Its values: ANY, ALL.
+type DeliveryNoteListTagMode string
+
+// DeliveryNoteListTagModeAny is "ANY".
+const DeliveryNoteListTagModeAny DeliveryNoteListTagMode = "ANY"
+
+// DeliveryNoteListTagModeAll is "ALL".
+const DeliveryNoteListTagModeAll DeliveryNoteListTagMode = "ALL"
+
+// DeliveryNoteListSort is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it. Its
+// values: -number, number, -createdAt, createdAt, updatedAt, -updatedAt, -deliveryDate, deliveryDate.
+type DeliveryNoteListSort string
+
+// DeliveryNoteListSortNumberDesc is "-number".
+const DeliveryNoteListSortNumberDesc DeliveryNoteListSort = "-number"
+
+// DeliveryNoteListSortNumber is "number".
+const DeliveryNoteListSortNumber DeliveryNoteListSort = "number"
+
+// DeliveryNoteListSortCreatedAtDesc is "-createdAt".
+const DeliveryNoteListSortCreatedAtDesc DeliveryNoteListSort = "-createdAt"
+
+// DeliveryNoteListSortCreatedAt is "createdAt".
+const DeliveryNoteListSortCreatedAt DeliveryNoteListSort = "createdAt"
+
+// DeliveryNoteListSortUpdatedAt is "updatedAt".
+const DeliveryNoteListSortUpdatedAt DeliveryNoteListSort = "updatedAt"
+
+// DeliveryNoteListSortUpdatedAtDesc is "-updatedAt".
+const DeliveryNoteListSortUpdatedAtDesc DeliveryNoteListSort = "-updatedAt"
+
+// DeliveryNoteListSortDeliveryDateDesc is "-deliveryDate".
+const DeliveryNoteListSortDeliveryDateDesc DeliveryNoteListSort = "-deliveryDate"
+
+// DeliveryNoteListSortDeliveryDate is "deliveryDate".
+const DeliveryNoteListSortDeliveryDate DeliveryNoteListSort = "deliveryDate"
 
 // IncomingEinvoiceListStatus is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate
 // it. Its values: PENDING_SUBMISSION, SUBMISSION_FAILED, SUBMITTED, ISSUED, RECEIVED, MADE_AVAILABLE, IN_HAND,

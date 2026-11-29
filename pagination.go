@@ -18,11 +18,11 @@ import (
 // Paginator is the items of a list, fetched a page at a time as you iterate. Nothing is sent until you iterate or
 // ask for a page; the context given to the list method bounds every page.
 //
-//	for product, err := range org.Products.List(ctx, &myle.ProductListParams{Status: []myle.ProductStatus{myle.ProductStatusActive}}).All() {
+//	for article, err := range org.Articles.List(ctx, &myle.ArticleListParams{Status: []myle.ArticleStatus{myle.ArticleStatusActive}}).All() {
 //		if err != nil {
 //			return err
 //		}
-//		fmt.Println(product.Name)
+//		fmt.Println(article.Name)
 //	}
 type Paginator[T any] struct {
 	ctx     context.Context

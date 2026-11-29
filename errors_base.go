@@ -12,7 +12,7 @@ import (
 	"unicode/utf8"
 )
 
-// The errors every call can return. The types of the error codes (*ProductBarcodeDuplicateError…) are generated in
+// The errors every call can return. The types of the error codes (*ArticleBarcodeDuplicateError…) are generated in
 // errors.go; each wraps the type of its HTTP status here, which wraps *APIError, so errors.As matches at every level:
 //
 //	Error (interface)                  every error of this SDK
@@ -22,7 +22,7 @@ import (
 //	    ├── *BadRequestError (400), *AuthenticationError (401), *PaymentRequiredError (402),
 //	    │   *PermissionDeniedError (403), *NotFoundError (404), *ConflictError (409),
 //	    │   *PreconditionFailedError (412), *UnprocessableEntityError (422), *RateLimitError (429)…
-//	    │   └── one type per error code: *CoreNotFoundError, *ProductBarcodeDuplicateError…
+//	    │   └── one type per error code: *CoreNotFoundError, *ArticleBarcodeDuplicateError…
 //	    └── *InternalServerError (500 and any 5xx)
 //	        └── *BadGatewayError (502), *ServiceUnavailableError (503)
 
@@ -40,7 +40,7 @@ var ErrMissingAPIKey = errors.New("myle: no API key: pass myle.WithAPIKey to New
 // ConnectionError is a request that got no answer: the network, DNS or TLS failed, or the answer was cut short.
 // Retried automatically when the call is safe to repeat.
 type ConnectionError struct {
-	// Operation is the operationId of the call: getProduct.
+	// Operation is the operationId of the call: getArticle.
 	Operation string
 	// Err is the underlying failure.
 	Err error
@@ -73,7 +73,7 @@ func (e *TimeoutError) Unwrap() error { return e.ConnectionError }
 // Message to a person (French or English, from the Accept-Language): never parse it. Give RequestID to Myle's
 // support.
 //
-//	var duplicate *myle.ProductBarcodeDuplicateError
+//	var duplicate *myle.ArticleBarcodeDuplicateError
 //	var apiErr *myle.APIError
 //	switch {
 //	case errors.As(err, &duplicate):
@@ -84,7 +84,7 @@ func (e *TimeoutError) Unwrap() error { return e.ConnectionError }
 type APIError struct {
 	// Status is the HTTP status: 404, 409…
 	Status int
-	// Code is the error code, <module>.<area>.<reason>: products.barcode.duplicate. Stable: branch on it.
+	// Code is the error code, <module>.<area>.<reason>: articles.barcode.duplicate. Stable: branch on it.
 	Code string
 	// Message is the human sentence of the error (the envelope's error member).
 	Message string

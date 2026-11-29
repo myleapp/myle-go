@@ -5,56 +5,56 @@ package myle
 
 import "net/url"
 
-// SearchProductSearchParams is the parameters of SearchProductsService.Search (searchProducts): its query
-// parameters. A nil *SearchProductSearchParams sends none.
-type SearchProductSearchParams struct {
+// SearchArticleSearchParams is the parameters of SearchArticlesService.Search (searchArticles): its query
+// parameters. A nil *SearchArticleSearchParams sends none.
+type SearchArticleSearchParams struct {
 	// Only the organizations among these (organization_<uuid>, repeat it for several); one the caller cannot read
 	// adds nothing. Each value is sent (name=a&name=b).
 	OrganizationID []string `json:"-"`
 	// Text searched in the name and the number, accents and case ignored.
 	Q Opt[string] `json:"-"`
-	// Products of one of these statuses (repeat it for several): ACTIVE. Each value is sent (name=a&name=b).
-	Status []ProductStatus `json:"-"`
-	// Products carrying one of these tags (repeat it for several); with tagMode=ALL, every one of them. Each value
+	// Articles of one of these statuses (repeat it for several): ACTIVE. Each value is sent (name=a&name=b).
+	Status []ArticleStatus `json:"-"`
+	// Articles carrying one of these tags (repeat it for several); with tagMode=ALL, every one of them. Each value
 	// is sent (name=a&name=b).
 	Tag []string `json:"-"`
-	// How the tag filter matches: ANY (the default), a product carrying one of the tags; ALL, a product carrying
+	// How the tag filter matches: ANY (the default), an article carrying one of the tags; ALL, an article carrying
 	// every one of them.
-	TagMode Opt[SearchProductSearchTagMode] `json:"-"`
-	// Leaves out the products carrying every one of these tags (repeat it for several): one tag leaves out the
-	// products carrying it; with several, a product carrying only some of them stays. Each value is sent
+	TagMode Opt[SearchArticleSearchTagMode] `json:"-"`
+	// Leaves out the articles carrying every one of these tags (repeat it for several): one tag leaves out the
+	// articles carrying it; with several, an article carrying only some of them stays. Each value is sent
 	// (name=a&name=b).
 	ExcludeTag []string `json:"-"`
-	// Products carrying this barcode, exactly.
+	// Articles carrying this barcode, exactly.
 	Barcode Opt[string] `json:"-"`
-	// Products changed strictly after this instant (RFC 3339): the delta of a synchronization.
+	// Articles changed strictly after this instant (RFC 3339): the delta of a synchronization.
 	UpdatedAfter Opt[string] `json:"-"`
-	// Products whose name contains these words, in this order, accents and case ignored.
+	// Articles whose name contains these words, in this order, accents and case ignored.
 	Name Opt[string] `json:"-"`
-	// Products whose number contains this text, case ignored.
+	// Articles whose number contains this text, case ignored.
 	Number Opt[string] `json:"-"`
-	// Products whose accounting account contains this text, case ignored.
+	// Articles whose accounting account contains this text, case ignored.
 	AccountingNumber Opt[string] `json:"-"`
-	// Products created by this person (user_<uuid>) or this organization key's robot (robot_<uuid>).
+	// Articles created by this person (user_<uuid>) or this organization key's robot (robot_<uuid>).
 	CreatedBy Opt[string] `json:"-"`
-	// Products whose author's name (first name and last name) contains this text, case ignored.
+	// Articles whose author's name (first name and last name) contains this text, case ignored.
 	CreatedByName Opt[string] `json:"-"`
-	// true: products carrying at least one barcode; false: products carrying none.
+	// true: articles carrying at least one barcode; false: articles carrying none.
 	HasBarcode Opt[bool] `json:"-"`
 	// name (the default), number, accountingNumber, createdAt or updatedAt; with a leading - for descending
-	// (-name). Ties are broken by the product's id.
-	Sort Opt[SearchProductSearchSort] `json:"-"`
+	// (-name). Ties are broken by the article's id.
+	Sort Opt[SearchArticleSearchSort] `json:"-"`
 	// The page size, 50 by default, 200 at most.
 	Limit Opt[int] `json:"-"`
 	// The nextCursor of the previous page. The paginator starts there, then follows nextCursor.
 	Cursor Opt[string] `json:"-"`
-	// true: the answer gives totalCount, the number of products of the whole list with these filters (one more
+	// true: the answer gives totalCount, the number of articles of the whole list with these filters (one more
 	// count on the server); absent or false: it does not.
 	IncludeTotal Opt[bool] `json:"-"`
 }
 
 // query answers the query parameters given.
-func (p *SearchProductSearchParams) query() url.Values {
+func (p *SearchArticleSearchParams) query() url.Values {
 	q := url.Values{}
 	if p == nil {
 		return q
@@ -358,6 +358,76 @@ func (p *SearchOrderSearchParams) query() url.Values {
 	return q
 }
 
+// SearchDeliveryNoteSearchParams is the parameters of SearchDeliveryNotesService.Search (searchDeliveryNotes): its
+// query parameters. A nil *SearchDeliveryNoteSearchParams sends none.
+type SearchDeliveryNoteSearchParams struct {
+	// Only the organizations among these (organization_<uuid>, repeat it for several); one the caller cannot read
+	// adds nothing. Each value is sent (name=a&name=b).
+	OrganizationID []string `json:"-"`
+	// Delivery notes of one of these statuses (repeat it for several): WAITING_FOR_INVOICING, INVOICED,
+	// BILLED_WITH_ORDER. Each value is sent (name=a&name=b).
+	Status []SearchDeliveryNoteSearchStatus `json:"-"`
+	// Delivery notes of one of these customers (company_<uuid>). Each value is sent (name=a&name=b).
+	CompanyID []string `json:"-"`
+	// Delivery notes dated on or after this day (YYYY-MM-DD).
+	DeliveryDateFrom Opt[string] `json:"-"`
+	// Delivery notes dated on or before this day (YYYY-MM-DD).
+	DeliveryDateTo Opt[string] `json:"-"`
+	// Delivery notes created on or after this day (YYYY-MM-DD, UTC).
+	CreatedAtFrom Opt[string] `json:"-"`
+	// Delivery notes created on or before this day (YYYY-MM-DD, UTC).
+	CreatedAtTo Opt[string] `json:"-"`
+	// Text searched in the number and in the customer's name (accents and case ignored).
+	Q Opt[string] `json:"-"`
+	// Delivery notes changed strictly after this instant (RFC 3339): the delta of a synchronization.
+	UpdatedAfter Opt[string] `json:"-"`
+	// Delivery notes carrying one of these tags (repeat it for several); with tagMode=ALL, every one of them. Each
+	// value is sent (name=a&name=b).
+	Tag []string `json:"-"`
+	// How the tag filter matches: ANY (the default), a note carrying one of the tags; ALL, a note carrying every
+	// one of them.
+	TagMode Opt[SearchDeliveryNoteSearchTagMode] `json:"-"`
+	// Leaves out the delivery notes carrying every one of these tags (repeat it for several): one tag leaves out
+	// the notes carrying it; with several, a note carrying only some of them stays. Each value is sent
+	// (name=a&name=b).
+	ExcludeTag []string `json:"-"`
+	// -number (the default, the newest first), number, createdAt, updatedAt or deliveryDate; with a leading - for
+	// descending. Ties are broken by the delivery note's id.
+	Sort Opt[SearchDeliveryNoteSearchSort] `json:"-"`
+	// The page size, 50 by default, 200 at most.
+	Limit Opt[int] `json:"-"`
+	// The nextCursor of the previous page. The paginator starts there, then follows nextCursor.
+	Cursor Opt[string] `json:"-"`
+	// true: the answer gives totalCount, the number of delivery notes of the whole list with these filters (one
+	// more count on the server); absent or false: it does not.
+	IncludeTotal Opt[bool] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *SearchDeliveryNoteSearchParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQueryList(q, "organizationId", p.OrganizationID)
+	addQueryList(q, "status", p.Status)
+	addQueryList(q, "companyId", p.CompanyID)
+	addQuery(q, "deliveryDateFrom", p.DeliveryDateFrom)
+	addQuery(q, "deliveryDateTo", p.DeliveryDateTo)
+	addQuery(q, "createdAtFrom", p.CreatedAtFrom)
+	addQuery(q, "createdAtTo", p.CreatedAtTo)
+	addQuery(q, "q", p.Q)
+	addQuery(q, "updatedAfter", p.UpdatedAfter)
+	addQueryList(q, "tag", p.Tag)
+	addQuery(q, "tagMode", p.TagMode)
+	addQueryList(q, "excludeTag", p.ExcludeTag)
+	addQuery(q, "sort", p.Sort)
+	addQuery(q, "limit", p.Limit)
+	addQuery(q, "cursor", p.Cursor)
+	addQuery(q, "includeTotal", p.IncludeTotal)
+	return q
+}
+
 // MyAPIKeyCreateParams is the parameters of MyAPIKeysService.Create (createMyApiKey): its body's members. A nil
 // *MyAPIKeyCreateParams sends none.
 //
@@ -483,53 +553,53 @@ func (p APIKeyUpdateParams) MarshalJSON() ([]byte, error) {
 	return o.bytes()
 }
 
-// ProductListParams is the parameters of ProductsService.List (listProducts): its query parameters. A nil
-// *ProductListParams sends none.
-type ProductListParams struct {
+// ArticleListParams is the parameters of ArticlesService.List (listArticles): its query parameters. A nil
+// *ArticleListParams sends none.
+type ArticleListParams struct {
 	// Text searched in the name and the number, accents and case ignored.
 	Q Opt[string] `json:"-"`
-	// Products of one of these statuses (repeat it for several): ACTIVE. Each value is sent (name=a&name=b).
-	Status []ProductStatus `json:"-"`
-	// Products carrying one of these tags (repeat it for several); with tagMode=ALL, every one of them. Each value
+	// Articles of one of these statuses (repeat it for several): ACTIVE. Each value is sent (name=a&name=b).
+	Status []ArticleStatus `json:"-"`
+	// Articles carrying one of these tags (repeat it for several); with tagMode=ALL, every one of them. Each value
 	// is sent (name=a&name=b).
 	Tag []string `json:"-"`
-	// How the tag filter matches: ANY (the default), a product carrying one of the tags; ALL, a product carrying
+	// How the tag filter matches: ANY (the default), an article carrying one of the tags; ALL, an article carrying
 	// every one of them.
-	TagMode Opt[ProductListTagMode] `json:"-"`
-	// Leaves out the products carrying every one of these tags (repeat it for several): one tag leaves out the
-	// products carrying it; with several, a product carrying only some of them stays. Each value is sent
+	TagMode Opt[ArticleListTagMode] `json:"-"`
+	// Leaves out the articles carrying every one of these tags (repeat it for several): one tag leaves out the
+	// articles carrying it; with several, an article carrying only some of them stays. Each value is sent
 	// (name=a&name=b).
 	ExcludeTag []string `json:"-"`
-	// Products carrying this barcode, exactly.
+	// Articles carrying this barcode, exactly.
 	Barcode Opt[string] `json:"-"`
-	// Products changed strictly after this instant (RFC 3339): the delta of a synchronization.
+	// Articles changed strictly after this instant (RFC 3339): the delta of a synchronization.
 	UpdatedAfter Opt[string] `json:"-"`
-	// Products whose name contains these words, in this order, accents and case ignored.
+	// Articles whose name contains these words, in this order, accents and case ignored.
 	Name Opt[string] `json:"-"`
-	// Products whose number contains this text, case ignored.
+	// Articles whose number contains this text, case ignored.
 	Number Opt[string] `json:"-"`
-	// Products whose accounting account contains this text, case ignored.
+	// Articles whose accounting account contains this text, case ignored.
 	AccountingNumber Opt[string] `json:"-"`
-	// Products created by this person (user_<uuid>) or this organization key's robot (robot_<uuid>).
+	// Articles created by this person (user_<uuid>) or this organization key's robot (robot_<uuid>).
 	CreatedBy Opt[string] `json:"-"`
-	// Products whose author's name (first name and last name) contains this text, case ignored.
+	// Articles whose author's name (first name and last name) contains this text, case ignored.
 	CreatedByName Opt[string] `json:"-"`
-	// true: products carrying at least one barcode; false: products carrying none.
+	// true: articles carrying at least one barcode; false: articles carrying none.
 	HasBarcode Opt[bool] `json:"-"`
 	// name (the default), number, accountingNumber, createdAt or updatedAt; with a leading - for descending
-	// (-name). Ties are broken by the product's id.
-	Sort Opt[ProductListSort] `json:"-"`
+	// (-name). Ties are broken by the article's id.
+	Sort Opt[ArticleListSort] `json:"-"`
 	// The page size, 50 by default, 200 at most.
 	Limit Opt[int] `json:"-"`
 	// The nextCursor of the previous page. The paginator starts there, then follows nextCursor.
 	Cursor Opt[string] `json:"-"`
-	// true: the answer gives totalCount, the number of products of the whole list with these filters (one more
+	// true: the answer gives totalCount, the number of articles of the whole list with these filters (one more
 	// count on the server); absent or false: it does not.
 	IncludeTotal Opt[bool] `json:"-"`
 }
 
 // query answers the query parameters given.
-func (p *ProductListParams) query() url.Values {
+func (p *ArticleListParams) query() url.Values {
 	q := url.Values{}
 	if p == nil {
 		return q
@@ -554,16 +624,16 @@ func (p *ProductListParams) query() url.Values {
 	return q
 }
 
-// ProductCreateParams is the parameters of ProductsService.Create (createProduct): its body's members. A nil
-// *ProductCreateParams sends none.
+// ArticleCreateParams is the parameters of ArticlesService.Create (createArticle): its body's members. A nil
+// *ArticleCreateParams sends none.
 //
-// A new product. unitPrice: its unit price excluding VAT, in EUR, up to 4 decimals; absent or null for none.
+// A new article. unitPrice: its unit price excluding VAT, in EUR, up to 4 decimals; absent or null for none.
 // initialStock: the stock to create with it (Stocks module); absent or null for none. shelfLife: the dates its
 // goods carry; absent or null: none enabled, no delay.
 //
 // A member of type Opt is left out unless set.
-type ProductCreateParams struct {
-	// Its reference in the catalog, unique among the organization's products.
+type ArticleCreateParams struct {
+	// Its reference in the catalog, unique among the organization's articles.
 	Number string `json:"number"`
 	// Its name.
 	Name string `json:"name"`
@@ -588,7 +658,7 @@ type ProductCreateParams struct {
 }
 
 // MarshalJSON writes the body: the members given, in the document's order.
-func (p ProductCreateParams) MarshalJSON() ([]byte, error) {
+func (p ArticleCreateParams) MarshalJSON() ([]byte, error) {
 	var o jsonObject
 	o.field("number", p.Number)
 	o.field("name", p.Name)
@@ -604,16 +674,16 @@ func (p ProductCreateParams) MarshalJSON() ([]byte, error) {
 	return o.bytes()
 }
 
-// ProductUpdateParams is the parameters of ProductsService.Update (updateProduct): its body's members. A nil
-// *ProductUpdateParams sends none.
+// ArticleUpdateParams is the parameters of ArticlesService.Update (updateArticle): its body's members. A nil
+// *ArticleUpdateParams sends none.
 //
-// A merge patch of a product (RFC 7396): an absent member is unchanged. unitPrice: a new unit price excluding VAT,
+// A merge patch of an article (RFC 7396): an absent member is unchanged. unitPrice: a new unit price excluding VAT,
 // in EUR; null for none. shelfLife: the dates its goods carry, merged member by member (an absent date, or an
 // absent member of a date, is unchanged).
 //
 // A merge patch: a member left out is unchanged, myle.Null clears it.
-type ProductUpdateParams struct {
-	// A new reference, unique among the organization's products.
+type ArticleUpdateParams struct {
+	// A new reference, unique among the organization's articles.
 	Number Opt[string] `json:"number"`
 	// A new name.
 	Name Opt[string] `json:"name"`
@@ -623,9 +693,9 @@ type ProductUpdateParams struct {
 	VatRate Opt[string] `json:"vatRate"`
 	// A new accounting account; null for the default one.
 	AccountingNumber Opt[string] `json:"accountingNumber"`
-	// The product's tags, all of them; null for none.
+	// The article's tags, all of them; null for none.
 	Tags Opt[[]string] `json:"tags"`
-	// The product's origins, all of them, in their order; null for none.
+	// The article's origins, all of them, in their order; null for none.
 	Origins Opt[[]string] `json:"origins"`
 	// The dates its goods carry, merged member by member (an absent date, or an absent member of a date, is
 	// unchanged).
@@ -637,7 +707,7 @@ type ProductUpdateParams struct {
 }
 
 // MarshalJSON writes the body: the members given, in the document's order.
-func (p ProductUpdateParams) MarshalJSON() ([]byte, error) {
+func (p ArticleUpdateParams) MarshalJSON() ([]byte, error) {
 	var o jsonObject
 	optField(&o, "number", p.Number)
 	optField(&o, "name", p.Name)
@@ -652,46 +722,46 @@ func (p ProductUpdateParams) MarshalJSON() ([]byte, error) {
 	return o.bytes()
 }
 
-// ProductGetNeighborsParams is the parameters of ProductsService.GetNeighbors (getProductNeighbors): its query
-// parameters. A nil *ProductGetNeighborsParams sends none.
-type ProductGetNeighborsParams struct {
+// ArticleGetNeighborsParams is the parameters of ArticlesService.GetNeighbors (getArticleNeighbors): its query
+// parameters. A nil *ArticleGetNeighborsParams sends none.
+type ArticleGetNeighborsParams struct {
 	// Text searched in the name and the number, accents and case ignored.
 	Q Opt[string] `json:"-"`
-	// Products of one of these statuses (repeat it for several): ACTIVE. Each value is sent (name=a&name=b).
-	Status []ProductStatus `json:"-"`
-	// Products carrying one of these tags (repeat it for several); with tagMode=ALL, every one of them. Each value
+	// Articles of one of these statuses (repeat it for several): ACTIVE. Each value is sent (name=a&name=b).
+	Status []ArticleStatus `json:"-"`
+	// Articles carrying one of these tags (repeat it for several); with tagMode=ALL, every one of them. Each value
 	// is sent (name=a&name=b).
 	Tag []string `json:"-"`
-	// How the tag filter matches: ANY (the default), a product carrying one of the tags; ALL, a product carrying
+	// How the tag filter matches: ANY (the default), an article carrying one of the tags; ALL, an article carrying
 	// every one of them.
-	TagMode Opt[ProductListTagMode] `json:"-"`
-	// Leaves out the products carrying every one of these tags (repeat it for several): one tag leaves out the
-	// products carrying it; with several, a product carrying only some of them stays. Each value is sent
+	TagMode Opt[ArticleListTagMode] `json:"-"`
+	// Leaves out the articles carrying every one of these tags (repeat it for several): one tag leaves out the
+	// articles carrying it; with several, an article carrying only some of them stays. Each value is sent
 	// (name=a&name=b).
 	ExcludeTag []string `json:"-"`
-	// Products carrying this barcode, exactly.
+	// Articles carrying this barcode, exactly.
 	Barcode Opt[string] `json:"-"`
-	// Products changed strictly after this instant (RFC 3339): the delta of a synchronization.
+	// Articles changed strictly after this instant (RFC 3339): the delta of a synchronization.
 	UpdatedAfter Opt[string] `json:"-"`
-	// Products whose name contains these words, in this order, accents and case ignored.
+	// Articles whose name contains these words, in this order, accents and case ignored.
 	Name Opt[string] `json:"-"`
-	// Products whose number contains this text, case ignored.
+	// Articles whose number contains this text, case ignored.
 	Number Opt[string] `json:"-"`
-	// Products whose accounting account contains this text, case ignored.
+	// Articles whose accounting account contains this text, case ignored.
 	AccountingNumber Opt[string] `json:"-"`
-	// Products created by this person (user_<uuid>) or this organization key's robot (robot_<uuid>).
+	// Articles created by this person (user_<uuid>) or this organization key's robot (robot_<uuid>).
 	CreatedBy Opt[string] `json:"-"`
-	// Products whose author's name (first name and last name) contains this text, case ignored.
+	// Articles whose author's name (first name and last name) contains this text, case ignored.
 	CreatedByName Opt[string] `json:"-"`
-	// true: products carrying at least one barcode; false: products carrying none.
+	// true: articles carrying at least one barcode; false: articles carrying none.
 	HasBarcode Opt[bool] `json:"-"`
 	// name (the default), number, accountingNumber, createdAt or updatedAt; with a leading - for descending
-	// (-name). Ties are broken by the product's id.
-	Sort Opt[ProductListSort] `json:"-"`
+	// (-name). Ties are broken by the article's id.
+	Sort Opt[ArticleListSort] `json:"-"`
 }
 
 // query answers the query parameters given.
-func (p *ProductGetNeighborsParams) query() url.Values {
+func (p *ArticleGetNeighborsParams) query() url.Values {
 	q := url.Values{}
 	if p == nil {
 		return q
@@ -713,24 +783,24 @@ func (p *ProductGetNeighborsParams) query() url.Values {
 	return q
 }
 
-// ProductBarcodeCreateParams is the parameters of ProductBarcodesService.Create (createProductBarcode): its body's
-// members. A nil *ProductBarcodeCreateParams sends none.
+// ArticleBarcodeCreateParams is the parameters of ArticleBarcodesService.Create (createArticleBarcode): its body's
+// members. A nil *ArticleBarcodeCreateParams sends none.
 //
-// A new barcode of a product.
+// A new barcode of an article.
 //
 // A member of type Opt is left out unless set.
-type ProductBarcodeCreateParams struct {
+type ArticleBarcodeCreateParams struct {
 	// The barcode, as printed: an EAN-13 or an EAN-8 with its check digit, up to 80 characters for a Code 128, up
 	// to 2048 for a QR code.
 	Value string `json:"value"`
 	// Its symbology: EAN_13, EAN_8, CODE_128 or QR_CODE.
 	Format BarcodeFormat `json:"format"`
-	// Whether it becomes the product's main barcode (the previous one stops being); absent: false.
+	// Whether it becomes the article's main barcode (the previous one stops being); absent: false.
 	IsPrimary Opt[bool] `json:"isPrimary"`
 }
 
 // MarshalJSON writes the body: the members given, in the document's order.
-func (p ProductBarcodeCreateParams) MarshalJSON() ([]byte, error) {
+func (p ArticleBarcodeCreateParams) MarshalJSON() ([]byte, error) {
 	var o jsonObject
 	o.field("value", p.Value)
 	o.field("format", p.Format)
@@ -738,20 +808,20 @@ func (p ProductBarcodeCreateParams) MarshalJSON() ([]byte, error) {
 	return o.bytes()
 }
 
-// ProductBarcodeUpdateParams is the parameters of ProductBarcodesService.Update (updateProductBarcode): its body's
-// members. A nil *ProductBarcodeUpdateParams sends none.
+// ArticleBarcodeUpdateParams is the parameters of ArticleBarcodesService.Update (updateArticleBarcode): its body's
+// members. A nil *ArticleBarcodeUpdateParams sends none.
 //
 // A merge patch of a barcode (RFC 7396): an absent member is unchanged.
 //
 // A merge patch: a member left out is unchanged, myle.Null clears it.
-type ProductBarcodeUpdateParams struct {
-	// true: the barcode becomes the product's main one, the previous one stops being. Only true is accepted: a
-	// product's main barcode is replaced, never removed.
+type ArticleBarcodeUpdateParams struct {
+	// true: the barcode becomes the article's main one, the previous one stops being. Only true is accepted: an
+	// article's main barcode is replaced, never removed.
 	IsPrimary Opt[bool] `json:"isPrimary"`
 }
 
 // MarshalJSON writes the body: the members given, in the document's order.
-func (p ProductBarcodeUpdateParams) MarshalJSON() ([]byte, error) {
+func (p ArticleBarcodeUpdateParams) MarshalJSON() ([]byte, error) {
 	var o jsonObject
 	optField(&o, "isPrimary", p.IsPrimary)
 	return o.bytes()
@@ -1255,7 +1325,7 @@ func (p *InvoiceListParams) query() url.Values {
 // *InvoiceCreateParams sends none.
 //
 // A new draft invoice. companyId: the customer, one of the organization's companies. Each line's unitPrice is in
-// EUR, excluding VAT; without INVOICES_CUSTOMIZE_PRICE, a catalog product's line takes its catalog price (the
+// EUR, excluding VAT; without INVOICES_CUSTOMIZE_PRICE, a catalog article's line takes its catalog price (the
 // customer's own price if it has one) and no discount, whatever is sent.
 //
 // A member of type Opt is left out unless set.
@@ -1542,7 +1612,7 @@ type InvoiceEditParams struct {
 	// A description printed on the invoice; null for none.
 	Description Opt[string] `json:"description"`
 	// Its lines, all of them, at least one, in order (as at the creation). Without INVOICES_CUSTOMIZE_PRICE, a new
-	// catalog product's line takes its catalog price and no discount; a line kept as it was keeps its price.
+	// catalog article's line takes its catalog price and no discount; a line kept as it was keeps its price.
 	Lines Opt[[]InvoiceLineInput] `json:"lines"`
 }
 
@@ -1709,7 +1779,7 @@ func (p *QuotationListParams) query() url.Values {
 // *QuotationCreateParams sends none.
 //
 // A new quotation. companyId: the customer, one of the organization's companies. Without
-// DELIVERYFORMS_CUSTOMIZE_PRICE, a line takes its product's catalog price (the customer's own price if it has one)
+// DELIVERYFORMS_CUSTOMIZE_PRICE, a line takes its article's catalog price (the customer's own price if it has one)
 // and no discount, whatever is sent.
 //
 // A member of type Opt is left out unless set.
@@ -1903,7 +1973,7 @@ type QuotationEditParams struct {
 	// A description printed on the quotation; null for none.
 	Description Opt[string] `json:"description"`
 	// Its lines, all of them, at least one, in order (as at the creation). Without DELIVERYFORMS_CUSTOMIZE_PRICE, a
-	// new line takes its product's catalog price and no discount; a line kept as it was keeps its price.
+	// new line takes its article's catalog price and no discount; a line kept as it was keeps its price.
 	Lines Opt[[]QuotationLineInput] `json:"lines"`
 }
 
@@ -2088,7 +2158,7 @@ func (p *OrderListParams) query() url.Values {
 // *OrderCreateParams sends none.
 //
 // A new order. companyId: the customer, one of the organization's companies. Without DELIVERYFORMS_CUSTOMIZE_PRICE,
-// a line takes its product's catalog price (the customer's own price if it has one) and no discount, whatever is
+// a line takes its article's catalog price (the customer's own price if it has one) and no discount, whatever is
 // sent.
 //
 // A member of type Opt is left out unless set.
@@ -2287,7 +2357,7 @@ type OrderEditParams struct {
 	// A description printed on the order; null for none.
 	Description Opt[string] `json:"description"`
 	// Its lines, all of them, at least one, in order (as at the creation). Without DELIVERYFORMS_CUSTOMIZE_PRICE, a
-	// new line takes its product's catalog price and no discount; a line kept as it was keeps its price.
+	// new line takes its article's catalog price and no discount; a line kept as it was keeps its price.
 	Lines Opt[[]OrderLineInput] `json:"lines"`
 }
 
@@ -2340,8 +2410,8 @@ func (p OrderBatchApproveParams) MarshalJSON() ([]byte, error) {
 // OrderDeliverParams is the parameters of OrdersService.Deliver (deliverOrder): its body's members. A nil
 // *OrderDeliverParams sends none.
 //
-// The stock lots the goods leave from: for each order line, none (no stock moves for it), one, or several — one
-// line of the document made per lot.
+// The stock lots the goods leave from: for each order line, none (no stock moves for it), one, or several (one line
+// of the document made per lot).
 //
 // A member of type Opt is left out unless set.
 type OrderDeliverParams struct {
@@ -2359,8 +2429,8 @@ func (p OrderDeliverParams) MarshalJSON() ([]byte, error) {
 // OrderInvoiceParams is the parameters of OrdersService.Invoice (invoiceOrder): its body's members. A nil
 // *OrderInvoiceParams sends none.
 //
-// The stock lots the goods leave from: for each order line, none (no stock moves for it), one, or several — one
-// line of the document made per lot.
+// The stock lots the goods leave from: for each order line, none (no stock moves for it), one, or several (one line
+// of the document made per lot).
 //
 // A member of type Opt is left out unless set.
 type OrderInvoiceParams struct {
@@ -2392,6 +2462,277 @@ func (p OrderSendParams) MarshalJSON() ([]byte, error) {
 	var o jsonObject
 	o.field("to", p.To)
 	return o.bytes()
+}
+
+// DeliveryNoteListParams is the parameters of DeliveryNotesService.List (listDeliveryNotes): its query parameters.
+// A nil *DeliveryNoteListParams sends none.
+type DeliveryNoteListParams struct {
+	// Delivery notes of one of these statuses (repeat it for several): WAITING_FOR_INVOICING, INVOICED,
+	// BILLED_WITH_ORDER. Each value is sent (name=a&name=b).
+	Status []DeliveryNoteListStatus `json:"-"`
+	// Delivery notes of one of these customers (company_<uuid>). Each value is sent (name=a&name=b).
+	CompanyID []string `json:"-"`
+	// Delivery notes dated on or after this day (YYYY-MM-DD).
+	DeliveryDateFrom Opt[string] `json:"-"`
+	// Delivery notes dated on or before this day (YYYY-MM-DD).
+	DeliveryDateTo Opt[string] `json:"-"`
+	// Delivery notes created on or after this day (YYYY-MM-DD, UTC).
+	CreatedAtFrom Opt[string] `json:"-"`
+	// Delivery notes created on or before this day (YYYY-MM-DD, UTC).
+	CreatedAtTo Opt[string] `json:"-"`
+	// Text searched in the number and in the customer's name (accents and case ignored).
+	Q Opt[string] `json:"-"`
+	// Delivery notes changed strictly after this instant (RFC 3339): the delta of a synchronization.
+	UpdatedAfter Opt[string] `json:"-"`
+	// Delivery notes carrying one of these tags (repeat it for several); with tagMode=ALL, every one of them. Each
+	// value is sent (name=a&name=b).
+	Tag []string `json:"-"`
+	// How the tag filter matches: ANY (the default), a note carrying one of the tags; ALL, a note carrying every
+	// one of them.
+	TagMode Opt[DeliveryNoteListTagMode] `json:"-"`
+	// Leaves out the delivery notes carrying every one of these tags (repeat it for several): one tag leaves out
+	// the notes carrying it; with several, a note carrying only some of them stays. Each value is sent
+	// (name=a&name=b).
+	ExcludeTag []string `json:"-"`
+	// -number (the default, the newest first), number, createdAt, updatedAt or deliveryDate; with a leading - for
+	// descending. Ties are broken by the delivery note's id.
+	Sort Opt[DeliveryNoteListSort] `json:"-"`
+	// The page size, 50 by default, 200 at most.
+	Limit Opt[int] `json:"-"`
+	// The nextCursor of the previous page. The paginator starts there, then follows nextCursor.
+	Cursor Opt[string] `json:"-"`
+	// true: the answer gives totalCount, the number of delivery notes of the whole list with these filters (one
+	// more count on the server); absent or false: it does not.
+	IncludeTotal Opt[bool] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *DeliveryNoteListParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQueryList(q, "status", p.Status)
+	addQueryList(q, "companyId", p.CompanyID)
+	addQuery(q, "deliveryDateFrom", p.DeliveryDateFrom)
+	addQuery(q, "deliveryDateTo", p.DeliveryDateTo)
+	addQuery(q, "createdAtFrom", p.CreatedAtFrom)
+	addQuery(q, "createdAtTo", p.CreatedAtTo)
+	addQuery(q, "q", p.Q)
+	addQuery(q, "updatedAfter", p.UpdatedAfter)
+	addQueryList(q, "tag", p.Tag)
+	addQuery(q, "tagMode", p.TagMode)
+	addQueryList(q, "excludeTag", p.ExcludeTag)
+	addQuery(q, "sort", p.Sort)
+	addQuery(q, "limit", p.Limit)
+	addQuery(q, "cursor", p.Cursor)
+	addQuery(q, "includeTotal", p.IncludeTotal)
+	return q
+}
+
+// DeliveryNoteCreateParams is the parameters of DeliveryNotesService.Create (createDeliveryNote): its body's
+// members. A nil *DeliveryNoteCreateParams sends none.
+//
+// A new delivery note. companyId: the customer, one of the organization's companies. Without
+// DELIVERYFORMS_CUSTOMIZE_PRICE, a line takes its article's catalog price (the customer's own price if it has one),
+// whatever is sent.
+//
+// A member of type Opt is left out unless set.
+type DeliveryNoteCreateParams struct {
+	// The customer (company_<uuid>).
+	CompanyID string `json:"companyId"`
+	// Its date (YYYY-MM-DD); today (Paris) when absent.
+	DeliveryDate Opt[string] `json:"deliveryDate"`
+	// The customer's postal address the goods are delivered to (postalAddress_<uuid>, one of the company's); its
+	// headquarters when absent.
+	AddressID Opt[string] `json:"addressId"`
+	// A description printed on it.
+	Description Opt[string] `json:"description"`
+	// How the goods are delivered: the label of one of the organization's delivery modes.
+	DeliveryMode Opt[string] `json:"deliveryMode"`
+	// Its lines, at least one, in order.
+	Lines []DeliveryNoteLineInput `json:"lines"`
+	// Its own tags.
+	Tags Opt[[]string] `json:"tags"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p DeliveryNoteCreateParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	o.field("companyId", p.CompanyID)
+	optField(&o, "deliveryDate", p.DeliveryDate)
+	optField(&o, "addressId", p.AddressID)
+	optField(&o, "description", p.Description)
+	optField(&o, "deliveryMode", p.DeliveryMode)
+	o.field("lines", p.Lines)
+	optField(&o, "tags", p.Tags)
+	return o.bytes()
+}
+
+// DeliveryNoteBatchInvoiceParams is the parameters of DeliveryNotesService.BatchInvoice
+// (batchInvoiceDeliveryNotes): its body's members. A nil *DeliveryNoteBatchInvoiceParams sends none.
+//
+// The delivery notes a batch acts on.
+//
+// A member of type Opt is left out unless set.
+type DeliveryNoteBatchInvoiceParams struct {
+	// Their ids (deliveryNote_<uuid>), at least one; each note is answered once, at its first place in the order
+	// sent.
+	IDs []string `json:"ids"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p DeliveryNoteBatchInvoiceParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	o.field("ids", p.IDs)
+	return o.bytes()
+}
+
+// DeliveryNoteUpdateParams is the parameters of DeliveryNotesService.Update (updateDeliveryNote): its body's
+// members. A nil *DeliveryNoteUpdateParams sends none.
+//
+// A merge patch of a delivery note (RFC 7396): an absent member is unchanged. Its lines, customer and description:
+// POST …/edit.
+//
+// A merge patch: a member left out is unchanged, myle.Null clears it.
+type DeliveryNoteUpdateParams struct {
+	// Its date (YYYY-MM-DD); its order's delivery date follows.
+	DeliveryDate Opt[string] `json:"deliveryDate"`
+	// Its own tags, all of them; null for none.
+	Tags Opt[[]string] `json:"tags"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p DeliveryNoteUpdateParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	optField(&o, "deliveryDate", p.DeliveryDate)
+	optField(&o, "tags", p.Tags)
+	return o.bytes()
+}
+
+// DeliveryNoteGetNeighborsParams is the parameters of DeliveryNotesService.GetNeighbors (getDeliveryNoteNeighbors):
+// its query parameters. A nil *DeliveryNoteGetNeighborsParams sends none.
+type DeliveryNoteGetNeighborsParams struct {
+	// Delivery notes of one of these statuses (repeat it for several): WAITING_FOR_INVOICING, INVOICED,
+	// BILLED_WITH_ORDER. Each value is sent (name=a&name=b).
+	Status []DeliveryNoteListStatus `json:"-"`
+	// Delivery notes of one of these customers (company_<uuid>). Each value is sent (name=a&name=b).
+	CompanyID []string `json:"-"`
+	// Delivery notes dated on or after this day (YYYY-MM-DD).
+	DeliveryDateFrom Opt[string] `json:"-"`
+	// Delivery notes dated on or before this day (YYYY-MM-DD).
+	DeliveryDateTo Opt[string] `json:"-"`
+	// Delivery notes created on or after this day (YYYY-MM-DD, UTC).
+	CreatedAtFrom Opt[string] `json:"-"`
+	// Delivery notes created on or before this day (YYYY-MM-DD, UTC).
+	CreatedAtTo Opt[string] `json:"-"`
+	// Text searched in the number and in the customer's name (accents and case ignored).
+	Q Opt[string] `json:"-"`
+	// Delivery notes changed strictly after this instant (RFC 3339): the delta of a synchronization.
+	UpdatedAfter Opt[string] `json:"-"`
+	// Delivery notes carrying one of these tags (repeat it for several); with tagMode=ALL, every one of them. Each
+	// value is sent (name=a&name=b).
+	Tag []string `json:"-"`
+	// How the tag filter matches: ANY (the default), a note carrying one of the tags; ALL, a note carrying every
+	// one of them.
+	TagMode Opt[DeliveryNoteListTagMode] `json:"-"`
+	// Leaves out the delivery notes carrying every one of these tags (repeat it for several): one tag leaves out
+	// the notes carrying it; with several, a note carrying only some of them stays. Each value is sent
+	// (name=a&name=b).
+	ExcludeTag []string `json:"-"`
+	// -number (the default, the newest first), number, createdAt, updatedAt or deliveryDate; with a leading - for
+	// descending. Ties are broken by the delivery note's id.
+	Sort Opt[DeliveryNoteListSort] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *DeliveryNoteGetNeighborsParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQueryList(q, "status", p.Status)
+	addQueryList(q, "companyId", p.CompanyID)
+	addQuery(q, "deliveryDateFrom", p.DeliveryDateFrom)
+	addQuery(q, "deliveryDateTo", p.DeliveryDateTo)
+	addQuery(q, "createdAtFrom", p.CreatedAtFrom)
+	addQuery(q, "createdAtTo", p.CreatedAtTo)
+	addQuery(q, "q", p.Q)
+	addQuery(q, "updatedAfter", p.UpdatedAfter)
+	addQueryList(q, "tag", p.Tag)
+	addQuery(q, "tagMode", p.TagMode)
+	addQueryList(q, "excludeTag", p.ExcludeTag)
+	addQuery(q, "sort", p.Sort)
+	return q
+}
+
+// DeliveryNoteEditParams is the parameters of DeliveryNotesService.Edit (editDeliveryNote): its body's members. A
+// nil *DeliveryNoteEditParams sends none.
+//
+// A delivery note's new content: an absent member is unchanged. Lines are added, changed, removed and reordered by
+// sending the whole list.
+//
+// A member of type Opt is left out unless set.
+type DeliveryNoteEditParams struct {
+	// The customer (company_<uuid>): the note takes the name, address and legal details a creation would give it
+	// for this customer (its headquarters unless addressId is sent).
+	CompanyID Opt[string] `json:"companyId"`
+	// The customer's postal address the goods are delivered to (postalAddress_<uuid>).
+	AddressID Opt[string] `json:"addressId"`
+	// Its date (YYYY-MM-DD).
+	DeliveryDate Opt[string] `json:"deliveryDate"`
+	// A description printed on it; null for none.
+	Description Opt[string] `json:"description"`
+	// Its lines, all of them, at least one, in order (as at the creation). Without DELIVERYFORMS_CUSTOMIZE_PRICE, a
+	// new line takes its article's catalog price; a line kept as it was keeps its price.
+	Lines Opt[[]DeliveryNoteLineInput] `json:"lines"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p DeliveryNoteEditParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	optField(&o, "companyId", p.CompanyID)
+	optField(&o, "addressId", p.AddressID)
+	optField(&o, "deliveryDate", p.DeliveryDate)
+	optField(&o, "description", p.Description)
+	optField(&o, "lines", p.Lines)
+	return o.bytes()
+}
+
+// DeliveryNoteSendParams is the parameters of DeliveryNotesService.Send (sendDeliveryNote): its body's members. A
+// nil *DeliveryNoteSendParams sends none.
+//
+// Who to send the delivery note to: ids of its customer's e-mail addresses (companyEmailAddress_<uuid>, the
+// company's emailAddresses), never a free address.
+//
+// A member of type Opt is left out unless set.
+type DeliveryNoteSendParams struct {
+	// The recipients, at least one: ids of the customer's e-mail addresses.
+	To []string `json:"to"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p DeliveryNoteSendParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	o.field("to", p.To)
+	return o.bytes()
+}
+
+// DeliveryModeListParams is the parameters of DeliveryModesService.List (listDeliveryModes): its query parameters.
+// A nil *DeliveryModeListParams sends none.
+type DeliveryModeListParams struct {
+	// true: the retired modes too.
+	IncludeInactive Opt[bool] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *DeliveryModeListParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "includeInactive", p.IncludeInactive)
+	return q
 }
 
 // EinvoicingResourceReplaceAddressParams is the parameters of EinvoicingResourceService.ReplaceAddress

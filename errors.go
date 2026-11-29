@@ -414,34 +414,34 @@ func (e *AuthAPIKeyLimitReachedError) Unwrap() error {
 	return e.ConflictError
 }
 
-// ProductBarcodeDuplicateError is the error code products.barcode.duplicate (409): The product already carries this
-// barcode (another product of the organization may carry it too).
+// ArticleBarcodeDuplicateError is the error code articles.barcode.duplicate (409): The article already carries this
+// barcode (another article of the organization may carry it too).
 //
 // It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
-type ProductBarcodeDuplicateError struct {
+type ArticleBarcodeDuplicateError struct {
 	*ConflictError
 	// Context is the detail of the error.
-	Context ProductBarcodeDuplicateContext
+	Context ArticleBarcodeDuplicateContext
 }
 
 // Unwrap answers the *ConflictError it is.
-func (e *ProductBarcodeDuplicateError) Unwrap() error {
+func (e *ArticleBarcodeDuplicateError) Unwrap() error {
 	return e.ConflictError
 }
 
-// ProductBarcodeOutsideCompanyPrefixError is the error code products.barcode.outside-company-prefix (422): The
+// ArticleBarcodeOutsideCompanyPrefixError is the error code articles.barcode.outside-company-prefix (422): The
 // organization declared its GS1 company prefix, and this EAN-13 does not start with it: register the supplier's
-// barcode on the supplier's product, or use an internal code (restricted distribution, 200 to 299).
+// barcode on the supplier's article, or use an internal code (restricted distribution, 200 to 299).
 //
 // It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
-type ProductBarcodeOutsideCompanyPrefixError struct {
+type ArticleBarcodeOutsideCompanyPrefixError struct {
 	*UnprocessableEntityError
 	// Context is the detail of the error.
-	Context ProductBarcodeOutsideCompanyPrefixContext
+	Context ArticleBarcodeOutsideCompanyPrefixContext
 }
 
 // Unwrap answers the *UnprocessableEntityError it is.
-func (e *ProductBarcodeOutsideCompanyPrefixError) Unwrap() error {
+func (e *ArticleBarcodeOutsideCompanyPrefixError) Unwrap() error {
 	return e.UnprocessableEntityError
 }
 
@@ -547,23 +547,23 @@ func (e *BillingInvoiceStripeImportedError) Unwrap() error {
 	return e.ConflictError
 }
 
-// BillingInvoiceForeignProductError is the error code billing.invoice.foreign-product (422): A line names a product
-// of another organization: nothing was created.
+// BillingInvoiceForeignArticleError is the error code billing.invoice.foreign-article (422): A line names an
+// article of another organization: nothing was created.
 //
 // It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
-type BillingInvoiceForeignProductError struct {
+type BillingInvoiceForeignArticleError struct {
 	*UnprocessableEntityError
 	// Context is the detail of the error.
-	Context BillingInvoiceForeignProductContext
+	Context BillingInvoiceForeignArticleContext
 }
 
 // Unwrap answers the *UnprocessableEntityError it is.
-func (e *BillingInvoiceForeignProductError) Unwrap() error {
+func (e *BillingInvoiceForeignArticleError) Unwrap() error {
 	return e.UnprocessableEntityError
 }
 
 // BillingInvoiceOutOfScopeReferenceError is the error code billing.invoice.out-of-scope-reference (422): The
-// invoice references a customer or products outside the caller's tag scope: nothing was created.
+// invoice references a customer or articles outside the caller's tag scope: nothing was created.
 //
 // It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
 type BillingInvoiceOutOfScopeReferenceError struct {
@@ -874,7 +874,7 @@ func (e *BillingInvoiceNotCorrectableError) Unwrap() error {
 }
 
 // BillingInvoiceNotDuplicableError is the error code billing.invoice.not-duplicable: This invoice is not copied as
-// a new draft: a credit note is never duplicated, and a copy needs its customer and its products within the
+// a new draft: a credit note is never duplicated, and a copy needs its customer and its articles within the
 // caller's tag scope, its customer still on file. Nothing was created for it.
 //
 // The document names no operation answering it, so it wraps *APIError directly: its Status is the one received.
@@ -983,23 +983,23 @@ func (e *QuotationQuotationNotEditableError) Unwrap() error {
 	return e.ConflictError
 }
 
-// QuotationQuotationForeignProductError is the error code quotations.quotation.foreign-product (422): A line names
-// a product of another organization: nothing was written.
+// QuotationQuotationForeignArticleError is the error code quotations.quotation.foreign-article (422): A line names
+// an article of another organization: nothing was written.
 //
 // It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
-type QuotationQuotationForeignProductError struct {
+type QuotationQuotationForeignArticleError struct {
 	*UnprocessableEntityError
 	// Context is the detail of the error.
-	Context QuotationQuotationForeignProductContext
+	Context QuotationQuotationForeignArticleContext
 }
 
 // Unwrap answers the *UnprocessableEntityError it is.
-func (e *QuotationQuotationForeignProductError) Unwrap() error {
+func (e *QuotationQuotationForeignArticleError) Unwrap() error {
 	return e.UnprocessableEntityError
 }
 
 // QuotationQuotationOutOfScopeReferenceError is the error code quotations.quotation.out-of-scope-reference (422):
-// The quotation references a customer or products outside the caller's tag scope: nothing was written.
+// The quotation references a customer or articles outside the caller's tag scope: nothing was written.
 //
 // It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
 type QuotationQuotationOutOfScopeReferenceError struct {
@@ -1078,23 +1078,23 @@ func (e *OrderOrderNotEditableError) Unwrap() error {
 	return e.ConflictError
 }
 
-// OrderOrderForeignProductError is the error code orders.order.foreign-product (422): A line names a product of
+// OrderOrderForeignArticleError is the error code orders.order.foreign-article (422): A line names an article of
 // another organization: nothing was written.
 //
 // It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
-type OrderOrderForeignProductError struct {
+type OrderOrderForeignArticleError struct {
 	*UnprocessableEntityError
 	// Context is the detail of the error.
-	Context OrderOrderForeignProductContext
+	Context OrderOrderForeignArticleContext
 }
 
 // Unwrap answers the *UnprocessableEntityError it is.
-func (e *OrderOrderForeignProductError) Unwrap() error {
+func (e *OrderOrderForeignArticleError) Unwrap() error {
 	return e.UnprocessableEntityError
 }
 
 // OrderOrderOutOfScopeReferenceError is the error code orders.order.out-of-scope-reference (422): The order
-// references a customer or products outside the caller's tag scope: nothing was written.
+// references a customer or articles outside the caller's tag scope: nothing was written.
 //
 // It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
 type OrderOrderOutOfScopeReferenceError struct {
@@ -1165,6 +1165,150 @@ type OrderOrderRecipientUnsubscribedError struct {
 // Unwrap answers the *APIError it is.
 func (e *OrderOrderRecipientUnsubscribedError) Unwrap() error {
 	return e.APIError
+}
+
+// DeliveryNoteDeliveryNoteNotDeletableError is the error code delivery-notes.delivery-note.not-deletable (409): A
+// billed delivery note is never deleted: its invoice carries a legal number (credit the invoice instead). Nothing
+// was deleted.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type DeliveryNoteDeliveryNoteNotDeletableError struct {
+	*ConflictError
+	// Context is the detail of the error.
+	Context DeliveryNoteDeliveryNoteNotDeletableContext
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *DeliveryNoteDeliveryNoteNotDeletableError) Unwrap() error {
+	return e.ConflictError
+}
+
+// DeliveryNoteDeliveryNoteNotEditableError is the error code delivery-notes.delivery-note.not-editable (409): The
+// delivery note has left the organization (mailed, shared by a link, read online, signed, published to the
+// customer's linked organization), was made from an order, moved stock or is no longer waiting for its invoice: its
+// lines, customer and description are kept as they are (delete it and make another one). Nothing was written.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type DeliveryNoteDeliveryNoteNotEditableError struct {
+	*ConflictError
+	// Context is the detail of the error.
+	Context DeliveryNoteDeliveryNoteNotEditableContext
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *DeliveryNoteDeliveryNoteNotEditableError) Unwrap() error {
+	return e.ConflictError
+}
+
+// DeliveryNoteDeliveryNoteForeignArticleError is the error code delivery-notes.delivery-note.foreign-article (422):
+// A line names an article of another organization: nothing was written.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type DeliveryNoteDeliveryNoteForeignArticleError struct {
+	*UnprocessableEntityError
+	// Context is the detail of the error.
+	Context DeliveryNoteDeliveryNoteForeignArticleContext
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *DeliveryNoteDeliveryNoteForeignArticleError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// DeliveryNoteDeliveryNoteOutOfScopeReferenceError is the error code
+// delivery-notes.delivery-note.out-of-scope-reference (422): The delivery note references a customer or articles
+// outside the caller's tag scope: nothing was written.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type DeliveryNoteDeliveryNoteOutOfScopeReferenceError struct {
+	*UnprocessableEntityError
+	// Context is the detail of the error.
+	Context DeliveryNoteDeliveryNoteOutOfScopeReferenceContext
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *DeliveryNoteDeliveryNoteOutOfScopeReferenceError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// DeliveryNoteDeliveryNoteAlreadyInvoicedError is the error code delivery-notes.delivery-note.already-invoiced
+// (409): The delivery note is billed already: by another member or key, by the nightly invoicing, or by the
+// caller's own billing whose invoice was deleted since (the caller's own billing is otherwise answered again).
+// Nothing was created.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type DeliveryNoteDeliveryNoteAlreadyInvoicedError struct {
+	*ConflictError
+	// Context is the detail of the error.
+	Context DeliveryNoteDeliveryNoteAlreadyInvoicedContext
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *DeliveryNoteDeliveryNoteAlreadyInvoicedError) Unwrap() error {
+	return e.ConflictError
+}
+
+// DeliveryNoteDeliveryNoteBilledWithOrderError is the error code delivery-notes.delivery-note.billed-with-order
+// (409): The delivery note's order is billed in several times (deposit invoices, then a final invoice that settles
+// it): the note is billed with its order, never alone, which would bill its lines twice. Nothing was created.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type DeliveryNoteDeliveryNoteBilledWithOrderError struct {
+	*ConflictError
+	// Context is the detail of the error.
+	Context DeliveryNoteDeliveryNoteBilledWithOrderContext
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *DeliveryNoteDeliveryNoteBilledWithOrderError) Unwrap() error {
+	return e.ConflictError
+}
+
+// DeliveryNoteDeliveryNoteDepositDraftPendingError is the error code
+// delivery-notes.delivery-note.deposit-draft-pending (409): The delivery note's order is billed in proportion to
+// its deposits, and one of them is still a draft: validate or delete it first, otherwise this invoice would not
+// deduct it. Nothing was created.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type DeliveryNoteDeliveryNoteDepositDraftPendingError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *DeliveryNoteDeliveryNoteDepositDraftPendingError) Unwrap() error {
+	return e.ConflictError
+}
+
+// DeliveryNoteDeliveryNoteRecipientUnsubscribedError is the error code
+// delivery-notes.delivery-note.recipient-unsubscribed: This address unsubscribed from the organization's e-mails:
+// the delivery note was not sent to it.
+//
+// The document names no operation answering it, so it wraps *APIError directly: its Status is the one received.
+type DeliveryNoteDeliveryNoteRecipientUnsubscribedError struct {
+	*APIError
+	// Context is the detail of the error.
+	Context DeliveryNoteDeliveryNoteRecipientUnsubscribedContext
+}
+
+// Unwrap answers the *APIError it is.
+func (e *DeliveryNoteDeliveryNoteRecipientUnsubscribedError) Unwrap() error {
+	return e.APIError
+}
+
+// DeliveryNoteDeliveryNoteLotBlockedError is the error code delivery-notes.delivery-note.lot-blocked (409): A line
+// takes stock out of a lot that is blocked (by hand, or by a recall): a blocked lot no longer leaves the stock, on
+// no delivery note. Unblock the lot, or choose another one. Nothing was written.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type DeliveryNoteDeliveryNoteLotBlockedError struct {
+	*ConflictError
+	// Context is the detail of the error.
+	Context DeliveryNoteDeliveryNoteLotBlockedContext
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *DeliveryNoteDeliveryNoteLotBlockedError) Unwrap() error {
+	return e.ConflictError
 }
 
 // EinvoicingOrganizationPaidPlanRequiredError is the error code einvoicing.organization.paid-plan-required (402):
@@ -1613,12 +1757,12 @@ func codeError(b *APIError) error {
 		e := &AuthAPIKeyLimitReachedError{ConflictError: newConflictError(b)}
 		decodeContext(b, &e.Context)
 		return e
-	case "products.barcode.duplicate":
-		e := &ProductBarcodeDuplicateError{ConflictError: newConflictError(b)}
+	case "articles.barcode.duplicate":
+		e := &ArticleBarcodeDuplicateError{ConflictError: newConflictError(b)}
 		decodeContext(b, &e.Context)
 		return e
-	case "products.barcode.outside-company-prefix":
-		e := &ProductBarcodeOutsideCompanyPrefixError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+	case "articles.barcode.outside-company-prefix":
+		e := &ArticleBarcodeOutsideCompanyPrefixError{UnprocessableEntityError: newUnprocessableEntityError(b)}
 		decodeContext(b, &e.Context)
 		return e
 	case "crm.company.identifier-required":
@@ -1645,8 +1789,8 @@ func codeError(b *APIError) error {
 		return e
 	case "billing.invoice.stripe-imported":
 		return &BillingInvoiceStripeImportedError{ConflictError: newConflictError(b)}
-	case "billing.invoice.foreign-product":
-		e := &BillingInvoiceForeignProductError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+	case "billing.invoice.foreign-article":
+		e := &BillingInvoiceForeignArticleError{UnprocessableEntityError: newUnprocessableEntityError(b)}
 		decodeContext(b, &e.Context)
 		return e
 	case "billing.invoice.out-of-scope-reference":
@@ -1741,8 +1885,8 @@ func codeError(b *APIError) error {
 		e := &QuotationQuotationNotEditableError{ConflictError: newConflictError(b)}
 		decodeContext(b, &e.Context)
 		return e
-	case "quotations.quotation.foreign-product":
-		e := &QuotationQuotationForeignProductError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+	case "quotations.quotation.foreign-article":
+		e := &QuotationQuotationForeignArticleError{UnprocessableEntityError: newUnprocessableEntityError(b)}
 		decodeContext(b, &e.Context)
 		return e
 	case "quotations.quotation.out-of-scope-reference":
@@ -1765,8 +1909,8 @@ func codeError(b *APIError) error {
 		e := &OrderOrderNotEditableError{ConflictError: newConflictError(b)}
 		decodeContext(b, &e.Context)
 		return e
-	case "orders.order.foreign-product":
-		e := &OrderOrderForeignProductError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+	case "orders.order.foreign-article":
+		e := &OrderOrderForeignArticleError{UnprocessableEntityError: newUnprocessableEntityError(b)}
 		decodeContext(b, &e.Context)
 		return e
 	case "orders.order.out-of-scope-reference":
@@ -1783,6 +1927,40 @@ func codeError(b *APIError) error {
 		return &OrderOrderShopBilledError{ConflictError: newConflictError(b)}
 	case "orders.order.recipient-unsubscribed":
 		e := &OrderOrderRecipientUnsubscribedError{APIError: b}
+		decodeContext(b, &e.Context)
+		return e
+	case "delivery-notes.delivery-note.not-deletable":
+		e := &DeliveryNoteDeliveryNoteNotDeletableError{ConflictError: newConflictError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "delivery-notes.delivery-note.not-editable":
+		e := &DeliveryNoteDeliveryNoteNotEditableError{ConflictError: newConflictError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "delivery-notes.delivery-note.foreign-article":
+		e := &DeliveryNoteDeliveryNoteForeignArticleError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "delivery-notes.delivery-note.out-of-scope-reference":
+		e := &DeliveryNoteDeliveryNoteOutOfScopeReferenceError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "delivery-notes.delivery-note.already-invoiced":
+		e := &DeliveryNoteDeliveryNoteAlreadyInvoicedError{ConflictError: newConflictError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "delivery-notes.delivery-note.billed-with-order":
+		e := &DeliveryNoteDeliveryNoteBilledWithOrderError{ConflictError: newConflictError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "delivery-notes.delivery-note.deposit-draft-pending":
+		return &DeliveryNoteDeliveryNoteDepositDraftPendingError{ConflictError: newConflictError(b)}
+	case "delivery-notes.delivery-note.recipient-unsubscribed":
+		e := &DeliveryNoteDeliveryNoteRecipientUnsubscribedError{APIError: b}
+		decodeContext(b, &e.Context)
+		return e
+	case "delivery-notes.delivery-note.lot-blocked":
+		e := &DeliveryNoteDeliveryNoteLotBlockedError{ConflictError: newConflictError(b)}
 		decodeContext(b, &e.Context)
 		return e
 	case "einvoicing.organization.paid-plan-required":

@@ -11,7 +11,7 @@ import (
 // Opt is a member of a request that may be left out: absent (the zero value, not sent), null (sent as null: a
 // merge patch clears the member) or a value. Build one with [Value], [String], [Int], [Bool], [Float] or [Null].
 //
-//	params := &myle.ProductUpdateParams{
+//	params := &myle.ArticleUpdateParams{
 //		Name:             myle.String("Foin de luzerne"), // sent
 //		AccountingNumber: myle.Null[string](),            // sent as null: cleared
 //		// UnitPrice left out: unchanged

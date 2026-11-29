@@ -20,28 +20,28 @@ func ExampleNewClient() {
 	fmt.Println(me.Email)
 }
 
-func ExampleProductsService_List() {
+func ExampleArticlesService_List() {
 	org := myle.NewClient().Organization("organization_…")
-	params := &myle.ProductListParams{Status: []myle.ProductStatus{myle.ProductStatusActive}}
-	for product, err := range org.Products.List(context.Background(), params).All() {
+	params := &myle.ArticleListParams{Status: []myle.ArticleStatus{myle.ArticleStatusActive}}
+	for article, err := range org.Articles.List(context.Background(), params).All() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		fmt.Println(product.Number, product.Name)
+		fmt.Println(article.Number, article.Name)
 	}
 }
 
-func ExampleProductsService_Update() {
+func ExampleArticlesService_Update() {
 	ctx := context.Background()
 	org := myle.NewClient().Organization("organization_…")
-	product, err := org.Products.Get(ctx, "product_…")
+	article, err := org.Articles.Get(ctx, "article_…")
 	if err != nil {
 		log.Fatal(err)
 	}
-	updated, err := org.Products.Update(ctx, product.ID, &myle.ProductUpdateParams{
+	updated, err := org.Articles.Update(ctx, article.ID, &myle.ArticleUpdateParams{
 		Name:             myle.String("Foin de luzerne"),
 		AccountingNumber: myle.Null[string](),
-	}, myle.IfMatch(product))
+	}, myle.IfMatch(article))
 	var stale *myle.CorePreconditionFailedError
 	if errors.As(err, &stale) {
 		fmt.Println("changed since: read it again")
@@ -55,11 +55,11 @@ func ExampleProductsService_Update() {
 
 func ExampleAPIError() {
 	org := myle.NewClient().Organization("organization_…")
-	_, err := org.Products.Barcodes.Create(context.Background(), "product_…", &myle.ProductBarcodeCreateParams{
+	_, err := org.Articles.Barcodes.Create(context.Background(), "article_…", &myle.ArticleBarcodeCreateParams{
 		Value:  "3017620422003",
 		Format: myle.BarcodeFormatEan13,
 	})
-	var duplicate *myle.ProductBarcodeDuplicateError
+	var duplicate *myle.ArticleBarcodeDuplicateError
 	var apiErr *myle.APIError
 	switch {
 	case errors.As(err, &duplicate):

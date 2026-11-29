@@ -15,9 +15,9 @@ type OrganizationScope struct {
 	// APIKeys — credentials for programs: user keys act as their owner, organization keys as their own robot
 	// account, with Myle rights. Managed with a signed-in session only (/organizations/{id}/api-keys).
 	APIKeys *APIKeysService
-	// Products — the organization's catalog: the products and services it sells, with their prices and barcodes
-	// (/organizations/{id}/products).
-	Products *ProductsService
+	// Articles — the organization's catalog: the articles it sells, goods and services, with their prices and
+	// barcodes (/organizations/{id}/articles).
+	Articles *ArticlesService
 	// Companies — the organization's customers: businesses, consumers and foreign clients, with their addresses and
 	// e-mail addresses (/organizations/{id}/companies).
 	Companies *CompaniesService
@@ -33,6 +33,9 @@ type OrganizationScope struct {
 	// DeliveryNotes — the organization's delivery notes: the goods handed to a customer, with the lots they left
 	// from (/organizations/{id}/delivery-notes).
 	DeliveryNotes *DeliveryNotesService
+	// DeliveryModes — the organization's delivery notes: the goods handed to a customer, with the lots they left
+	// from (/organizations/{id}/delivery-modes).
+	DeliveryModes *DeliveryModesService
 	// Einvoicing — e-invoicing through the organization's approved platform (SuperPDP): its connection and address,
 	// a customer's routing, the e-invoice of an invoice, and the e-invoices suppliers send
 	// (/organizations/{id}/einvoicing).
@@ -55,12 +58,13 @@ type OrganizationScope struct {
 func newOrganizationScope(core *clientCore, organizationID string) *OrganizationScope {
 	s := &OrganizationScope{ID: organizationID, core: core}
 	s.APIKeys = newAPIKeysService(core, organizationID)
-	s.Products = newProductsService(core, organizationID)
+	s.Articles = newArticlesService(core, organizationID)
 	s.Companies = newCompaniesService(core, organizationID)
 	s.Invoices = newInvoicesService(core, organizationID)
 	s.Quotations = newQuotationsService(core, organizationID)
 	s.Orders = newOrdersService(core, organizationID)
 	s.DeliveryNotes = newDeliveryNotesService(core, organizationID)
+	s.DeliveryModes = newDeliveryModesService(core, organizationID)
 	s.Einvoicing = newEinvoicingResourceService(core, organizationID)
 	s.Einvoices = newEinvoicesService(core, organizationID)
 	s.IncomingEinvoices = newIncomingEinvoicesService(core, organizationID)

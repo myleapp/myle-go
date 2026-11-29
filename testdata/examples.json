@@ -3337,12 +3337,12 @@
       ]
     },
     {
-      "id": "listProducts",
+      "id": "listArticles",
       "call": {
         "scope": "organization",
         "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
         "accessors": [
-          "products"
+          "articles"
         ],
         "method": "list",
         "ids": [],
@@ -3350,7 +3350,7 @@
         "kind": "list"
       },
       "method": "GET",
-      "path": "/organizations/{id}/products",
+      "path": "/organizations/{id}/articles",
       "sessionOnly": false,
       "safety": "read",
       "request": {
@@ -3365,8 +3365,8 @@
         "body": {
           "data": [
             {
-              "id": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
-              "object": "product",
+              "id": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "object": "article",
               "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
@@ -3625,12 +3625,12 @@
       ]
     },
     {
-      "id": "createProduct",
+      "id": "createArticle",
       "call": {
         "scope": "organization",
         "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
         "accessors": [
-          "products"
+          "articles"
         ],
         "method": "create",
         "ids": [],
@@ -3642,7 +3642,7 @@
         "kind": "single"
       },
       "method": "POST",
-      "path": "/organizations/{id}/products",
+      "path": "/organizations/{id}/articles",
       "sessionOnly": false,
       "safety": "write",
       "request": {
@@ -3661,8 +3661,8 @@
           "ETag": "\"1\""
         },
         "body": {
-          "id": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
-          "object": "product",
+          "id": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "object": "article",
           "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
           "number": "number",
           "name": "name",
@@ -3990,12 +3990,12 @@
       ]
     },
     {
-      "id": "listProductTags",
+      "id": "listArticleTags",
       "call": {
         "scope": "organization",
         "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
         "accessors": [
-          "products"
+          "articles"
         ],
         "method": "listTags",
         "ids": [],
@@ -4003,7 +4003,7 @@
         "kind": "list"
       },
       "method": "GET",
-      "path": "/organizations/{id}/products/tags",
+      "path": "/organizations/{id}/articles/tags",
       "sessionOnly": false,
       "safety": "read",
       "request": {
@@ -4192,28 +4192,28 @@
       ]
     },
     {
-      "id": "getProduct",
+      "id": "getArticle",
       "call": {
         "scope": "organization",
         "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
         "accessors": [
-          "products"
+          "articles"
         ],
         "method": "get",
         "ids": [
-          "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+          "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
         ],
         "params": null,
         "kind": "single"
       },
       "method": "GET",
-      "path": "/organizations/{id}/products/{productId}",
+      "path": "/organizations/{id}/articles/{articleId}",
       "sessionOnly": false,
       "safety": "read",
       "request": {
         "pathParams": {
           "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
-          "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+          "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
         },
         "body": null
       },
@@ -4223,8 +4223,8 @@
           "ETag": "\"1\""
         },
         "body": {
-          "id": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
-          "object": "product",
+          "id": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "object": "article",
           "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
           "number": "number",
           "name": "name",
@@ -4452,28 +4452,28 @@
       ]
     },
     {
-      "id": "deleteProduct",
+      "id": "deleteArticle",
       "call": {
         "scope": "organization",
         "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
         "accessors": [
-          "products"
+          "articles"
         ],
         "method": "delete",
         "ids": [
-          "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+          "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
         ],
         "params": null,
         "kind": "empty"
       },
       "method": "DELETE",
-      "path": "/organizations/{id}/products/{productId}",
+      "path": "/organizations/{id}/articles/{articleId}",
       "sessionOnly": false,
       "safety": "destructive",
       "request": {
         "pathParams": {
           "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
-          "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+          "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
         },
         "body": null
       },
@@ -4670,28 +4670,28 @@
       ]
     },
     {
-      "id": "updateProduct",
+      "id": "updateArticle",
       "call": {
         "scope": "organization",
         "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
         "accessors": [
-          "products"
+          "articles"
         ],
         "method": "update",
         "ids": [
-          "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+          "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
         ],
         "params": {},
         "kind": "single"
       },
       "method": "PATCH",
-      "path": "/organizations/{id}/products/{productId}",
+      "path": "/organizations/{id}/articles/{articleId}",
       "sessionOnly": false,
       "safety": "write",
       "request": {
         "pathParams": {
           "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
-          "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+          "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
         },
         "body": {}
       },
@@ -4701,8 +4701,8 @@
           "ETag": "\"1\""
         },
         "body": {
-          "id": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
-          "object": "product",
+          "id": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "object": "article",
           "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
           "number": "number",
           "name": "name",
@@ -5019,28 +5019,28 @@
       ]
     },
     {
-      "id": "getProductNeighbors",
+      "id": "getArticleNeighbors",
       "call": {
         "scope": "organization",
         "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
         "accessors": [
-          "products"
+          "articles"
         ],
         "method": "getNeighbors",
         "ids": [
-          "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+          "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
         ],
         "params": null,
         "kind": "single"
       },
       "method": "GET",
-      "path": "/organizations/{id}/products/{productId}/neighbors",
+      "path": "/organizations/{id}/articles/{articleId}/neighbors",
       "sessionOnly": false,
       "safety": "read",
       "request": {
         "pathParams": {
           "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
-          "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+          "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
         },
         "body": null
       },
@@ -5049,14 +5049,14 @@
         "headers": {},
         "body": {
           "previous": {
-            "id": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
-            "object": "product",
+            "id": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+            "object": "article",
             "number": "number",
             "name": "name"
           },
           "next": {
-            "id": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
-            "object": "product",
+            "id": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+            "object": "article",
             "number": "number",
             "name": "name"
           }
@@ -5262,17 +5262,17 @@
       ]
     },
     {
-      "id": "createProductBarcode",
+      "id": "createArticleBarcode",
       "call": {
         "scope": "organization",
         "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
         "accessors": [
-          "products",
+          "articles",
           "barcodes"
         ],
         "method": "create",
         "ids": [
-          "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+          "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
         ],
         "params": {
           "value": "value",
@@ -5281,13 +5281,13 @@
         "kind": "single"
       },
       "method": "POST",
-      "path": "/organizations/{id}/products/{productId}/barcodes",
+      "path": "/organizations/{id}/articles/{articleId}/barcodes",
       "sessionOnly": false,
       "safety": "write",
       "request": {
         "pathParams": {
           "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
-          "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+          "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
         },
         "body": {
           "value": "value",
@@ -5485,14 +5485,14 @@
         },
         {
           "status": 409,
-          "code": "products.barcode.duplicate",
-          "class": "ProductBarcodeDuplicateError",
+          "code": "articles.barcode.duplicate",
+          "class": "ArticleBarcodeDuplicateError",
           "body": {
-            "code": "products.barcode.duplicate",
+            "code": "articles.barcode.duplicate",
             "context": {
               "value": "value"
             },
-            "error": "The product already carries this barcode (another product of the organization may carry it too).",
+            "error": "The article already carries this barcode (another article of the organization may carry it too).",
             "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
           }
         },
@@ -5551,14 +5551,14 @@
         },
         {
           "status": 422,
-          "code": "products.barcode.outside-company-prefix",
-          "class": "ProductBarcodeOutsideCompanyPrefixError",
+          "code": "articles.barcode.outside-company-prefix",
+          "class": "ArticleBarcodeOutsideCompanyPrefixError",
           "body": {
-            "code": "products.barcode.outside-company-prefix",
+            "code": "articles.barcode.outside-company-prefix",
             "context": {
               "companyPrefix": "companyPrefix"
             },
-            "error": "The organization declared its GS1 company prefix, and this EAN-13 does not start with it: register the supplier's barcode on the supplier's product, or use an internal code (restricted distribution, 200 to 299).",
+            "error": "The organization declared its GS1 company prefix, and this EAN-13 does not start with it: register the supplier's barcode on the supplier's article, or use an internal code (restricted distribution, 200 to 299).",
             "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
           }
         },
@@ -5589,30 +5589,30 @@
       ]
     },
     {
-      "id": "getProductBarcode",
+      "id": "getArticleBarcode",
       "call": {
         "scope": "organization",
         "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
         "accessors": [
-          "products",
+          "articles",
           "barcodes"
         ],
         "method": "get",
         "ids": [
-          "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
           "barcode_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
         ],
         "params": null,
         "kind": "single"
       },
       "method": "GET",
-      "path": "/organizations/{id}/products/{productId}/barcodes/{barcodeId}",
+      "path": "/organizations/{id}/articles/{articleId}/barcodes/{barcodeId}",
       "sessionOnly": false,
       "safety": "read",
       "request": {
         "pathParams": {
           "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
-          "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
           "barcodeId": "barcode_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
         },
         "body": null
@@ -5800,30 +5800,30 @@
       ]
     },
     {
-      "id": "deleteProductBarcode",
+      "id": "deleteArticleBarcode",
       "call": {
         "scope": "organization",
         "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
         "accessors": [
-          "products",
+          "articles",
           "barcodes"
         ],
         "method": "delete",
         "ids": [
-          "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
           "barcode_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
         ],
         "params": null,
         "kind": "empty"
       },
       "method": "DELETE",
-      "path": "/organizations/{id}/products/{productId}/barcodes/{barcodeId}",
+      "path": "/organizations/{id}/articles/{articleId}/barcodes/{barcodeId}",
       "sessionOnly": false,
       "safety": "destructive",
       "request": {
         "pathParams": {
           "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
-          "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
           "barcodeId": "barcode_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
         },
         "body": null
@@ -6021,30 +6021,30 @@
       ]
     },
     {
-      "id": "updateProductBarcode",
+      "id": "updateArticleBarcode",
       "call": {
         "scope": "organization",
         "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
         "accessors": [
-          "products",
+          "articles",
           "barcodes"
         ],
         "method": "update",
         "ids": [
-          "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
           "barcode_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
         ],
         "params": {},
         "kind": "single"
       },
       "method": "PATCH",
-      "path": "/organizations/{id}/products/{productId}/barcodes/{barcodeId}",
+      "path": "/organizations/{id}/articles/{articleId}/barcodes/{barcodeId}",
       "sessionOnly": false,
       "safety": "write",
       "request": {
         "pathParams": {
           "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
-          "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
           "barcodeId": "barcode_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
         },
         "body": {}
@@ -6307,12 +6307,12 @@
       ]
     },
     {
-      "id": "searchProducts",
+      "id": "searchArticles",
       "call": {
         "scope": "root",
         "organizationId": null,
         "accessors": [
-          "products"
+          "articles"
         ],
         "method": "search",
         "ids": [],
@@ -6320,7 +6320,7 @@
         "kind": "list"
       },
       "method": "GET",
-      "path": "/products",
+      "path": "/articles",
       "sessionOnly": false,
       "safety": "read",
       "request": {
@@ -6333,8 +6333,8 @@
         "body": {
           "data": [
             {
-              "id": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
-              "object": "product",
+              "id": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "object": "article",
               "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
@@ -11585,7 +11585,7 @@
               "lines": [
                 {
                   "index": 1,
-                  "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+                  "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
                   "number": "number",
                   "name": "name",
                   "description": "description",
@@ -11922,7 +11922,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -12230,16 +12230,16 @@
         },
         {
           "status": 422,
-          "code": "billing.invoice.foreign-product",
-          "class": "BillingInvoiceForeignProductError",
+          "code": "billing.invoice.foreign-article",
+          "class": "BillingInvoiceForeignArticleError",
           "body": {
-            "code": "billing.invoice.foreign-product",
+            "code": "billing.invoice.foreign-article",
             "context": {
-              "productIds": [
-                "productIds"
+              "articleIds": [
+                "articleIds"
               ]
             },
-            "error": "A line names a product of another organization: nothing was created.",
+            "error": "A line names an article of another organization: nothing was created.",
             "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
           }
         },
@@ -12255,7 +12255,7 @@
                 "ids"
               ]
             },
-            "error": "The invoice references a customer or products outside the caller's tag scope: nothing was created.",
+            "error": "The invoice references a customer or articles outside the caller's tag scope: nothing was created.",
             "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
           }
         },
@@ -12778,7 +12778,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -13356,7 +13356,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -13983,7 +13983,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -16251,7 +16251,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -16626,7 +16626,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -16967,16 +16967,16 @@
         },
         {
           "status": 422,
-          "code": "billing.invoice.foreign-product",
-          "class": "BillingInvoiceForeignProductError",
+          "code": "billing.invoice.foreign-article",
+          "class": "BillingInvoiceForeignArticleError",
           "body": {
-            "code": "billing.invoice.foreign-product",
+            "code": "billing.invoice.foreign-article",
             "context": {
-              "productIds": [
-                "productIds"
+              "articleIds": [
+                "articleIds"
               ]
             },
-            "error": "A line names a product of another organization: nothing was created.",
+            "error": "A line names an article of another organization: nothing was created.",
             "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
           }
         },
@@ -16992,7 +16992,7 @@
                 "ids"
               ]
             },
-            "error": "The invoice references a customer or products outside the caller's tag scope: nothing was created.",
+            "error": "The invoice references a customer or articles outside the caller's tag scope: nothing was created.",
             "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
           }
         },
@@ -17278,7 +17278,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -17663,7 +17663,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -18037,7 +18037,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -18422,7 +18422,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -19017,7 +19017,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -20708,7 +20708,7 @@
               "lines": [
                 {
                   "index": 1,
-                  "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+                  "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
                   "number": "number",
                   "name": "name",
                   "description": "description",
@@ -20970,7 +20970,7 @@
               "lines": [
                 {
                   "index": 1,
-                  "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+                  "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
                   "number": "number",
                   "name": "name",
                   "description": "description",
@@ -21237,7 +21237,7 @@
           "companyId": "company_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
           "lines": [
             {
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "name": "name",
               "quantity": "20",
               "unitPrice": {
@@ -21262,7 +21262,7 @@
           "companyId": "company_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
           "lines": [
             {
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "name": "name",
               "quantity": "20",
               "unitPrice": {
@@ -21302,7 +21302,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -21586,16 +21586,16 @@
         },
         {
           "status": 422,
-          "code": "quotations.quotation.foreign-product",
-          "class": "QuotationQuotationForeignProductError",
+          "code": "quotations.quotation.foreign-article",
+          "class": "QuotationQuotationForeignArticleError",
           "body": {
-            "code": "quotations.quotation.foreign-product",
+            "code": "quotations.quotation.foreign-article",
             "context": {
-              "productIds": [
-                "productIds"
+              "articleIds": [
+                "articleIds"
               ]
             },
-            "error": "A line names a product of another organization: nothing was written.",
+            "error": "A line names an article of another organization: nothing was written.",
             "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
           }
         },
@@ -21611,7 +21611,7 @@
                 "ids"
               ]
             },
-            "error": "The quotation references a customer or products outside the caller's tag scope: nothing was written.",
+            "error": "The quotation references a customer or articles outside the caller's tag scope: nothing was written.",
             "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
           }
         },
@@ -22129,7 +22129,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -22637,7 +22637,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -23233,7 +23233,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -23541,16 +23541,16 @@
         },
         {
           "status": 422,
-          "code": "quotations.quotation.foreign-product",
-          "class": "QuotationQuotationForeignProductError",
+          "code": "quotations.quotation.foreign-article",
+          "class": "QuotationQuotationForeignArticleError",
           "body": {
-            "code": "quotations.quotation.foreign-product",
+            "code": "quotations.quotation.foreign-article",
             "context": {
-              "productIds": [
-                "productIds"
+              "articleIds": [
+                "articleIds"
               ]
             },
-            "error": "A line names a product of another organization: nothing was written.",
+            "error": "A line names an article of another organization: nothing was written.",
             "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
           }
         },
@@ -23566,7 +23566,7 @@
                 "ids"
               ]
             },
-            "error": "The quotation references a customer or products outside the caller's tag scope: nothing was written.",
+            "error": "The quotation references a customer or articles outside the caller's tag scope: nothing was written.",
             "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
           }
         },
@@ -23854,7 +23854,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -24199,7 +24199,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -25457,7 +25457,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -25802,7 +25802,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -26192,7 +26192,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -26528,7 +26528,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -27442,7 +27442,7 @@
               "lines": [
                 {
                   "index": 1,
-                  "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+                  "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
                   "number": "number",
                   "name": "name",
                   "description": "description",
@@ -27699,7 +27699,7 @@
               "lines": [
                 {
                   "index": 1,
-                  "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+                  "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
                   "number": "number",
                   "name": "name",
                   "description": "description",
@@ -27970,7 +27970,7 @@
           "companyId": "company_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
           "lines": [
             {
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "name": "name",
               "quantity": "20",
               "unitPrice": {
@@ -27995,7 +27995,7 @@
           "companyId": "company_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
           "lines": [
             {
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "name": "name",
               "quantity": "20",
               "unitPrice": {
@@ -28039,7 +28039,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -28327,16 +28327,16 @@
         },
         {
           "status": 422,
-          "code": "orders.order.foreign-product",
-          "class": "OrderOrderForeignProductError",
+          "code": "orders.order.foreign-article",
+          "class": "OrderOrderForeignArticleError",
           "body": {
-            "code": "orders.order.foreign-product",
+            "code": "orders.order.foreign-article",
             "context": {
-              "productIds": [
-                "productIds"
+              "articleIds": [
+                "articleIds"
               ]
             },
-            "error": "A line names a product of another organization: nothing was written.",
+            "error": "A line names an article of another organization: nothing was written.",
             "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
           }
         },
@@ -28352,7 +28352,7 @@
                 "ids"
               ]
             },
-            "error": "The order references a customer or products outside the caller's tag scope: nothing was written.",
+            "error": "The order references a customer or articles outside the caller's tag scope: nothing was written.",
             "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
           }
         },
@@ -28873,7 +28873,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -29388,7 +29388,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -29992,7 +29992,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -30304,16 +30304,16 @@
         },
         {
           "status": 422,
-          "code": "orders.order.foreign-product",
-          "class": "OrderOrderForeignProductError",
+          "code": "orders.order.foreign-article",
+          "class": "OrderOrderForeignArticleError",
           "body": {
-            "code": "orders.order.foreign-product",
+            "code": "orders.order.foreign-article",
             "context": {
-              "productIds": [
-                "productIds"
+              "articleIds": [
+                "articleIds"
               ]
             },
-            "error": "A line names a product of another organization: nothing was written.",
+            "error": "A line names an article of another organization: nothing was written.",
             "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
           }
         },
@@ -30329,7 +30329,7 @@
                 "ids"
               ]
             },
-            "error": "The order references a customer or products outside the caller's tag scope: nothing was written.",
+            "error": "The order references a customer or articles outside the caller's tag scope: nothing was written.",
             "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
           }
         },
@@ -30621,7 +30621,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -30974,7 +30974,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -31327,7 +31327,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -31680,7 +31680,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -32616,7 +32616,7 @@
           "data": [
             {
               "lineIndex": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "name": "name",
               "quantity": "20",
               "stocks": [
@@ -32869,7 +32869,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "quantity": "20",
@@ -32884,7 +32884,9 @@
               "origin": "origin",
               "useByDays": 1,
               "consumeBeforeDays": 1,
-              "bestBeforeDays": 1
+              "bestBeforeDays": 1,
+              "lotBestBeforeDate": "2026-11-21",
+              "accountingNumber": "accountingNumber"
             }
           ],
           "orderIds": [
@@ -32897,7 +32899,20 @@
             "tags"
           ],
           "createdAt": "2026-11-21T09:14:03Z",
-          "updatedAt": "2026-11-21T09:14:03Z"
+          "updatedAt": "2026-11-21T09:14:03Z",
+          "deliveryMode": "deliveryMode",
+          "subtotal": {
+            "amount": "12.50",
+            "currency": "EUR"
+          },
+          "vat": {
+            "amount": "12.50",
+            "currency": "EUR"
+          },
+          "total": {
+            "amount": "12.50",
+            "currency": "EUR"
+          }
         }
       },
       "errors": [
@@ -33233,7 +33248,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "description": "description",
@@ -34204,7 +34219,7 @@
               "lines": [
                 {
                   "index": 1,
-                  "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+                  "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
                   "number": "number",
                   "name": "name",
                   "description": "description",
@@ -34411,6 +34426,1237 @@
       ]
     },
     {
+      "id": "listDeliveryNotes",
+      "call": {
+        "scope": "organization",
+        "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+        "accessors": [
+          "deliveryNotes"
+        ],
+        "method": "list",
+        "ids": [],
+        "params": null,
+        "kind": "list"
+      },
+      "method": "GET",
+      "path": "/organizations/{id}/delivery-notes",
+      "sessionOnly": false,
+      "safety": "read",
+      "request": {
+        "pathParams": {
+          "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        },
+        "body": null
+      },
+      "success": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "data": [
+            {
+              "id": "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "object": "deliveryNote",
+              "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "number": "number",
+              "status": "status",
+              "companyId": "company_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "companyName": "companyName",
+              "address": "address",
+              "deliveryDate": "2026-11-21",
+              "description": "description",
+              "lines": [
+                {
+                  "index": 1,
+                  "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+                  "number": "number",
+                  "name": "name",
+                  "quantity": "20",
+                  "unitPrice": {
+                    "amount": "12.50",
+                    "currency": "EUR"
+                  },
+                  "vatRate": "20",
+                  "discountRate": "20",
+                  "stockId": "stock_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+                  "lotNumber": "lotNumber",
+                  "origin": "origin",
+                  "useByDays": 1,
+                  "consumeBeforeDays": 1,
+                  "bestBeforeDays": 1,
+                  "lotBestBeforeDate": "2026-11-21",
+                  "accountingNumber": "accountingNumber"
+                }
+              ],
+              "orderIds": [
+                "orderIds"
+              ],
+              "invoiceIds": [
+                "invoiceIds"
+              ],
+              "tags": [
+                "tags"
+              ],
+              "createdAt": "2026-11-21T09:14:03Z",
+              "updatedAt": "2026-11-21T09:14:03Z",
+              "deliveryMode": "deliveryMode",
+              "subtotal": {
+                "amount": "12.50",
+                "currency": "EUR"
+              },
+              "vat": {
+                "amount": "12.50",
+                "currency": "EUR"
+              },
+              "total": {
+                "amount": "12.50",
+                "currency": "EUR"
+              }
+            }
+          ]
+        }
+      },
+      "errors": [
+        {
+          "status": 400,
+          "code": "core.bad-request",
+          "class": "CoreBadRequestError",
+          "body": {
+            "code": "core.bad-request",
+            "context": {},
+            "error": "The request cannot be read: unreadable JSON, malformed parameter.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.missing",
+          "class": "AuthCredentialMissingError",
+          "body": {
+            "code": "auth.credential.missing",
+            "context": {},
+            "error": "No credential was sent: send Authorization: Bearer <token>.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.invalid",
+          "class": "AuthCredentialInvalidError",
+          "body": {
+            "code": "auth.credential.invalid",
+            "context": {},
+            "error": "The credential sent is not valid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.expired",
+          "class": "AuthCredentialExpiredError",
+          "body": {
+            "code": "auth.credential.expired",
+            "context": {},
+            "error": "The credential sent has expired.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.revoked",
+          "class": "AuthCredentialRevokedError",
+          "body": {
+            "code": "auth.credential.revoked",
+            "context": {},
+            "error": "The credential sent was revoked (password change, logout everywhere).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.module-required",
+          "class": "CoreModuleRequiredError",
+          "body": {
+            "code": "core.module-required",
+            "context": {
+              "module": "module"
+            },
+            "error": "The organization's plan or settings lack the module this operation belongs to.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.email.unconfirmed",
+          "class": "AuthEmailUnconfirmedError",
+          "body": {
+            "code": "auth.email.unconfirmed",
+            "context": {},
+            "error": "The account's e-mail address is not confirmed yet.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.session.refused",
+          "class": "AuthSessionRefusedError",
+          "body": {
+            "code": "auth.session.refused",
+            "context": {},
+            "error": "This session may not perform this operation (an application's session outside its grant, a read-only session).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.api-key.organization-not-allowed",
+          "class": "AuthApiKeyOrganizationNotAllowedError",
+          "body": {
+            "code": "auth.api-key.organization-not-allowed",
+            "context": {},
+            "error": "The user API key sent is narrowed to other organizations than this one.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.right.missing",
+          "class": "AuthRightMissingError",
+          "body": {
+            "code": "auth.right.missing",
+            "context": {
+              "right": "right"
+            },
+            "error": "The caller lacks the right this operation requires in this organization.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 404,
+          "code": "core.not-found",
+          "class": "CoreNotFoundError",
+          "body": {
+            "code": "core.not-found",
+            "context": {
+              "kind": "kind",
+              "name": "name"
+            },
+            "error": "What the path names does not exist, or the caller cannot see it (the same answer for both).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 405,
+          "code": "core.method-not-allowed",
+          "class": "CoreMethodNotAllowedError",
+          "body": {
+            "code": "core.method-not-allowed",
+            "context": {},
+            "error": "This path does not accept this method; see the Allow header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 406,
+          "code": "core.not-acceptable",
+          "class": "CoreNotAcceptableError",
+          "body": {
+            "code": "core.not-acceptable",
+            "context": {
+              "available": [
+                "available"
+              ]
+            },
+            "error": "No representation of the resource matches the Accept header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 422,
+          "code": "core.validation-failed",
+          "class": "CoreValidationFailedError",
+          "body": {
+            "code": "core.validation-failed",
+            "context": {
+              "fields": [
+                {
+                  "path": "path",
+                  "code": "code"
+                }
+              ]
+            },
+            "error": "Fields of the request are invalid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 429,
+          "code": "core.rate-limited",
+          "class": "CoreRateLimitedError",
+          "body": {
+            "code": "core.rate-limited",
+            "context": {
+              "policy": "policy"
+            },
+            "error": "Too many requests for this policy; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 500,
+          "code": "core.internal-error",
+          "class": "CoreInternalError",
+          "body": {
+            "code": "core.internal-error",
+            "context": {},
+            "error": "An unexpected error; give the request_id to support.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "createDeliveryNote",
+      "call": {
+        "scope": "organization",
+        "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+        "accessors": [
+          "deliveryNotes"
+        ],
+        "method": "create",
+        "ids": [],
+        "params": {
+          "companyId": "company_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "lines": [
+            {
+              "name": "name",
+              "quantity": "20",
+              "unitPrice": {
+                "amount": "12.50",
+                "currency": "EUR"
+              },
+              "vatRate": "20"
+            }
+          ]
+        },
+        "kind": "single"
+      },
+      "method": "POST",
+      "path": "/organizations/{id}/delivery-notes",
+      "sessionOnly": false,
+      "safety": "write",
+      "request": {
+        "pathParams": {
+          "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        },
+        "body": {
+          "companyId": "company_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "lines": [
+            {
+              "name": "name",
+              "quantity": "20",
+              "unitPrice": {
+                "amount": "12.50",
+                "currency": "EUR"
+              },
+              "vatRate": "20"
+            }
+          ]
+        }
+      },
+      "success": {
+        "status": 201,
+        "headers": {
+          "ETag": "\"1\""
+        },
+        "body": {
+          "id": "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "object": "deliveryNote",
+          "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "number": "number",
+          "status": "status",
+          "companyId": "company_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "companyName": "companyName",
+          "address": "address",
+          "deliveryDate": "2026-11-21",
+          "description": "description",
+          "lines": [
+            {
+              "index": 1,
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "number": "number",
+              "name": "name",
+              "quantity": "20",
+              "unitPrice": {
+                "amount": "12.50",
+                "currency": "EUR"
+              },
+              "vatRate": "20",
+              "discountRate": "20",
+              "stockId": "stock_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "lotNumber": "lotNumber",
+              "origin": "origin",
+              "useByDays": 1,
+              "consumeBeforeDays": 1,
+              "bestBeforeDays": 1,
+              "lotBestBeforeDate": "2026-11-21",
+              "accountingNumber": "accountingNumber"
+            }
+          ],
+          "orderIds": [
+            "orderIds"
+          ],
+          "invoiceIds": [
+            "invoiceIds"
+          ],
+          "tags": [
+            "tags"
+          ],
+          "createdAt": "2026-11-21T09:14:03Z",
+          "updatedAt": "2026-11-21T09:14:03Z",
+          "deliveryMode": "deliveryMode",
+          "subtotal": {
+            "amount": "12.50",
+            "currency": "EUR"
+          },
+          "vat": {
+            "amount": "12.50",
+            "currency": "EUR"
+          },
+          "total": {
+            "amount": "12.50",
+            "currency": "EUR"
+          }
+        }
+      },
+      "errors": [
+        {
+          "status": 400,
+          "code": "core.bad-request",
+          "class": "CoreBadRequestError",
+          "body": {
+            "code": "core.bad-request",
+            "context": {},
+            "error": "The request cannot be read: unreadable JSON, malformed parameter.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.missing",
+          "class": "AuthCredentialMissingError",
+          "body": {
+            "code": "auth.credential.missing",
+            "context": {},
+            "error": "No credential was sent: send Authorization: Bearer <token>.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.invalid",
+          "class": "AuthCredentialInvalidError",
+          "body": {
+            "code": "auth.credential.invalid",
+            "context": {},
+            "error": "The credential sent is not valid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.expired",
+          "class": "AuthCredentialExpiredError",
+          "body": {
+            "code": "auth.credential.expired",
+            "context": {},
+            "error": "The credential sent has expired.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.revoked",
+          "class": "AuthCredentialRevokedError",
+          "body": {
+            "code": "auth.credential.revoked",
+            "context": {},
+            "error": "The credential sent was revoked (password change, logout everywhere).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.module-required",
+          "class": "CoreModuleRequiredError",
+          "body": {
+            "code": "core.module-required",
+            "context": {
+              "module": "module"
+            },
+            "error": "The organization's plan or settings lack the module this operation belongs to.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.subscription-required",
+          "class": "CoreSubscriptionRequiredError",
+          "body": {
+            "code": "core.subscription-required",
+            "context": {},
+            "error": "The organization has no active paid subscription: it is read-only, it can read and export but not write.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.email.unconfirmed",
+          "class": "AuthEmailUnconfirmedError",
+          "body": {
+            "code": "auth.email.unconfirmed",
+            "context": {},
+            "error": "The account's e-mail address is not confirmed yet.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.session.refused",
+          "class": "AuthSessionRefusedError",
+          "body": {
+            "code": "auth.session.refused",
+            "context": {},
+            "error": "This session may not perform this operation (an application's session outside its grant, a read-only session).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.api-key.organization-not-allowed",
+          "class": "AuthApiKeyOrganizationNotAllowedError",
+          "body": {
+            "code": "auth.api-key.organization-not-allowed",
+            "context": {},
+            "error": "The user API key sent is narrowed to other organizations than this one.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.right.missing",
+          "class": "AuthRightMissingError",
+          "body": {
+            "code": "auth.right.missing",
+            "context": {
+              "right": "right"
+            },
+            "error": "The caller lacks the right this operation requires in this organization.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 404,
+          "code": "core.not-found",
+          "class": "CoreNotFoundError",
+          "body": {
+            "code": "core.not-found",
+            "context": {
+              "kind": "kind",
+              "name": "name"
+            },
+            "error": "What the path names does not exist, or the caller cannot see it (the same answer for both).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 405,
+          "code": "core.method-not-allowed",
+          "class": "CoreMethodNotAllowedError",
+          "body": {
+            "code": "core.method-not-allowed",
+            "context": {},
+            "error": "This path does not accept this method; see the Allow header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 406,
+          "code": "core.not-acceptable",
+          "class": "CoreNotAcceptableError",
+          "body": {
+            "code": "core.not-acceptable",
+            "context": {
+              "available": [
+                "available"
+              ]
+            },
+            "error": "No representation of the resource matches the Accept header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 409,
+          "code": "core.idempotency-key-in-use",
+          "class": "CoreIdempotencyKeyInUseError",
+          "body": {
+            "code": "core.idempotency-key-in-use",
+            "context": {},
+            "error": "A request with this Idempotency-Key is still being processed; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 409,
+          "code": "delivery-notes.delivery-note.lot-blocked",
+          "class": "DeliveryNoteDeliveryNoteLotBlockedError",
+          "body": {
+            "code": "delivery-notes.delivery-note.lot-blocked",
+            "context": {
+              "lot": "lot",
+              "lots": [
+                "lots"
+              ],
+              "stockIds": [
+                "stockIds"
+              ]
+            },
+            "error": "A line takes stock out of a lot that is blocked (by hand, or by a recall): a blocked lot no longer leaves the stock, on no delivery note. Unblock the lot, or choose another one. Nothing was written.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 413,
+          "code": "core.payload-too-large",
+          "class": "CorePayloadTooLargeError",
+          "body": {
+            "code": "core.payload-too-large",
+            "context": {
+              "maxBytes": 1
+            },
+            "error": "The request body is larger than this operation accepts.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 415,
+          "code": "core.unsupported-media-type",
+          "class": "CoreUnsupportedMediaTypeError",
+          "body": {
+            "code": "core.unsupported-media-type",
+            "context": {},
+            "error": "The request body's Content-Type is not one this operation reads.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 422,
+          "code": "core.validation-failed",
+          "class": "CoreValidationFailedError",
+          "body": {
+            "code": "core.validation-failed",
+            "context": {
+              "fields": [
+                {
+                  "path": "path",
+                  "code": "code"
+                }
+              ]
+            },
+            "error": "Fields of the request are invalid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 422,
+          "code": "core.idempotency-key-reused",
+          "class": "CoreIdempotencyKeyReusedError",
+          "body": {
+            "code": "core.idempotency-key-reused",
+            "context": {},
+            "error": "This Idempotency-Key was already used for a request with another body.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 422,
+          "code": "delivery-notes.delivery-note.foreign-article",
+          "class": "DeliveryNoteDeliveryNoteForeignArticleError",
+          "body": {
+            "code": "delivery-notes.delivery-note.foreign-article",
+            "context": {
+              "articleIds": [
+                "articleIds"
+              ]
+            },
+            "error": "A line names an article of another organization: nothing was written.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 422,
+          "code": "delivery-notes.delivery-note.out-of-scope-reference",
+          "class": "DeliveryNoteDeliveryNoteOutOfScopeReferenceError",
+          "body": {
+            "code": "delivery-notes.delivery-note.out-of-scope-reference",
+            "context": {
+              "kind": "kind",
+              "ids": [
+                "ids"
+              ]
+            },
+            "error": "The delivery note references a customer or articles outside the caller's tag scope: nothing was written.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 429,
+          "code": "core.rate-limited",
+          "class": "CoreRateLimitedError",
+          "body": {
+            "code": "core.rate-limited",
+            "context": {
+              "policy": "policy"
+            },
+            "error": "Too many requests for this policy; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 500,
+          "code": "core.internal-error",
+          "class": "CoreInternalError",
+          "body": {
+            "code": "core.internal-error",
+            "context": {},
+            "error": "An unexpected error; give the request_id to support.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "listDeliveryNoteTags",
+      "call": {
+        "scope": "organization",
+        "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+        "accessors": [
+          "deliveryNotes"
+        ],
+        "method": "listTags",
+        "ids": [],
+        "params": null,
+        "kind": "list"
+      },
+      "method": "GET",
+      "path": "/organizations/{id}/delivery-notes/tags",
+      "sessionOnly": false,
+      "safety": "read",
+      "request": {
+        "pathParams": {
+          "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        },
+        "body": null
+      },
+      "success": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "data": [
+            "item"
+          ]
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "code": "auth.credential.missing",
+          "class": "AuthCredentialMissingError",
+          "body": {
+            "code": "auth.credential.missing",
+            "context": {},
+            "error": "No credential was sent: send Authorization: Bearer <token>.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.invalid",
+          "class": "AuthCredentialInvalidError",
+          "body": {
+            "code": "auth.credential.invalid",
+            "context": {},
+            "error": "The credential sent is not valid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.expired",
+          "class": "AuthCredentialExpiredError",
+          "body": {
+            "code": "auth.credential.expired",
+            "context": {},
+            "error": "The credential sent has expired.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.revoked",
+          "class": "AuthCredentialRevokedError",
+          "body": {
+            "code": "auth.credential.revoked",
+            "context": {},
+            "error": "The credential sent was revoked (password change, logout everywhere).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.module-required",
+          "class": "CoreModuleRequiredError",
+          "body": {
+            "code": "core.module-required",
+            "context": {
+              "module": "module"
+            },
+            "error": "The organization's plan or settings lack the module this operation belongs to.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.email.unconfirmed",
+          "class": "AuthEmailUnconfirmedError",
+          "body": {
+            "code": "auth.email.unconfirmed",
+            "context": {},
+            "error": "The account's e-mail address is not confirmed yet.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.session.refused",
+          "class": "AuthSessionRefusedError",
+          "body": {
+            "code": "auth.session.refused",
+            "context": {},
+            "error": "This session may not perform this operation (an application's session outside its grant, a read-only session).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.api-key.organization-not-allowed",
+          "class": "AuthApiKeyOrganizationNotAllowedError",
+          "body": {
+            "code": "auth.api-key.organization-not-allowed",
+            "context": {},
+            "error": "The user API key sent is narrowed to other organizations than this one.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.right.missing",
+          "class": "AuthRightMissingError",
+          "body": {
+            "code": "auth.right.missing",
+            "context": {
+              "right": "right"
+            },
+            "error": "The caller lacks the right this operation requires in this organization.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 404,
+          "code": "core.not-found",
+          "class": "CoreNotFoundError",
+          "body": {
+            "code": "core.not-found",
+            "context": {
+              "kind": "kind",
+              "name": "name"
+            },
+            "error": "What the path names does not exist, or the caller cannot see it (the same answer for both).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 405,
+          "code": "core.method-not-allowed",
+          "class": "CoreMethodNotAllowedError",
+          "body": {
+            "code": "core.method-not-allowed",
+            "context": {},
+            "error": "This path does not accept this method; see the Allow header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 406,
+          "code": "core.not-acceptable",
+          "class": "CoreNotAcceptableError",
+          "body": {
+            "code": "core.not-acceptable",
+            "context": {
+              "available": [
+                "available"
+              ]
+            },
+            "error": "No representation of the resource matches the Accept header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 429,
+          "code": "core.rate-limited",
+          "class": "CoreRateLimitedError",
+          "body": {
+            "code": "core.rate-limited",
+            "context": {
+              "policy": "policy"
+            },
+            "error": "Too many requests for this policy; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 500,
+          "code": "core.internal-error",
+          "class": "CoreInternalError",
+          "body": {
+            "code": "core.internal-error",
+            "context": {},
+            "error": "An unexpected error; give the request_id to support.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "batchInvoiceDeliveryNotes",
+      "call": {
+        "scope": "organization",
+        "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+        "accessors": [
+          "deliveryNotes"
+        ],
+        "method": "batchInvoice",
+        "ids": [],
+        "params": {
+          "ids": [
+            "ids"
+          ]
+        },
+        "kind": "list"
+      },
+      "method": "POST",
+      "path": "/organizations/{id}/delivery-notes/batch-invoice",
+      "sessionOnly": false,
+      "safety": "write",
+      "request": {
+        "pathParams": {
+          "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        },
+        "body": {
+          "ids": [
+            "ids"
+          ]
+        }
+      },
+      "success": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "data": [
+            {
+              "id": "id",
+              "status": "SUCCEEDED",
+              "error": {
+                "code": "code",
+                "context": {},
+                "error": "error"
+              },
+              "createdId": "createdId"
+            }
+          ]
+        }
+      },
+      "errors": [
+        {
+          "status": 400,
+          "code": "core.bad-request",
+          "class": "CoreBadRequestError",
+          "body": {
+            "code": "core.bad-request",
+            "context": {},
+            "error": "The request cannot be read: unreadable JSON, malformed parameter.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.missing",
+          "class": "AuthCredentialMissingError",
+          "body": {
+            "code": "auth.credential.missing",
+            "context": {},
+            "error": "No credential was sent: send Authorization: Bearer <token>.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.invalid",
+          "class": "AuthCredentialInvalidError",
+          "body": {
+            "code": "auth.credential.invalid",
+            "context": {},
+            "error": "The credential sent is not valid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.expired",
+          "class": "AuthCredentialExpiredError",
+          "body": {
+            "code": "auth.credential.expired",
+            "context": {},
+            "error": "The credential sent has expired.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.revoked",
+          "class": "AuthCredentialRevokedError",
+          "body": {
+            "code": "auth.credential.revoked",
+            "context": {},
+            "error": "The credential sent was revoked (password change, logout everywhere).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.module-required",
+          "class": "CoreModuleRequiredError",
+          "body": {
+            "code": "core.module-required",
+            "context": {
+              "module": "module"
+            },
+            "error": "The organization's plan or settings lack the module this operation belongs to.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.subscription-required",
+          "class": "CoreSubscriptionRequiredError",
+          "body": {
+            "code": "core.subscription-required",
+            "context": {},
+            "error": "The organization has no active paid subscription: it is read-only, it can read and export but not write.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.plan-limit-reached",
+          "class": "CorePlanLimitReachedError",
+          "body": {
+            "code": "core.plan-limit-reached",
+            "context": {
+              "limit": "limit",
+              "max": 1,
+              "current": 1
+            },
+            "error": "The organization's plan allows no more of what this operation creates.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.email.unconfirmed",
+          "class": "AuthEmailUnconfirmedError",
+          "body": {
+            "code": "auth.email.unconfirmed",
+            "context": {},
+            "error": "The account's e-mail address is not confirmed yet.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.session.refused",
+          "class": "AuthSessionRefusedError",
+          "body": {
+            "code": "auth.session.refused",
+            "context": {},
+            "error": "This session may not perform this operation (an application's session outside its grant, a read-only session).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.api-key.organization-not-allowed",
+          "class": "AuthApiKeyOrganizationNotAllowedError",
+          "body": {
+            "code": "auth.api-key.organization-not-allowed",
+            "context": {},
+            "error": "The user API key sent is narrowed to other organizations than this one.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.right.missing",
+          "class": "AuthRightMissingError",
+          "body": {
+            "code": "auth.right.missing",
+            "context": {
+              "right": "right"
+            },
+            "error": "The caller lacks the right this operation requires in this organization.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 404,
+          "code": "core.not-found",
+          "class": "CoreNotFoundError",
+          "body": {
+            "code": "core.not-found",
+            "context": {
+              "kind": "kind",
+              "name": "name"
+            },
+            "error": "What the path names does not exist, or the caller cannot see it (the same answer for both).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 405,
+          "code": "core.method-not-allowed",
+          "class": "CoreMethodNotAllowedError",
+          "body": {
+            "code": "core.method-not-allowed",
+            "context": {},
+            "error": "This path does not accept this method; see the Allow header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 406,
+          "code": "core.not-acceptable",
+          "class": "CoreNotAcceptableError",
+          "body": {
+            "code": "core.not-acceptable",
+            "context": {
+              "available": [
+                "available"
+              ]
+            },
+            "error": "No representation of the resource matches the Accept header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 409,
+          "code": "core.idempotency-key-in-use",
+          "class": "CoreIdempotencyKeyInUseError",
+          "body": {
+            "code": "core.idempotency-key-in-use",
+            "context": {},
+            "error": "A request with this Idempotency-Key is still being processed; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 413,
+          "code": "core.payload-too-large",
+          "class": "CorePayloadTooLargeError",
+          "body": {
+            "code": "core.payload-too-large",
+            "context": {
+              "maxBytes": 1
+            },
+            "error": "The request body is larger than this operation accepts.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 415,
+          "code": "core.unsupported-media-type",
+          "class": "CoreUnsupportedMediaTypeError",
+          "body": {
+            "code": "core.unsupported-media-type",
+            "context": {},
+            "error": "The request body's Content-Type is not one this operation reads.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 422,
+          "code": "core.validation-failed",
+          "class": "CoreValidationFailedError",
+          "body": {
+            "code": "core.validation-failed",
+            "context": {
+              "fields": [
+                {
+                  "path": "path",
+                  "code": "code"
+                }
+              ]
+            },
+            "error": "Fields of the request are invalid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 422,
+          "code": "core.idempotency-key-reused",
+          "class": "CoreIdempotencyKeyReusedError",
+          "body": {
+            "code": "core.idempotency-key-reused",
+            "context": {},
+            "error": "This Idempotency-Key was already used for a request with another body.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 429,
+          "code": "core.rate-limited",
+          "class": "CoreRateLimitedError",
+          "body": {
+            "code": "core.rate-limited",
+            "context": {
+              "policy": "policy"
+            },
+            "error": "Too many requests for this policy; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 500,
+          "code": "core.internal-error",
+          "class": "CoreInternalError",
+          "body": {
+            "code": "core.internal-error",
+            "context": {},
+            "error": "An unexpected error; give the request_id to support.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        }
+      ]
+    },
+    {
       "id": "getDeliveryNote",
       "call": {
         "scope": "organization",
@@ -34455,7 +35701,7 @@
           "lines": [
             {
               "index": 1,
-              "productId": "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
               "number": "number",
               "name": "name",
               "quantity": "20",
@@ -34470,7 +35716,9 @@
               "origin": "origin",
               "useByDays": 1,
               "consumeBeforeDays": 1,
-              "bestBeforeDays": 1
+              "bestBeforeDays": 1,
+              "lotBestBeforeDate": "2026-11-21",
+              "accountingNumber": "accountingNumber"
             }
           ],
           "orderIds": [
@@ -34483,7 +35731,3037 @@
             "tags"
           ],
           "createdAt": "2026-11-21T09:14:03Z",
+          "updatedAt": "2026-11-21T09:14:03Z",
+          "deliveryMode": "deliveryMode",
+          "subtotal": {
+            "amount": "12.50",
+            "currency": "EUR"
+          },
+          "vat": {
+            "amount": "12.50",
+            "currency": "EUR"
+          },
+          "total": {
+            "amount": "12.50",
+            "currency": "EUR"
+          }
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "code": "auth.credential.missing",
+          "class": "AuthCredentialMissingError",
+          "body": {
+            "code": "auth.credential.missing",
+            "context": {},
+            "error": "No credential was sent: send Authorization: Bearer <token>.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.invalid",
+          "class": "AuthCredentialInvalidError",
+          "body": {
+            "code": "auth.credential.invalid",
+            "context": {},
+            "error": "The credential sent is not valid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.expired",
+          "class": "AuthCredentialExpiredError",
+          "body": {
+            "code": "auth.credential.expired",
+            "context": {},
+            "error": "The credential sent has expired.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.revoked",
+          "class": "AuthCredentialRevokedError",
+          "body": {
+            "code": "auth.credential.revoked",
+            "context": {},
+            "error": "The credential sent was revoked (password change, logout everywhere).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.module-required",
+          "class": "CoreModuleRequiredError",
+          "body": {
+            "code": "core.module-required",
+            "context": {
+              "module": "module"
+            },
+            "error": "The organization's plan or settings lack the module this operation belongs to.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.email.unconfirmed",
+          "class": "AuthEmailUnconfirmedError",
+          "body": {
+            "code": "auth.email.unconfirmed",
+            "context": {},
+            "error": "The account's e-mail address is not confirmed yet.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.session.refused",
+          "class": "AuthSessionRefusedError",
+          "body": {
+            "code": "auth.session.refused",
+            "context": {},
+            "error": "This session may not perform this operation (an application's session outside its grant, a read-only session).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.api-key.organization-not-allowed",
+          "class": "AuthApiKeyOrganizationNotAllowedError",
+          "body": {
+            "code": "auth.api-key.organization-not-allowed",
+            "context": {},
+            "error": "The user API key sent is narrowed to other organizations than this one.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.right.missing",
+          "class": "AuthRightMissingError",
+          "body": {
+            "code": "auth.right.missing",
+            "context": {
+              "right": "right"
+            },
+            "error": "The caller lacks the right this operation requires in this organization.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 404,
+          "code": "core.not-found",
+          "class": "CoreNotFoundError",
+          "body": {
+            "code": "core.not-found",
+            "context": {
+              "kind": "kind",
+              "name": "name"
+            },
+            "error": "What the path names does not exist, or the caller cannot see it (the same answer for both).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 405,
+          "code": "core.method-not-allowed",
+          "class": "CoreMethodNotAllowedError",
+          "body": {
+            "code": "core.method-not-allowed",
+            "context": {},
+            "error": "This path does not accept this method; see the Allow header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 406,
+          "code": "core.not-acceptable",
+          "class": "CoreNotAcceptableError",
+          "body": {
+            "code": "core.not-acceptable",
+            "context": {
+              "available": [
+                "available"
+              ]
+            },
+            "error": "No representation of the resource matches the Accept header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 429,
+          "code": "core.rate-limited",
+          "class": "CoreRateLimitedError",
+          "body": {
+            "code": "core.rate-limited",
+            "context": {
+              "policy": "policy"
+            },
+            "error": "Too many requests for this policy; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 500,
+          "code": "core.internal-error",
+          "class": "CoreInternalError",
+          "body": {
+            "code": "core.internal-error",
+            "context": {},
+            "error": "An unexpected error; give the request_id to support.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "deleteDeliveryNote",
+      "call": {
+        "scope": "organization",
+        "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+        "accessors": [
+          "deliveryNotes"
+        ],
+        "method": "delete",
+        "ids": [
+          "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        ],
+        "params": null,
+        "kind": "empty"
+      },
+      "method": "DELETE",
+      "path": "/organizations/{id}/delivery-notes/{deliveryNoteId}",
+      "sessionOnly": false,
+      "safety": "destructive",
+      "request": {
+        "pathParams": {
+          "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "deliveryNoteId": "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        },
+        "body": null
+      },
+      "success": {
+        "status": 204,
+        "headers": {}
+      },
+      "errors": [
+        {
+          "status": 400,
+          "code": "core.bad-request",
+          "class": "CoreBadRequestError",
+          "body": {
+            "code": "core.bad-request",
+            "context": {},
+            "error": "The request cannot be read: unreadable JSON, malformed parameter.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.missing",
+          "class": "AuthCredentialMissingError",
+          "body": {
+            "code": "auth.credential.missing",
+            "context": {},
+            "error": "No credential was sent: send Authorization: Bearer <token>.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.invalid",
+          "class": "AuthCredentialInvalidError",
+          "body": {
+            "code": "auth.credential.invalid",
+            "context": {},
+            "error": "The credential sent is not valid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.expired",
+          "class": "AuthCredentialExpiredError",
+          "body": {
+            "code": "auth.credential.expired",
+            "context": {},
+            "error": "The credential sent has expired.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.revoked",
+          "class": "AuthCredentialRevokedError",
+          "body": {
+            "code": "auth.credential.revoked",
+            "context": {},
+            "error": "The credential sent was revoked (password change, logout everywhere).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.module-required",
+          "class": "CoreModuleRequiredError",
+          "body": {
+            "code": "core.module-required",
+            "context": {
+              "module": "module"
+            },
+            "error": "The organization's plan or settings lack the module this operation belongs to.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.subscription-required",
+          "class": "CoreSubscriptionRequiredError",
+          "body": {
+            "code": "core.subscription-required",
+            "context": {},
+            "error": "The organization has no active paid subscription: it is read-only, it can read and export but not write.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.email.unconfirmed",
+          "class": "AuthEmailUnconfirmedError",
+          "body": {
+            "code": "auth.email.unconfirmed",
+            "context": {},
+            "error": "The account's e-mail address is not confirmed yet.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.session.refused",
+          "class": "AuthSessionRefusedError",
+          "body": {
+            "code": "auth.session.refused",
+            "context": {},
+            "error": "This session may not perform this operation (an application's session outside its grant, a read-only session).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.api-key.organization-not-allowed",
+          "class": "AuthApiKeyOrganizationNotAllowedError",
+          "body": {
+            "code": "auth.api-key.organization-not-allowed",
+            "context": {},
+            "error": "The user API key sent is narrowed to other organizations than this one.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.right.missing",
+          "class": "AuthRightMissingError",
+          "body": {
+            "code": "auth.right.missing",
+            "context": {
+              "right": "right"
+            },
+            "error": "The caller lacks the right this operation requires in this organization.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 404,
+          "code": "core.not-found",
+          "class": "CoreNotFoundError",
+          "body": {
+            "code": "core.not-found",
+            "context": {
+              "kind": "kind",
+              "name": "name"
+            },
+            "error": "What the path names does not exist, or the caller cannot see it (the same answer for both).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 405,
+          "code": "core.method-not-allowed",
+          "class": "CoreMethodNotAllowedError",
+          "body": {
+            "code": "core.method-not-allowed",
+            "context": {},
+            "error": "This path does not accept this method; see the Allow header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 409,
+          "code": "delivery-notes.delivery-note.not-deletable",
+          "class": "DeliveryNoteDeliveryNoteNotDeletableError",
+          "body": {
+            "code": "delivery-notes.delivery-note.not-deletable",
+            "context": {
+              "status": "status"
+            },
+            "error": "A billed delivery note is never deleted: its invoice carries a legal number (credit the invoice instead). Nothing was deleted.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 412,
+          "code": "core.precondition-failed",
+          "class": "CorePreconditionFailedError",
+          "body": {
+            "code": "core.precondition-failed",
+            "context": {},
+            "error": "The If-Match sent is stale: the resource has changed since.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 429,
+          "code": "core.rate-limited",
+          "class": "CoreRateLimitedError",
+          "body": {
+            "code": "core.rate-limited",
+            "context": {
+              "policy": "policy"
+            },
+            "error": "Too many requests for this policy; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 500,
+          "code": "core.internal-error",
+          "class": "CoreInternalError",
+          "body": {
+            "code": "core.internal-error",
+            "context": {},
+            "error": "An unexpected error; give the request_id to support.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "updateDeliveryNote",
+      "call": {
+        "scope": "organization",
+        "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+        "accessors": [
+          "deliveryNotes"
+        ],
+        "method": "update",
+        "ids": [
+          "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        ],
+        "params": {},
+        "kind": "single"
+      },
+      "method": "PATCH",
+      "path": "/organizations/{id}/delivery-notes/{deliveryNoteId}",
+      "sessionOnly": false,
+      "safety": "write",
+      "request": {
+        "pathParams": {
+          "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "deliveryNoteId": "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        },
+        "body": {}
+      },
+      "success": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"1\""
+        },
+        "body": {
+          "id": "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "object": "deliveryNote",
+          "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "number": "number",
+          "status": "status",
+          "companyId": "company_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "companyName": "companyName",
+          "address": "address",
+          "deliveryDate": "2026-11-21",
+          "description": "description",
+          "lines": [
+            {
+              "index": 1,
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "number": "number",
+              "name": "name",
+              "quantity": "20",
+              "unitPrice": {
+                "amount": "12.50",
+                "currency": "EUR"
+              },
+              "vatRate": "20",
+              "discountRate": "20",
+              "stockId": "stock_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "lotNumber": "lotNumber",
+              "origin": "origin",
+              "useByDays": 1,
+              "consumeBeforeDays": 1,
+              "bestBeforeDays": 1,
+              "lotBestBeforeDate": "2026-11-21",
+              "accountingNumber": "accountingNumber"
+            }
+          ],
+          "orderIds": [
+            "orderIds"
+          ],
+          "invoiceIds": [
+            "invoiceIds"
+          ],
+          "tags": [
+            "tags"
+          ],
+          "createdAt": "2026-11-21T09:14:03Z",
+          "updatedAt": "2026-11-21T09:14:03Z",
+          "deliveryMode": "deliveryMode",
+          "subtotal": {
+            "amount": "12.50",
+            "currency": "EUR"
+          },
+          "vat": {
+            "amount": "12.50",
+            "currency": "EUR"
+          },
+          "total": {
+            "amount": "12.50",
+            "currency": "EUR"
+          }
+        }
+      },
+      "errors": [
+        {
+          "status": 400,
+          "code": "core.bad-request",
+          "class": "CoreBadRequestError",
+          "body": {
+            "code": "core.bad-request",
+            "context": {},
+            "error": "The request cannot be read: unreadable JSON, malformed parameter.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.missing",
+          "class": "AuthCredentialMissingError",
+          "body": {
+            "code": "auth.credential.missing",
+            "context": {},
+            "error": "No credential was sent: send Authorization: Bearer <token>.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.invalid",
+          "class": "AuthCredentialInvalidError",
+          "body": {
+            "code": "auth.credential.invalid",
+            "context": {},
+            "error": "The credential sent is not valid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.expired",
+          "class": "AuthCredentialExpiredError",
+          "body": {
+            "code": "auth.credential.expired",
+            "context": {},
+            "error": "The credential sent has expired.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.revoked",
+          "class": "AuthCredentialRevokedError",
+          "body": {
+            "code": "auth.credential.revoked",
+            "context": {},
+            "error": "The credential sent was revoked (password change, logout everywhere).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.module-required",
+          "class": "CoreModuleRequiredError",
+          "body": {
+            "code": "core.module-required",
+            "context": {
+              "module": "module"
+            },
+            "error": "The organization's plan or settings lack the module this operation belongs to.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.subscription-required",
+          "class": "CoreSubscriptionRequiredError",
+          "body": {
+            "code": "core.subscription-required",
+            "context": {},
+            "error": "The organization has no active paid subscription: it is read-only, it can read and export but not write.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.email.unconfirmed",
+          "class": "AuthEmailUnconfirmedError",
+          "body": {
+            "code": "auth.email.unconfirmed",
+            "context": {},
+            "error": "The account's e-mail address is not confirmed yet.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.session.refused",
+          "class": "AuthSessionRefusedError",
+          "body": {
+            "code": "auth.session.refused",
+            "context": {},
+            "error": "This session may not perform this operation (an application's session outside its grant, a read-only session).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.api-key.organization-not-allowed",
+          "class": "AuthApiKeyOrganizationNotAllowedError",
+          "body": {
+            "code": "auth.api-key.organization-not-allowed",
+            "context": {},
+            "error": "The user API key sent is narrowed to other organizations than this one.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.right.missing",
+          "class": "AuthRightMissingError",
+          "body": {
+            "code": "auth.right.missing",
+            "context": {
+              "right": "right"
+            },
+            "error": "The caller lacks the right this operation requires in this organization.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 404,
+          "code": "core.not-found",
+          "class": "CoreNotFoundError",
+          "body": {
+            "code": "core.not-found",
+            "context": {
+              "kind": "kind",
+              "name": "name"
+            },
+            "error": "What the path names does not exist, or the caller cannot see it (the same answer for both).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 405,
+          "code": "core.method-not-allowed",
+          "class": "CoreMethodNotAllowedError",
+          "body": {
+            "code": "core.method-not-allowed",
+            "context": {},
+            "error": "This path does not accept this method; see the Allow header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 406,
+          "code": "core.not-acceptable",
+          "class": "CoreNotAcceptableError",
+          "body": {
+            "code": "core.not-acceptable",
+            "context": {
+              "available": [
+                "available"
+              ]
+            },
+            "error": "No representation of the resource matches the Accept header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 412,
+          "code": "core.precondition-failed",
+          "class": "CorePreconditionFailedError",
+          "body": {
+            "code": "core.precondition-failed",
+            "context": {},
+            "error": "The If-Match sent is stale: the resource has changed since.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 413,
+          "code": "core.payload-too-large",
+          "class": "CorePayloadTooLargeError",
+          "body": {
+            "code": "core.payload-too-large",
+            "context": {
+              "maxBytes": 1
+            },
+            "error": "The request body is larger than this operation accepts.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 415,
+          "code": "core.unsupported-media-type",
+          "class": "CoreUnsupportedMediaTypeError",
+          "body": {
+            "code": "core.unsupported-media-type",
+            "context": {},
+            "error": "The request body's Content-Type is not one this operation reads.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 422,
+          "code": "core.validation-failed",
+          "class": "CoreValidationFailedError",
+          "body": {
+            "code": "core.validation-failed",
+            "context": {
+              "fields": [
+                {
+                  "path": "path",
+                  "code": "code"
+                }
+              ]
+            },
+            "error": "Fields of the request are invalid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 429,
+          "code": "core.rate-limited",
+          "class": "CoreRateLimitedError",
+          "body": {
+            "code": "core.rate-limited",
+            "context": {
+              "policy": "policy"
+            },
+            "error": "Too many requests for this policy; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 500,
+          "code": "core.internal-error",
+          "class": "CoreInternalError",
+          "body": {
+            "code": "core.internal-error",
+            "context": {},
+            "error": "An unexpected error; give the request_id to support.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "getDeliveryNoteNeighbors",
+      "call": {
+        "scope": "organization",
+        "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+        "accessors": [
+          "deliveryNotes"
+        ],
+        "method": "getNeighbors",
+        "ids": [
+          "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        ],
+        "params": null,
+        "kind": "single"
+      },
+      "method": "GET",
+      "path": "/organizations/{id}/delivery-notes/{deliveryNoteId}/neighbors",
+      "sessionOnly": false,
+      "safety": "read",
+      "request": {
+        "pathParams": {
+          "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "deliveryNoteId": "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        },
+        "body": null
+      },
+      "success": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "previous": {
+            "id": "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+            "object": "deliveryNote",
+            "number": "number",
+            "status": "status",
+            "companyName": "companyName"
+          },
+          "next": {
+            "id": "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+            "object": "deliveryNote",
+            "number": "number",
+            "status": "status",
+            "companyName": "companyName"
+          }
+        }
+      },
+      "errors": [
+        {
+          "status": 400,
+          "code": "core.bad-request",
+          "class": "CoreBadRequestError",
+          "body": {
+            "code": "core.bad-request",
+            "context": {},
+            "error": "The request cannot be read: unreadable JSON, malformed parameter.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.missing",
+          "class": "AuthCredentialMissingError",
+          "body": {
+            "code": "auth.credential.missing",
+            "context": {},
+            "error": "No credential was sent: send Authorization: Bearer <token>.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.invalid",
+          "class": "AuthCredentialInvalidError",
+          "body": {
+            "code": "auth.credential.invalid",
+            "context": {},
+            "error": "The credential sent is not valid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.expired",
+          "class": "AuthCredentialExpiredError",
+          "body": {
+            "code": "auth.credential.expired",
+            "context": {},
+            "error": "The credential sent has expired.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.revoked",
+          "class": "AuthCredentialRevokedError",
+          "body": {
+            "code": "auth.credential.revoked",
+            "context": {},
+            "error": "The credential sent was revoked (password change, logout everywhere).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.module-required",
+          "class": "CoreModuleRequiredError",
+          "body": {
+            "code": "core.module-required",
+            "context": {
+              "module": "module"
+            },
+            "error": "The organization's plan or settings lack the module this operation belongs to.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.email.unconfirmed",
+          "class": "AuthEmailUnconfirmedError",
+          "body": {
+            "code": "auth.email.unconfirmed",
+            "context": {},
+            "error": "The account's e-mail address is not confirmed yet.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.session.refused",
+          "class": "AuthSessionRefusedError",
+          "body": {
+            "code": "auth.session.refused",
+            "context": {},
+            "error": "This session may not perform this operation (an application's session outside its grant, a read-only session).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.api-key.organization-not-allowed",
+          "class": "AuthApiKeyOrganizationNotAllowedError",
+          "body": {
+            "code": "auth.api-key.organization-not-allowed",
+            "context": {},
+            "error": "The user API key sent is narrowed to other organizations than this one.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.right.missing",
+          "class": "AuthRightMissingError",
+          "body": {
+            "code": "auth.right.missing",
+            "context": {
+              "right": "right"
+            },
+            "error": "The caller lacks the right this operation requires in this organization.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 404,
+          "code": "core.not-found",
+          "class": "CoreNotFoundError",
+          "body": {
+            "code": "core.not-found",
+            "context": {
+              "kind": "kind",
+              "name": "name"
+            },
+            "error": "What the path names does not exist, or the caller cannot see it (the same answer for both).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 405,
+          "code": "core.method-not-allowed",
+          "class": "CoreMethodNotAllowedError",
+          "body": {
+            "code": "core.method-not-allowed",
+            "context": {},
+            "error": "This path does not accept this method; see the Allow header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 406,
+          "code": "core.not-acceptable",
+          "class": "CoreNotAcceptableError",
+          "body": {
+            "code": "core.not-acceptable",
+            "context": {
+              "available": [
+                "available"
+              ]
+            },
+            "error": "No representation of the resource matches the Accept header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 422,
+          "code": "core.validation-failed",
+          "class": "CoreValidationFailedError",
+          "body": {
+            "code": "core.validation-failed",
+            "context": {
+              "fields": [
+                {
+                  "path": "path",
+                  "code": "code"
+                }
+              ]
+            },
+            "error": "Fields of the request are invalid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 429,
+          "code": "core.rate-limited",
+          "class": "CoreRateLimitedError",
+          "body": {
+            "code": "core.rate-limited",
+            "context": {
+              "policy": "policy"
+            },
+            "error": "Too many requests for this policy; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 500,
+          "code": "core.internal-error",
+          "class": "CoreInternalError",
+          "body": {
+            "code": "core.internal-error",
+            "context": {},
+            "error": "An unexpected error; give the request_id to support.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "editDeliveryNote",
+      "call": {
+        "scope": "organization",
+        "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+        "accessors": [
+          "deliveryNotes"
+        ],
+        "method": "edit",
+        "ids": [
+          "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        ],
+        "params": {},
+        "kind": "single"
+      },
+      "method": "POST",
+      "path": "/organizations/{id}/delivery-notes/{deliveryNoteId}/edit",
+      "sessionOnly": false,
+      "safety": "write",
+      "request": {
+        "pathParams": {
+          "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "deliveryNoteId": "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        },
+        "body": {}
+      },
+      "success": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"1\""
+        },
+        "body": {
+          "id": "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "object": "deliveryNote",
+          "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "number": "number",
+          "status": "status",
+          "companyId": "company_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "companyName": "companyName",
+          "address": "address",
+          "deliveryDate": "2026-11-21",
+          "description": "description",
+          "lines": [
+            {
+              "index": 1,
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "number": "number",
+              "name": "name",
+              "quantity": "20",
+              "unitPrice": {
+                "amount": "12.50",
+                "currency": "EUR"
+              },
+              "vatRate": "20",
+              "discountRate": "20",
+              "stockId": "stock_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "lotNumber": "lotNumber",
+              "origin": "origin",
+              "useByDays": 1,
+              "consumeBeforeDays": 1,
+              "bestBeforeDays": 1,
+              "lotBestBeforeDate": "2026-11-21",
+              "accountingNumber": "accountingNumber"
+            }
+          ],
+          "orderIds": [
+            "orderIds"
+          ],
+          "invoiceIds": [
+            "invoiceIds"
+          ],
+          "tags": [
+            "tags"
+          ],
+          "createdAt": "2026-11-21T09:14:03Z",
+          "updatedAt": "2026-11-21T09:14:03Z",
+          "deliveryMode": "deliveryMode",
+          "subtotal": {
+            "amount": "12.50",
+            "currency": "EUR"
+          },
+          "vat": {
+            "amount": "12.50",
+            "currency": "EUR"
+          },
+          "total": {
+            "amount": "12.50",
+            "currency": "EUR"
+          }
+        }
+      },
+      "errors": [
+        {
+          "status": 400,
+          "code": "core.bad-request",
+          "class": "CoreBadRequestError",
+          "body": {
+            "code": "core.bad-request",
+            "context": {},
+            "error": "The request cannot be read: unreadable JSON, malformed parameter.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.missing",
+          "class": "AuthCredentialMissingError",
+          "body": {
+            "code": "auth.credential.missing",
+            "context": {},
+            "error": "No credential was sent: send Authorization: Bearer <token>.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.invalid",
+          "class": "AuthCredentialInvalidError",
+          "body": {
+            "code": "auth.credential.invalid",
+            "context": {},
+            "error": "The credential sent is not valid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.expired",
+          "class": "AuthCredentialExpiredError",
+          "body": {
+            "code": "auth.credential.expired",
+            "context": {},
+            "error": "The credential sent has expired.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.revoked",
+          "class": "AuthCredentialRevokedError",
+          "body": {
+            "code": "auth.credential.revoked",
+            "context": {},
+            "error": "The credential sent was revoked (password change, logout everywhere).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.module-required",
+          "class": "CoreModuleRequiredError",
+          "body": {
+            "code": "core.module-required",
+            "context": {
+              "module": "module"
+            },
+            "error": "The organization's plan or settings lack the module this operation belongs to.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.subscription-required",
+          "class": "CoreSubscriptionRequiredError",
+          "body": {
+            "code": "core.subscription-required",
+            "context": {},
+            "error": "The organization has no active paid subscription: it is read-only, it can read and export but not write.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.email.unconfirmed",
+          "class": "AuthEmailUnconfirmedError",
+          "body": {
+            "code": "auth.email.unconfirmed",
+            "context": {},
+            "error": "The account's e-mail address is not confirmed yet.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.session.refused",
+          "class": "AuthSessionRefusedError",
+          "body": {
+            "code": "auth.session.refused",
+            "context": {},
+            "error": "This session may not perform this operation (an application's session outside its grant, a read-only session).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.api-key.organization-not-allowed",
+          "class": "AuthApiKeyOrganizationNotAllowedError",
+          "body": {
+            "code": "auth.api-key.organization-not-allowed",
+            "context": {},
+            "error": "The user API key sent is narrowed to other organizations than this one.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.right.missing",
+          "class": "AuthRightMissingError",
+          "body": {
+            "code": "auth.right.missing",
+            "context": {
+              "right": "right"
+            },
+            "error": "The caller lacks the right this operation requires in this organization.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 404,
+          "code": "core.not-found",
+          "class": "CoreNotFoundError",
+          "body": {
+            "code": "core.not-found",
+            "context": {
+              "kind": "kind",
+              "name": "name"
+            },
+            "error": "What the path names does not exist, or the caller cannot see it (the same answer for both).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 405,
+          "code": "core.method-not-allowed",
+          "class": "CoreMethodNotAllowedError",
+          "body": {
+            "code": "core.method-not-allowed",
+            "context": {},
+            "error": "This path does not accept this method; see the Allow header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 406,
+          "code": "core.not-acceptable",
+          "class": "CoreNotAcceptableError",
+          "body": {
+            "code": "core.not-acceptable",
+            "context": {
+              "available": [
+                "available"
+              ]
+            },
+            "error": "No representation of the resource matches the Accept header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 409,
+          "code": "core.idempotency-key-in-use",
+          "class": "CoreIdempotencyKeyInUseError",
+          "body": {
+            "code": "core.idempotency-key-in-use",
+            "context": {},
+            "error": "A request with this Idempotency-Key is still being processed; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 409,
+          "code": "delivery-notes.delivery-note.not-editable",
+          "class": "DeliveryNoteDeliveryNoteNotEditableError",
+          "body": {
+            "code": "delivery-notes.delivery-note.not-editable",
+            "context": {
+              "reason": "reason"
+            },
+            "error": "The delivery note has left the organization (mailed, shared by a link, read online, signed, published to the customer's linked organization), was made from an order, moved stock or is no longer waiting for its invoice: its lines, customer and description are kept as they are (delete it and make another one). Nothing was written.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 409,
+          "code": "delivery-notes.delivery-note.lot-blocked",
+          "class": "DeliveryNoteDeliveryNoteLotBlockedError",
+          "body": {
+            "code": "delivery-notes.delivery-note.lot-blocked",
+            "context": {
+              "lot": "lot",
+              "lots": [
+                "lots"
+              ],
+              "stockIds": [
+                "stockIds"
+              ]
+            },
+            "error": "A line takes stock out of a lot that is blocked (by hand, or by a recall): a blocked lot no longer leaves the stock, on no delivery note. Unblock the lot, or choose another one. Nothing was written.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 412,
+          "code": "core.precondition-failed",
+          "class": "CorePreconditionFailedError",
+          "body": {
+            "code": "core.precondition-failed",
+            "context": {},
+            "error": "The If-Match sent is stale: the resource has changed since.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 413,
+          "code": "core.payload-too-large",
+          "class": "CorePayloadTooLargeError",
+          "body": {
+            "code": "core.payload-too-large",
+            "context": {
+              "maxBytes": 1
+            },
+            "error": "The request body is larger than this operation accepts.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 415,
+          "code": "core.unsupported-media-type",
+          "class": "CoreUnsupportedMediaTypeError",
+          "body": {
+            "code": "core.unsupported-media-type",
+            "context": {},
+            "error": "The request body's Content-Type is not one this operation reads.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 422,
+          "code": "core.validation-failed",
+          "class": "CoreValidationFailedError",
+          "body": {
+            "code": "core.validation-failed",
+            "context": {
+              "fields": [
+                {
+                  "path": "path",
+                  "code": "code"
+                }
+              ]
+            },
+            "error": "Fields of the request are invalid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 422,
+          "code": "core.idempotency-key-reused",
+          "class": "CoreIdempotencyKeyReusedError",
+          "body": {
+            "code": "core.idempotency-key-reused",
+            "context": {},
+            "error": "This Idempotency-Key was already used for a request with another body.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 422,
+          "code": "delivery-notes.delivery-note.foreign-article",
+          "class": "DeliveryNoteDeliveryNoteForeignArticleError",
+          "body": {
+            "code": "delivery-notes.delivery-note.foreign-article",
+            "context": {
+              "articleIds": [
+                "articleIds"
+              ]
+            },
+            "error": "A line names an article of another organization: nothing was written.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 422,
+          "code": "delivery-notes.delivery-note.out-of-scope-reference",
+          "class": "DeliveryNoteDeliveryNoteOutOfScopeReferenceError",
+          "body": {
+            "code": "delivery-notes.delivery-note.out-of-scope-reference",
+            "context": {
+              "kind": "kind",
+              "ids": [
+                "ids"
+              ]
+            },
+            "error": "The delivery note references a customer or articles outside the caller's tag scope: nothing was written.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 429,
+          "code": "core.rate-limited",
+          "class": "CoreRateLimitedError",
+          "body": {
+            "code": "core.rate-limited",
+            "context": {
+              "policy": "policy"
+            },
+            "error": "Too many requests for this policy; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 500,
+          "code": "core.internal-error",
+          "class": "CoreInternalError",
+          "body": {
+            "code": "core.internal-error",
+            "context": {},
+            "error": "An unexpected error; give the request_id to support.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "getDeliveryNoteEditability",
+      "call": {
+        "scope": "organization",
+        "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+        "accessors": [
+          "deliveryNotes"
+        ],
+        "method": "getEditability",
+        "ids": [
+          "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        ],
+        "params": null,
+        "kind": "single"
+      },
+      "method": "GET",
+      "path": "/organizations/{id}/delivery-notes/{deliveryNoteId}/editability",
+      "sessionOnly": false,
+      "safety": "read",
+      "request": {
+        "pathParams": {
+          "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "deliveryNoteId": "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        },
+        "body": null
+      },
+      "success": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "editable": true,
+          "reason": "reason"
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "code": "auth.credential.missing",
+          "class": "AuthCredentialMissingError",
+          "body": {
+            "code": "auth.credential.missing",
+            "context": {},
+            "error": "No credential was sent: send Authorization: Bearer <token>.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.invalid",
+          "class": "AuthCredentialInvalidError",
+          "body": {
+            "code": "auth.credential.invalid",
+            "context": {},
+            "error": "The credential sent is not valid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.expired",
+          "class": "AuthCredentialExpiredError",
+          "body": {
+            "code": "auth.credential.expired",
+            "context": {},
+            "error": "The credential sent has expired.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.revoked",
+          "class": "AuthCredentialRevokedError",
+          "body": {
+            "code": "auth.credential.revoked",
+            "context": {},
+            "error": "The credential sent was revoked (password change, logout everywhere).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.module-required",
+          "class": "CoreModuleRequiredError",
+          "body": {
+            "code": "core.module-required",
+            "context": {
+              "module": "module"
+            },
+            "error": "The organization's plan or settings lack the module this operation belongs to.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.email.unconfirmed",
+          "class": "AuthEmailUnconfirmedError",
+          "body": {
+            "code": "auth.email.unconfirmed",
+            "context": {},
+            "error": "The account's e-mail address is not confirmed yet.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.session.refused",
+          "class": "AuthSessionRefusedError",
+          "body": {
+            "code": "auth.session.refused",
+            "context": {},
+            "error": "This session may not perform this operation (an application's session outside its grant, a read-only session).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.api-key.organization-not-allowed",
+          "class": "AuthApiKeyOrganizationNotAllowedError",
+          "body": {
+            "code": "auth.api-key.organization-not-allowed",
+            "context": {},
+            "error": "The user API key sent is narrowed to other organizations than this one.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.right.missing",
+          "class": "AuthRightMissingError",
+          "body": {
+            "code": "auth.right.missing",
+            "context": {
+              "right": "right"
+            },
+            "error": "The caller lacks the right this operation requires in this organization.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 404,
+          "code": "core.not-found",
+          "class": "CoreNotFoundError",
+          "body": {
+            "code": "core.not-found",
+            "context": {
+              "kind": "kind",
+              "name": "name"
+            },
+            "error": "What the path names does not exist, or the caller cannot see it (the same answer for both).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 405,
+          "code": "core.method-not-allowed",
+          "class": "CoreMethodNotAllowedError",
+          "body": {
+            "code": "core.method-not-allowed",
+            "context": {},
+            "error": "This path does not accept this method; see the Allow header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 406,
+          "code": "core.not-acceptable",
+          "class": "CoreNotAcceptableError",
+          "body": {
+            "code": "core.not-acceptable",
+            "context": {
+              "available": [
+                "available"
+              ]
+            },
+            "error": "No representation of the resource matches the Accept header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 429,
+          "code": "core.rate-limited",
+          "class": "CoreRateLimitedError",
+          "body": {
+            "code": "core.rate-limited",
+            "context": {
+              "policy": "policy"
+            },
+            "error": "Too many requests for this policy; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 500,
+          "code": "core.internal-error",
+          "class": "CoreInternalError",
+          "body": {
+            "code": "core.internal-error",
+            "context": {},
+            "error": "An unexpected error; give the request_id to support.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "invoiceDeliveryNote",
+      "call": {
+        "scope": "organization",
+        "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+        "accessors": [
+          "deliveryNotes"
+        ],
+        "method": "invoice",
+        "ids": [
+          "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        ],
+        "params": null,
+        "kind": "single"
+      },
+      "method": "POST",
+      "path": "/organizations/{id}/delivery-notes/{deliveryNoteId}/invoice",
+      "sessionOnly": false,
+      "safety": "write",
+      "request": {
+        "pathParams": {
+          "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "deliveryNoteId": "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        },
+        "body": null
+      },
+      "success": {
+        "status": 201,
+        "headers": {
+          "ETag": "\"1\""
+        },
+        "body": {
+          "id": "invoice_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "object": "invoice",
+          "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "number": "number",
+          "status": "UNPAID",
+          "companyId": "company_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "company": {
+            "name": "name",
+            "address": "address",
+            "billingAddress": "billingAddress",
+            "headquartersAddress": "headquartersAddress",
+            "siren": "siren",
+            "vatNumber": "vatNumber"
+          },
+          "issueDate": "2026-11-21",
+          "dueDate": "2026-11-21",
+          "description": "description",
+          "lines": [
+            {
+              "index": 1,
+              "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "number": "number",
+              "name": "name",
+              "description": "description",
+              "quantity": "20",
+              "unit": "unit",
+              "unitPrice": {
+                "amount": "12.50",
+                "currency": "EUR"
+              },
+              "vatRate": "20",
+              "discountRate": "20",
+              "subtotal": {
+                "amount": "12.50",
+                "currency": "EUR"
+              },
+              "total": {
+                "amount": "12.50",
+                "currency": "EUR"
+              },
+              "accountingNumber": "accountingNumber"
+            }
+          ],
+          "discount": {
+            "percentage": "20",
+            "amount": {
+              "amount": "12.50",
+              "currency": "EUR"
+            },
+            "reason": "reason"
+          },
+          "subtotal": {
+            "amount": "12.50",
+            "currency": "EUR"
+          },
+          "vat": {
+            "amount": "12.50",
+            "currency": "EUR"
+          },
+          "total": {
+            "amount": "12.50",
+            "currency": "EUR"
+          },
+          "amountDue": {
+            "amount": "12.50",
+            "currency": "EUR"
+          },
+          "deliveryNoteIds": [
+            "deliveryNoteIds"
+          ],
+          "creditNoteIds": [
+            "creditNoteIds"
+          ],
+          "correctsInvoiceId": "invoice_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "tags": [
+            "tags"
+          ],
+          "createdAt": "2026-11-21T09:14:03Z",
           "updatedAt": "2026-11-21T09:14:03Z"
+        }
+      },
+      "errors": [
+        {
+          "status": 400,
+          "code": "core.bad-request",
+          "class": "CoreBadRequestError",
+          "body": {
+            "code": "core.bad-request",
+            "context": {},
+            "error": "The request cannot be read: unreadable JSON, malformed parameter.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.missing",
+          "class": "AuthCredentialMissingError",
+          "body": {
+            "code": "auth.credential.missing",
+            "context": {},
+            "error": "No credential was sent: send Authorization: Bearer <token>.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.invalid",
+          "class": "AuthCredentialInvalidError",
+          "body": {
+            "code": "auth.credential.invalid",
+            "context": {},
+            "error": "The credential sent is not valid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.expired",
+          "class": "AuthCredentialExpiredError",
+          "body": {
+            "code": "auth.credential.expired",
+            "context": {},
+            "error": "The credential sent has expired.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.revoked",
+          "class": "AuthCredentialRevokedError",
+          "body": {
+            "code": "auth.credential.revoked",
+            "context": {},
+            "error": "The credential sent was revoked (password change, logout everywhere).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.module-required",
+          "class": "CoreModuleRequiredError",
+          "body": {
+            "code": "core.module-required",
+            "context": {
+              "module": "module"
+            },
+            "error": "The organization's plan or settings lack the module this operation belongs to.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.subscription-required",
+          "class": "CoreSubscriptionRequiredError",
+          "body": {
+            "code": "core.subscription-required",
+            "context": {},
+            "error": "The organization has no active paid subscription: it is read-only, it can read and export but not write.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.plan-limit-reached",
+          "class": "CorePlanLimitReachedError",
+          "body": {
+            "code": "core.plan-limit-reached",
+            "context": {
+              "limit": "limit",
+              "max": 1,
+              "current": 1
+            },
+            "error": "The organization's plan allows no more of what this operation creates.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.email.unconfirmed",
+          "class": "AuthEmailUnconfirmedError",
+          "body": {
+            "code": "auth.email.unconfirmed",
+            "context": {},
+            "error": "The account's e-mail address is not confirmed yet.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.session.refused",
+          "class": "AuthSessionRefusedError",
+          "body": {
+            "code": "auth.session.refused",
+            "context": {},
+            "error": "This session may not perform this operation (an application's session outside its grant, a read-only session).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.api-key.organization-not-allowed",
+          "class": "AuthApiKeyOrganizationNotAllowedError",
+          "body": {
+            "code": "auth.api-key.organization-not-allowed",
+            "context": {},
+            "error": "The user API key sent is narrowed to other organizations than this one.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.right.missing",
+          "class": "AuthRightMissingError",
+          "body": {
+            "code": "auth.right.missing",
+            "context": {
+              "right": "right"
+            },
+            "error": "The caller lacks the right this operation requires in this organization.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 404,
+          "code": "core.not-found",
+          "class": "CoreNotFoundError",
+          "body": {
+            "code": "core.not-found",
+            "context": {
+              "kind": "kind",
+              "name": "name"
+            },
+            "error": "What the path names does not exist, or the caller cannot see it (the same answer for both).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 405,
+          "code": "core.method-not-allowed",
+          "class": "CoreMethodNotAllowedError",
+          "body": {
+            "code": "core.method-not-allowed",
+            "context": {},
+            "error": "This path does not accept this method; see the Allow header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 406,
+          "code": "core.not-acceptable",
+          "class": "CoreNotAcceptableError",
+          "body": {
+            "code": "core.not-acceptable",
+            "context": {
+              "available": [
+                "available"
+              ]
+            },
+            "error": "No representation of the resource matches the Accept header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 409,
+          "code": "core.idempotency-key-in-use",
+          "class": "CoreIdempotencyKeyInUseError",
+          "body": {
+            "code": "core.idempotency-key-in-use",
+            "context": {},
+            "error": "A request with this Idempotency-Key is still being processed; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 409,
+          "code": "delivery-notes.delivery-note.already-invoiced",
+          "class": "DeliveryNoteDeliveryNoteAlreadyInvoicedError",
+          "body": {
+            "code": "delivery-notes.delivery-note.already-invoiced",
+            "context": {
+              "invoiceId": "invoice_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+            },
+            "error": "The delivery note is billed already: by another member or key, by the nightly invoicing, or by the caller's own billing whose invoice was deleted since (the caller's own billing is otherwise answered again). Nothing was created.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 409,
+          "code": "delivery-notes.delivery-note.billed-with-order",
+          "class": "DeliveryNoteDeliveryNoteBilledWithOrderError",
+          "body": {
+            "code": "delivery-notes.delivery-note.billed-with-order",
+            "context": {
+              "orderId": "order_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+            },
+            "error": "The delivery note's order is billed in several times (deposit invoices, then a final invoice that settles it): the note is billed with its order, never alone, which would bill its lines twice. Nothing was created.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 409,
+          "code": "delivery-notes.delivery-note.deposit-draft-pending",
+          "class": "DeliveryNoteDeliveryNoteDepositDraftPendingError",
+          "body": {
+            "code": "delivery-notes.delivery-note.deposit-draft-pending",
+            "context": {},
+            "error": "The delivery note's order is billed in proportion to its deposits, and one of them is still a draft: validate or delete it first, otherwise this invoice would not deduct it. Nothing was created.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 422,
+          "code": "core.idempotency-key-reused",
+          "class": "CoreIdempotencyKeyReusedError",
+          "body": {
+            "code": "core.idempotency-key-reused",
+            "context": {},
+            "error": "This Idempotency-Key was already used for a request with another body.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 429,
+          "code": "core.rate-limited",
+          "class": "CoreRateLimitedError",
+          "body": {
+            "code": "core.rate-limited",
+            "context": {
+              "policy": "policy"
+            },
+            "error": "Too many requests for this policy; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 500,
+          "code": "core.internal-error",
+          "class": "CoreInternalError",
+          "body": {
+            "code": "core.internal-error",
+            "context": {},
+            "error": "An unexpected error; give the request_id to support.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sendDeliveryNote",
+      "call": {
+        "scope": "organization",
+        "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+        "accessors": [
+          "deliveryNotes"
+        ],
+        "method": "send",
+        "ids": [
+          "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        ],
+        "params": {
+          "to": [
+            "to"
+          ]
+        },
+        "kind": "list"
+      },
+      "method": "POST",
+      "path": "/organizations/{id}/delivery-notes/{deliveryNoteId}/send",
+      "sessionOnly": false,
+      "safety": "write",
+      "request": {
+        "pathParams": {
+          "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "deliveryNoteId": "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        },
+        "body": {
+          "to": [
+            "to"
+          ]
+        }
+      },
+      "success": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "data": [
+            {
+              "id": "id",
+              "status": "SUCCEEDED",
+              "error": {
+                "code": "code",
+                "context": {},
+                "error": "error"
+              }
+            }
+          ]
+        }
+      },
+      "errors": [
+        {
+          "status": 400,
+          "code": "core.bad-request",
+          "class": "CoreBadRequestError",
+          "body": {
+            "code": "core.bad-request",
+            "context": {},
+            "error": "The request cannot be read: unreadable JSON, malformed parameter.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.missing",
+          "class": "AuthCredentialMissingError",
+          "body": {
+            "code": "auth.credential.missing",
+            "context": {},
+            "error": "No credential was sent: send Authorization: Bearer <token>.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.invalid",
+          "class": "AuthCredentialInvalidError",
+          "body": {
+            "code": "auth.credential.invalid",
+            "context": {},
+            "error": "The credential sent is not valid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.expired",
+          "class": "AuthCredentialExpiredError",
+          "body": {
+            "code": "auth.credential.expired",
+            "context": {},
+            "error": "The credential sent has expired.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.revoked",
+          "class": "AuthCredentialRevokedError",
+          "body": {
+            "code": "auth.credential.revoked",
+            "context": {},
+            "error": "The credential sent was revoked (password change, logout everywhere).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.module-required",
+          "class": "CoreModuleRequiredError",
+          "body": {
+            "code": "core.module-required",
+            "context": {
+              "module": "module"
+            },
+            "error": "The organization's plan or settings lack the module this operation belongs to.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.subscription-required",
+          "class": "CoreSubscriptionRequiredError",
+          "body": {
+            "code": "core.subscription-required",
+            "context": {},
+            "error": "The organization has no active paid subscription: it is read-only, it can read and export but not write.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.plan-limit-reached",
+          "class": "CorePlanLimitReachedError",
+          "body": {
+            "code": "core.plan-limit-reached",
+            "context": {
+              "limit": "limit",
+              "max": 1,
+              "current": 1
+            },
+            "error": "The organization's plan allows no more of what this operation creates.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.email.unconfirmed",
+          "class": "AuthEmailUnconfirmedError",
+          "body": {
+            "code": "auth.email.unconfirmed",
+            "context": {},
+            "error": "The account's e-mail address is not confirmed yet.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.session.refused",
+          "class": "AuthSessionRefusedError",
+          "body": {
+            "code": "auth.session.refused",
+            "context": {},
+            "error": "This session may not perform this operation (an application's session outside its grant, a read-only session).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.api-key.organization-not-allowed",
+          "class": "AuthApiKeyOrganizationNotAllowedError",
+          "body": {
+            "code": "auth.api-key.organization-not-allowed",
+            "context": {},
+            "error": "The user API key sent is narrowed to other organizations than this one.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.right.missing",
+          "class": "AuthRightMissingError",
+          "body": {
+            "code": "auth.right.missing",
+            "context": {
+              "right": "right"
+            },
+            "error": "The caller lacks the right this operation requires in this organization.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 404,
+          "code": "core.not-found",
+          "class": "CoreNotFoundError",
+          "body": {
+            "code": "core.not-found",
+            "context": {
+              "kind": "kind",
+              "name": "name"
+            },
+            "error": "What the path names does not exist, or the caller cannot see it (the same answer for both).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 405,
+          "code": "core.method-not-allowed",
+          "class": "CoreMethodNotAllowedError",
+          "body": {
+            "code": "core.method-not-allowed",
+            "context": {},
+            "error": "This path does not accept this method; see the Allow header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 406,
+          "code": "core.not-acceptable",
+          "class": "CoreNotAcceptableError",
+          "body": {
+            "code": "core.not-acceptable",
+            "context": {
+              "available": [
+                "available"
+              ]
+            },
+            "error": "No representation of the resource matches the Accept header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 409,
+          "code": "core.idempotency-key-in-use",
+          "class": "CoreIdempotencyKeyInUseError",
+          "body": {
+            "code": "core.idempotency-key-in-use",
+            "context": {},
+            "error": "A request with this Idempotency-Key is still being processed; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 413,
+          "code": "core.payload-too-large",
+          "class": "CorePayloadTooLargeError",
+          "body": {
+            "code": "core.payload-too-large",
+            "context": {
+              "maxBytes": 1
+            },
+            "error": "The request body is larger than this operation accepts.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 415,
+          "code": "core.unsupported-media-type",
+          "class": "CoreUnsupportedMediaTypeError",
+          "body": {
+            "code": "core.unsupported-media-type",
+            "context": {},
+            "error": "The request body's Content-Type is not one this operation reads.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 422,
+          "code": "core.validation-failed",
+          "class": "CoreValidationFailedError",
+          "body": {
+            "code": "core.validation-failed",
+            "context": {
+              "fields": [
+                {
+                  "path": "path",
+                  "code": "code"
+                }
+              ]
+            },
+            "error": "Fields of the request are invalid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 422,
+          "code": "core.idempotency-key-reused",
+          "class": "CoreIdempotencyKeyReusedError",
+          "body": {
+            "code": "core.idempotency-key-reused",
+            "context": {},
+            "error": "This Idempotency-Key was already used for a request with another body.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 429,
+          "code": "core.rate-limited",
+          "class": "CoreRateLimitedError",
+          "body": {
+            "code": "core.rate-limited",
+            "context": {
+              "policy": "policy"
+            },
+            "error": "Too many requests for this policy; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 500,
+          "code": "core.internal-error",
+          "class": "CoreInternalError",
+          "body": {
+            "code": "core.internal-error",
+            "context": {},
+            "error": "An unexpected error; give the request_id to support.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "listDeliveryNoteStatusHistory",
+      "call": {
+        "scope": "organization",
+        "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+        "accessors": [
+          "deliveryNotes",
+          "statusHistory"
+        ],
+        "method": "list",
+        "ids": [
+          "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        ],
+        "params": null,
+        "kind": "list"
+      },
+      "method": "GET",
+      "path": "/organizations/{id}/delivery-notes/{deliveryNoteId}/status-history",
+      "sessionOnly": false,
+      "safety": "read",
+      "request": {
+        "pathParams": {
+          "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "deliveryNoteId": "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        },
+        "body": null
+      },
+      "success": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "data": [
+            {
+              "status": "status",
+              "changedAt": "2026-11-21T09:14:03Z",
+              "author": {
+                "id": "user_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+                "name": "name",
+                "type": "type",
+                "apiKeyId": "apiKey_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+              }
+            }
+          ]
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "code": "auth.credential.missing",
+          "class": "AuthCredentialMissingError",
+          "body": {
+            "code": "auth.credential.missing",
+            "context": {},
+            "error": "No credential was sent: send Authorization: Bearer <token>.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.invalid",
+          "class": "AuthCredentialInvalidError",
+          "body": {
+            "code": "auth.credential.invalid",
+            "context": {},
+            "error": "The credential sent is not valid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.expired",
+          "class": "AuthCredentialExpiredError",
+          "body": {
+            "code": "auth.credential.expired",
+            "context": {},
+            "error": "The credential sent has expired.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.revoked",
+          "class": "AuthCredentialRevokedError",
+          "body": {
+            "code": "auth.credential.revoked",
+            "context": {},
+            "error": "The credential sent was revoked (password change, logout everywhere).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.module-required",
+          "class": "CoreModuleRequiredError",
+          "body": {
+            "code": "core.module-required",
+            "context": {
+              "module": "module"
+            },
+            "error": "The organization's plan or settings lack the module this operation belongs to.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.email.unconfirmed",
+          "class": "AuthEmailUnconfirmedError",
+          "body": {
+            "code": "auth.email.unconfirmed",
+            "context": {},
+            "error": "The account's e-mail address is not confirmed yet.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.session.refused",
+          "class": "AuthSessionRefusedError",
+          "body": {
+            "code": "auth.session.refused",
+            "context": {},
+            "error": "This session may not perform this operation (an application's session outside its grant, a read-only session).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.api-key.organization-not-allowed",
+          "class": "AuthApiKeyOrganizationNotAllowedError",
+          "body": {
+            "code": "auth.api-key.organization-not-allowed",
+            "context": {},
+            "error": "The user API key sent is narrowed to other organizations than this one.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.right.missing",
+          "class": "AuthRightMissingError",
+          "body": {
+            "code": "auth.right.missing",
+            "context": {
+              "right": "right"
+            },
+            "error": "The caller lacks the right this operation requires in this organization.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 404,
+          "code": "core.not-found",
+          "class": "CoreNotFoundError",
+          "body": {
+            "code": "core.not-found",
+            "context": {
+              "kind": "kind",
+              "name": "name"
+            },
+            "error": "What the path names does not exist, or the caller cannot see it (the same answer for both).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 405,
+          "code": "core.method-not-allowed",
+          "class": "CoreMethodNotAllowedError",
+          "body": {
+            "code": "core.method-not-allowed",
+            "context": {},
+            "error": "This path does not accept this method; see the Allow header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 406,
+          "code": "core.not-acceptable",
+          "class": "CoreNotAcceptableError",
+          "body": {
+            "code": "core.not-acceptable",
+            "context": {
+              "available": [
+                "available"
+              ]
+            },
+            "error": "No representation of the resource matches the Accept header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 429,
+          "code": "core.rate-limited",
+          "class": "CoreRateLimitedError",
+          "body": {
+            "code": "core.rate-limited",
+            "context": {
+              "policy": "policy"
+            },
+            "error": "Too many requests for this policy; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 500,
+          "code": "core.internal-error",
+          "class": "CoreInternalError",
+          "body": {
+            "code": "core.internal-error",
+            "context": {},
+            "error": "An unexpected error; give the request_id to support.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "searchDeliveryNotes",
+      "call": {
+        "scope": "root",
+        "organizationId": null,
+        "accessors": [
+          "deliveryNotes"
+        ],
+        "method": "search",
+        "ids": [],
+        "params": null,
+        "kind": "list"
+      },
+      "method": "GET",
+      "path": "/delivery-notes",
+      "sessionOnly": false,
+      "safety": "read",
+      "request": {
+        "pathParams": {},
+        "body": null
+      },
+      "success": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "data": [
+            {
+              "id": "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "object": "deliveryNote",
+              "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "number": "number",
+              "status": "status",
+              "companyId": "company_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "companyName": "companyName",
+              "address": "address",
+              "deliveryDate": "2026-11-21",
+              "description": "description",
+              "lines": [
+                {
+                  "index": 1,
+                  "articleId": "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+                  "number": "number",
+                  "name": "name",
+                  "quantity": "20",
+                  "unitPrice": {
+                    "amount": "12.50",
+                    "currency": "EUR"
+                  },
+                  "vatRate": "20",
+                  "discountRate": "20",
+                  "stockId": "stock_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+                  "lotNumber": "lotNumber",
+                  "origin": "origin",
+                  "useByDays": 1,
+                  "consumeBeforeDays": 1,
+                  "bestBeforeDays": 1,
+                  "lotBestBeforeDate": "2026-11-21",
+                  "accountingNumber": "accountingNumber"
+                }
+              ],
+              "orderIds": [
+                "orderIds"
+              ],
+              "invoiceIds": [
+                "invoiceIds"
+              ],
+              "tags": [
+                "tags"
+              ],
+              "createdAt": "2026-11-21T09:14:03Z",
+              "updatedAt": "2026-11-21T09:14:03Z",
+              "deliveryMode": "deliveryMode",
+              "subtotal": {
+                "amount": "12.50",
+                "currency": "EUR"
+              },
+              "vat": {
+                "amount": "12.50",
+                "currency": "EUR"
+              },
+              "total": {
+                "amount": "12.50",
+                "currency": "EUR"
+              }
+            }
+          ]
+        }
+      },
+      "errors": [
+        {
+          "status": 400,
+          "code": "core.bad-request",
+          "class": "CoreBadRequestError",
+          "body": {
+            "code": "core.bad-request",
+            "context": {},
+            "error": "The request cannot be read: unreadable JSON, malformed parameter.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.missing",
+          "class": "AuthCredentialMissingError",
+          "body": {
+            "code": "auth.credential.missing",
+            "context": {},
+            "error": "No credential was sent: send Authorization: Bearer <token>.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.invalid",
+          "class": "AuthCredentialInvalidError",
+          "body": {
+            "code": "auth.credential.invalid",
+            "context": {},
+            "error": "The credential sent is not valid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.expired",
+          "class": "AuthCredentialExpiredError",
+          "body": {
+            "code": "auth.credential.expired",
+            "context": {},
+            "error": "The credential sent has expired.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.revoked",
+          "class": "AuthCredentialRevokedError",
+          "body": {
+            "code": "auth.credential.revoked",
+            "context": {},
+            "error": "The credential sent was revoked (password change, logout everywhere).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.email.unconfirmed",
+          "class": "AuthEmailUnconfirmedError",
+          "body": {
+            "code": "auth.email.unconfirmed",
+            "context": {},
+            "error": "The account's e-mail address is not confirmed yet.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.session.refused",
+          "class": "AuthSessionRefusedError",
+          "body": {
+            "code": "auth.session.refused",
+            "context": {},
+            "error": "This session may not perform this operation (an application's session outside its grant, a read-only session).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 405,
+          "code": "core.method-not-allowed",
+          "class": "CoreMethodNotAllowedError",
+          "body": {
+            "code": "core.method-not-allowed",
+            "context": {},
+            "error": "This path does not accept this method; see the Allow header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 406,
+          "code": "core.not-acceptable",
+          "class": "CoreNotAcceptableError",
+          "body": {
+            "code": "core.not-acceptable",
+            "context": {
+              "available": [
+                "available"
+              ]
+            },
+            "error": "No representation of the resource matches the Accept header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 422,
+          "code": "core.validation-failed",
+          "class": "CoreValidationFailedError",
+          "body": {
+            "code": "core.validation-failed",
+            "context": {
+              "fields": [
+                {
+                  "path": "path",
+                  "code": "code"
+                }
+              ]
+            },
+            "error": "Fields of the request are invalid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 429,
+          "code": "core.rate-limited",
+          "class": "CoreRateLimitedError",
+          "body": {
+            "code": "core.rate-limited",
+            "context": {
+              "policy": "policy"
+            },
+            "error": "Too many requests for this policy; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 500,
+          "code": "core.internal-error",
+          "class": "CoreInternalError",
+          "body": {
+            "code": "core.internal-error",
+            "context": {},
+            "error": "An unexpected error; give the request_id to support.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "listDeliveryModes",
+      "call": {
+        "scope": "organization",
+        "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+        "accessors": [
+          "deliveryModes"
+        ],
+        "method": "list",
+        "ids": [],
+        "params": null,
+        "kind": "list"
+      },
+      "method": "GET",
+      "path": "/organizations/{id}/delivery-modes",
+      "sessionOnly": false,
+      "safety": "read",
+      "request": {
+        "pathParams": {
+          "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        },
+        "body": null
+      },
+      "success": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "data": [
+            {
+              "id": "deliveryMode_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+              "object": "deliveryMode",
+              "name": "name",
+              "position": 1,
+              "active": true,
+              "createdAt": "2026-11-21T09:14:03Z"
+            }
+          ]
+        }
+      },
+      "errors": [
+        {
+          "status": 400,
+          "code": "core.bad-request",
+          "class": "CoreBadRequestError",
+          "body": {
+            "code": "core.bad-request",
+            "context": {},
+            "error": "The request cannot be read: unreadable JSON, malformed parameter.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.missing",
+          "class": "AuthCredentialMissingError",
+          "body": {
+            "code": "auth.credential.missing",
+            "context": {},
+            "error": "No credential was sent: send Authorization: Bearer <token>.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.invalid",
+          "class": "AuthCredentialInvalidError",
+          "body": {
+            "code": "auth.credential.invalid",
+            "context": {},
+            "error": "The credential sent is not valid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.expired",
+          "class": "AuthCredentialExpiredError",
+          "body": {
+            "code": "auth.credential.expired",
+            "context": {},
+            "error": "The credential sent has expired.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.revoked",
+          "class": "AuthCredentialRevokedError",
+          "body": {
+            "code": "auth.credential.revoked",
+            "context": {},
+            "error": "The credential sent was revoked (password change, logout everywhere).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.module-required",
+          "class": "CoreModuleRequiredError",
+          "body": {
+            "code": "core.module-required",
+            "context": {
+              "module": "module"
+            },
+            "error": "The organization's plan or settings lack the module this operation belongs to.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.email.unconfirmed",
+          "class": "AuthEmailUnconfirmedError",
+          "body": {
+            "code": "auth.email.unconfirmed",
+            "context": {},
+            "error": "The account's e-mail address is not confirmed yet.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.session.refused",
+          "class": "AuthSessionRefusedError",
+          "body": {
+            "code": "auth.session.refused",
+            "context": {},
+            "error": "This session may not perform this operation (an application's session outside its grant, a read-only session).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.api-key.organization-not-allowed",
+          "class": "AuthApiKeyOrganizationNotAllowedError",
+          "body": {
+            "code": "auth.api-key.organization-not-allowed",
+            "context": {},
+            "error": "The user API key sent is narrowed to other organizations than this one.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.right.missing",
+          "class": "AuthRightMissingError",
+          "body": {
+            "code": "auth.right.missing",
+            "context": {
+              "right": "right"
+            },
+            "error": "The caller lacks the right this operation requires in this organization.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 404,
+          "code": "core.not-found",
+          "class": "CoreNotFoundError",
+          "body": {
+            "code": "core.not-found",
+            "context": {
+              "kind": "kind",
+              "name": "name"
+            },
+            "error": "What the path names does not exist, or the caller cannot see it (the same answer for both).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 405,
+          "code": "core.method-not-allowed",
+          "class": "CoreMethodNotAllowedError",
+          "body": {
+            "code": "core.method-not-allowed",
+            "context": {},
+            "error": "This path does not accept this method; see the Allow header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 406,
+          "code": "core.not-acceptable",
+          "class": "CoreNotAcceptableError",
+          "body": {
+            "code": "core.not-acceptable",
+            "context": {
+              "available": [
+                "available"
+              ]
+            },
+            "error": "No representation of the resource matches the Accept header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 429,
+          "code": "core.rate-limited",
+          "class": "CoreRateLimitedError",
+          "body": {
+            "code": "core.rate-limited",
+            "context": {
+              "policy": "policy"
+            },
+            "error": "Too many requests for this policy; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 500,
+          "code": "core.internal-error",
+          "class": "CoreInternalError",
+          "body": {
+            "code": "core.internal-error",
+            "context": {},
+            "error": "An unexpected error; give the request_id to support.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "getDeliveryMode",
+      "call": {
+        "scope": "organization",
+        "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+        "accessors": [
+          "deliveryModes"
+        ],
+        "method": "get",
+        "ids": [
+          "deliveryMode_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        ],
+        "params": null,
+        "kind": "single"
+      },
+      "method": "GET",
+      "path": "/organizations/{id}/delivery-modes/{deliveryModeId}",
+      "sessionOnly": false,
+      "safety": "read",
+      "request": {
+        "pathParams": {
+          "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "deliveryModeId": "deliveryMode_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        },
+        "body": null
+      },
+      "success": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "id": "deliveryMode_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "object": "deliveryMode",
+          "name": "name",
+          "position": 1,
+          "active": true,
+          "createdAt": "2026-11-21T09:14:03Z"
         }
       },
       "errors": [
@@ -44404,6 +48682,211 @@
       ]
     },
     {
+      "id": "getDeliveryNotePdf",
+      "operationId": "getDeliveryNote",
+      "call": {
+        "scope": "organization",
+        "organizationId": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+        "accessors": [
+          "deliveryNotes"
+        ],
+        "method": "downloadPdf",
+        "ids": [
+          "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        ],
+        "params": null,
+        "kind": "file"
+      },
+      "method": "GET",
+      "path": "/organizations/{id}/delivery-notes/{deliveryNoteId}",
+      "accept": "application/pdf",
+      "request": {
+        "pathParams": {
+          "id": "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+          "deliveryNoteId": "deliveryNote_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+        },
+        "query": {}
+      },
+      "success": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": "attachment; filename=\"deliveryNote-0001.pdf\""
+        },
+        "base64": "JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA1OTUgODQyXSA+PgplbmRvYmoKeHJlZgowIDQKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE1IDAwMDAwIG4gCjAwMDAwMDAwNjQgMDAwMDAgbiAKMDAwMDAwMDEyMSAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDQgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjE5MgolJUVPRgo="
+      },
+      "filename": "deliveryNote-0001.pdf",
+      "errors": [
+        {
+          "status": 401,
+          "code": "auth.credential.missing",
+          "class": "AuthCredentialMissingError",
+          "body": {
+            "code": "auth.credential.missing",
+            "context": {},
+            "error": "No credential was sent: send Authorization: Bearer <token>.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.invalid",
+          "class": "AuthCredentialInvalidError",
+          "body": {
+            "code": "auth.credential.invalid",
+            "context": {},
+            "error": "The credential sent is not valid.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.expired",
+          "class": "AuthCredentialExpiredError",
+          "body": {
+            "code": "auth.credential.expired",
+            "context": {},
+            "error": "The credential sent has expired.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 401,
+          "code": "auth.credential.revoked",
+          "class": "AuthCredentialRevokedError",
+          "body": {
+            "code": "auth.credential.revoked",
+            "context": {},
+            "error": "The credential sent was revoked (password change, logout everywhere).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 402,
+          "code": "core.module-required",
+          "class": "CoreModuleRequiredError",
+          "body": {
+            "code": "core.module-required",
+            "context": {
+              "module": "module"
+            },
+            "error": "The organization's plan or settings lack the module this operation belongs to.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.email.unconfirmed",
+          "class": "AuthEmailUnconfirmedError",
+          "body": {
+            "code": "auth.email.unconfirmed",
+            "context": {},
+            "error": "The account's e-mail address is not confirmed yet.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.session.refused",
+          "class": "AuthSessionRefusedError",
+          "body": {
+            "code": "auth.session.refused",
+            "context": {},
+            "error": "This session may not perform this operation (an application's session outside its grant, a read-only session).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.api-key.organization-not-allowed",
+          "class": "AuthApiKeyOrganizationNotAllowedError",
+          "body": {
+            "code": "auth.api-key.organization-not-allowed",
+            "context": {},
+            "error": "The user API key sent is narrowed to other organizations than this one.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 403,
+          "code": "auth.right.missing",
+          "class": "AuthRightMissingError",
+          "body": {
+            "code": "auth.right.missing",
+            "context": {
+              "right": "right"
+            },
+            "error": "The caller lacks the right this operation requires in this organization.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 404,
+          "code": "core.not-found",
+          "class": "CoreNotFoundError",
+          "body": {
+            "code": "core.not-found",
+            "context": {
+              "kind": "kind",
+              "name": "name"
+            },
+            "error": "What the path names does not exist, or the caller cannot see it (the same answer for both).",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 405,
+          "code": "core.method-not-allowed",
+          "class": "CoreMethodNotAllowedError",
+          "body": {
+            "code": "core.method-not-allowed",
+            "context": {},
+            "error": "This path does not accept this method; see the Allow header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 406,
+          "code": "core.not-acceptable",
+          "class": "CoreNotAcceptableError",
+          "body": {
+            "code": "core.not-acceptable",
+            "context": {
+              "available": [
+                "available"
+              ]
+            },
+            "error": "No representation of the resource matches the Accept header.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 429,
+          "code": "core.rate-limited",
+          "class": "CoreRateLimitedError",
+          "body": {
+            "code": "core.rate-limited",
+            "context": {
+              "policy": "policy"
+            },
+            "error": "Too many requests for this policy; retry after the Retry-After delay.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        },
+        {
+          "status": 500,
+          "code": "core.internal-error",
+          "class": "CoreInternalError",
+          "body": {
+            "code": "core.internal-error",
+            "context": {},
+            "error": "An unexpected error; give the request_id to support.",
+            "request_id": "01M803CAJ14DSK72C4MKMWBPT7"
+          }
+        }
+      ]
+    },
+    {
       "id": "getIncomingEinvoicePdf",
       "operationId": "getIncomingEinvoice",
       "call": {
@@ -44867,8 +49350,8 @@
     "auth.session.required": "AuthSessionRequiredError",
     "auth.step-up.required": "AuthStepUpRequiredError",
     "auth.api-key.limit-reached": "AuthApiKeyLimitReachedError",
-    "products.barcode.duplicate": "ProductBarcodeDuplicateError",
-    "products.barcode.outside-company-prefix": "ProductBarcodeOutsideCompanyPrefixError",
+    "articles.barcode.duplicate": "ArticleBarcodeDuplicateError",
+    "articles.barcode.outside-company-prefix": "ArticleBarcodeOutsideCompanyPrefixError",
     "crm.company.identifier-required": "CrmCompanyIdentifierRequiredError",
     "crm.company.invalid-identifier": "CrmCompanyInvalidIdentifierError",
     "crm.company.invalid-siret": "CrmCompanyInvalidSiretError",
@@ -44876,7 +49359,7 @@
     "crm.postal-address.referenced": "CrmPostalAddressReferencedError",
     "billing.invoice.not-a-draft": "BillingInvoiceNotADraftError",
     "billing.invoice.stripe-imported": "BillingInvoiceStripeImportedError",
-    "billing.invoice.foreign-product": "BillingInvoiceForeignProductError",
+    "billing.invoice.foreign-article": "BillingInvoiceForeignArticleError",
     "billing.invoice.out-of-scope-reference": "BillingInvoiceOutOfScopeReferenceError",
     "billing.invoice.partial-credit-note": "BillingInvoicePartialCreditNoteError",
     "billing.invoice.facturx-unavailable": "BillingInvoiceFacturxUnavailableError",
@@ -44905,18 +49388,27 @@
     "quotations.quotation.already-invoiced": "QuotationQuotationAlreadyInvoicedError",
     "quotations.quotation.has-deposits": "QuotationQuotationHasDepositsError",
     "quotations.quotation.not-editable": "QuotationQuotationNotEditableError",
-    "quotations.quotation.foreign-product": "QuotationQuotationForeignProductError",
+    "quotations.quotation.foreign-article": "QuotationQuotationForeignArticleError",
     "quotations.quotation.out-of-scope-reference": "QuotationQuotationOutOfScopeReferenceError",
     "quotations.quotation.recipient-unsubscribed": "QuotationQuotationRecipientUnsubscribedError",
     "orders.order.transition-refused": "OrderOrderTransitionRefusedError",
     "orders.order.not-deletable": "OrderOrderNotDeletableError",
     "orders.order.not-editable": "OrderOrderNotEditableError",
-    "orders.order.foreign-product": "OrderOrderForeignProductError",
+    "orders.order.foreign-article": "OrderOrderForeignArticleError",
     "orders.order.out-of-scope-reference": "OrderOrderOutOfScopeReferenceError",
     "orders.order.already-invoiced": "OrderOrderAlreadyInvoicedError",
     "orders.order.has-deposits": "OrderOrderHasDepositsError",
     "orders.order.shop-billed": "OrderOrderShopBilledError",
     "orders.order.recipient-unsubscribed": "OrderOrderRecipientUnsubscribedError",
+    "delivery-notes.delivery-note.not-deletable": "DeliveryNoteDeliveryNoteNotDeletableError",
+    "delivery-notes.delivery-note.not-editable": "DeliveryNoteDeliveryNoteNotEditableError",
+    "delivery-notes.delivery-note.foreign-article": "DeliveryNoteDeliveryNoteForeignArticleError",
+    "delivery-notes.delivery-note.out-of-scope-reference": "DeliveryNoteDeliveryNoteOutOfScopeReferenceError",
+    "delivery-notes.delivery-note.already-invoiced": "DeliveryNoteDeliveryNoteAlreadyInvoicedError",
+    "delivery-notes.delivery-note.billed-with-order": "DeliveryNoteDeliveryNoteBilledWithOrderError",
+    "delivery-notes.delivery-note.deposit-draft-pending": "DeliveryNoteDeliveryNoteDepositDraftPendingError",
+    "delivery-notes.delivery-note.recipient-unsubscribed": "DeliveryNoteDeliveryNoteRecipientUnsubscribedError",
+    "delivery-notes.delivery-note.lot-blocked": "DeliveryNoteDeliveryNoteLotBlockedError",
     "einvoicing.organization.paid-plan-required": "EinvoicingOrganizationPaidPlanRequiredError",
     "einvoicing.organization.not-subject": "EinvoicingOrganizationNotSubjectError",
     "einvoicing.connection.not-connected": "EinvoicingConnectionNotConnectedError",

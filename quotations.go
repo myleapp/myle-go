@@ -87,15 +87,15 @@ func (s *QuotationsService) List(ctx context.Context, params *QuotationListParam
 //   - *CoreValidationFailedError (422 core.validation-failed): Fields of the request are invalid.
 //   - *CoreIdempotencyKeyReusedError (422 core.idempotency-key-reused): This Idempotency-Key was already used for a
 //     request with another body.
-//   - *QuotationQuotationForeignProductError (422 quotations.quotation.foreign-product): A line names a product of
+//   - *QuotationQuotationForeignArticleError (422 quotations.quotation.foreign-article): A line names an article of
 //     another organization: nothing was written.
 //   - *QuotationQuotationOutOfScopeReferenceError (422 quotations.quotation.out-of-scope-reference): The quotation
-//     references a customer or products outside the caller's tag scope: nothing was written.
+//     references a customer or articles outside the caller's tag scope: nothing was written.
 //
 // Example:
 //
 //	org := client.Organization("organization_…")
-//	quotation, err := org.Quotations.Create(ctx, &myle.QuotationCreateParams{CompanyID: "company_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f", Lines: []myle.QuotationLineInput{{ProductID: "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f", Name: "name", Quantity: "20", UnitPrice: myle.Money{Amount: "12.50", Currency: "EUR"}, VatRate: "20"}}})
+//	quotation, err := org.Quotations.Create(ctx, &myle.QuotationCreateParams{CompanyID: "company_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f", Lines: []myle.QuotationLineInput{{ArticleID: "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f", Name: "name", Quantity: "20", UnitPrice: myle.Money{Amount: "12.50", Currency: "EUR"}, VatRate: "20"}}})
 //	if err != nil {
 //		return err
 //	}
@@ -248,9 +248,9 @@ func (s *QuotationsService) DownloadPDF(ctx context.Context, quotationID string,
 
 // Delete — Delete a quotation.
 //
-// Deletes a quotation, whatever its status, as the web app does — but one converted (ORDERED, INVOICED) whose order
-// or invoice still exists (409: delete that one first; a converted quotation whose document is gone is taken back
-// to APPROVED, then deleted). With If-Match, refused (412) if the quotation changed since it was read.
+// Deletes a quotation, whatever its status, as the web app does, except one converted (ORDERED, INVOICED) whose
+// order or invoice still exists (409: delete that one first; a converted quotation whose document is gone is taken
+// back to APPROVED, then deleted). With If-Match, refused (412) if the quotation changed since it was read.
 //
 // DELETE /organizations/{id}/quotations/{quotationId} · requires QUOTATION_DELETE.
 //
@@ -380,7 +380,7 @@ func (s *QuotationsService) GetNeighbors(ctx context.Context, quotationID string
 //
 // Changes what a quotation offers, as « Modifier » in the web app: its lines (the whole list: add, change, remove
 // and reorder them in one write), its customer, its description; an absent member is unchanged. Only while it is
-// VALIDATED and has not left the organization — not mailed (the creation mails it when the customer has an address
+// VALIDATED and has not left the organization: not mailed (the creation mails it when the customer has an address
 // marked « Devis »), shared by a link, read online, marked shared, converted (GET …/editability says; 409
 // quotations.quotation.not-editable otherwise). The write replays the creation: the price customization guard (a
 // line kept as it was keeps its price), the tenant and tag scope guards, and a new customer's recipient and legal
@@ -417,10 +417,10 @@ func (s *QuotationsService) GetNeighbors(ctx context.Context, quotationID string
 //   - *CoreValidationFailedError (422 core.validation-failed): Fields of the request are invalid.
 //   - *CoreIdempotencyKeyReusedError (422 core.idempotency-key-reused): This Idempotency-Key was already used for a
 //     request with another body.
-//   - *QuotationQuotationForeignProductError (422 quotations.quotation.foreign-product): A line names a product of
+//   - *QuotationQuotationForeignArticleError (422 quotations.quotation.foreign-article): A line names an article of
 //     another organization: nothing was written.
 //   - *QuotationQuotationOutOfScopeReferenceError (422 quotations.quotation.out-of-scope-reference): The quotation
-//     references a customer or products outside the caller's tag scope: nothing was written.
+//     references a customer or articles outside the caller's tag scope: nothing was written.
 //
 // Example:
 //
@@ -472,8 +472,8 @@ func (s *QuotationsService) GetEditability(ctx context.Context, quotationID stri
 
 // Share — Mark a quotation as handed to its customer.
 //
-// Declares that the customer has the quotation — handed over, sent by your own e-mail or shop, by any channel —, as
-// « Partager » in the web app: a VALIDATED quotation becomes SHARED. Nothing is sent (POST …/send mails it). A
+// Declares that the customer has the quotation (handed over, sent by your own e-mail or shop, by any channel), as «
+// Partager » in the web app: a VALIDATED quotation becomes SHARED. Nothing is sent (POST …/send mails it). A
 // quotation SHARED already is answered as it is. The change is audited. With If-Match, refused (412) if the
 // quotation changed since it was read. Send an Idempotency-Key to retry safely.
 //
@@ -572,9 +572,9 @@ func (s *QuotationsService) Approve(ctx context.Context, quotationID string, opt
 //
 // Declares several quotations handed to their customers, each as POST …/share does: a VALIDATED quotation becomes
 // SHARED, SHARED already is answered as it is; nothing is sent. At most 1000 ids, each answered once. The answer is
-// one result per id, in the order sent: SUCCEEDED, or FAILED with its error — core.not-found (unknown, deleted,
-// outside the caller's tag scope), quotations.quotation.transition-refused —, the others shared all the same. Send
-// an Idempotency-Key to retry safely.
+// one result per id, in the order sent: SUCCEEDED, or FAILED with its error (core.not-found for unknown, deleted,
+// outside the caller's tag scope; quotations.quotation.transition-refused), the others shared all the same. Send an
+// Idempotency-Key to retry safely.
 //
 // POST /organizations/{id}/quotations/batch-share · requires QUOTATION_PATCH.
 //
@@ -617,7 +617,7 @@ func (s *QuotationsService) BatchShare(ctx context.Context, params *QuotationBat
 // Records the customers' yes on several quotations, each as POST …/approve does: a SHARED quotation becomes
 // APPROVED, APPROVED already is answered as it is; one notification for the batch (« N devis acceptés »). At most
 // 1000 ids, each answered once. The answer is one result per id, in the order sent: SUCCEEDED, or FAILED with its
-// error — core.not-found, quotations.quotation.transition-refused —, the others approved all the same. Send an
+// error (core.not-found, quotations.quotation.transition-refused), the others approved all the same. Send an
 // Idempotency-Key to retry safely.
 //
 // POST /organizations/{id}/quotations/batch-approve · requires QUOTATION_PATCH.
@@ -660,8 +660,8 @@ func (s *QuotationsService) BatchApprove(ctx context.Context, params *QuotationB
 //
 // Turns several quotations into orders, each as POST …/order does: an APPROVED quotation becomes ORDERED and makes
 // its order. At most 1000 ids, each answered once. The answer is one result per id, in the order sent: SUCCEEDED
-// with createdId, the order it made, or FAILED with its error — core.not-found (unknown, deleted, outside the
-// caller's tag scope), quotations.quotation.transition-refused —, the others ordered all the same. Send an
+// with createdId, the order it made, or FAILED with its error (core.not-found for unknown, deleted, outside the
+// caller's tag scope; quotations.quotation.transition-refused), the others ordered all the same. Send an
 // Idempotency-Key to retry safely.
 //
 // POST /organizations/{id}/quotations/batch-order · requires QUOTATION_TRANSFORM_TO_ORDER.

@@ -4,7 +4,7 @@ The official Go SDK of the [Myle API](https://developers.myleapp.fr): typed reso
 error code (`errors.As`), auto-pagination with Go 1.23 iterators, idempotent retries, `ETag` / `If-Match`.
 Standard library only, Go ≥ 1.23. Generated from the API's OpenAPI document by `sdk/generator` (Apache-2.0).
 
-SDK version `0.1.1`, built against `Myle-API-Version: 2026-11-21`.
+SDK version `0.2.0`, built against `Myle-API-Version: 2026-11-21`.
 
 ```sh
 go get github.com/myleapp/myle-go
@@ -23,22 +23,22 @@ org := client.Organization("organization_…")
 ### List, page after page
 
 ```go
-params := &myle.ProductListParams{Status: []myle.ProductStatus{myle.ProductStatusActive}, Limit: myle.Int(200)}
-for product, err := range org.Products.List(ctx, params).All() { // follows nextCursor
+params := &myle.ArticleListParams{Status: []myle.ArticleStatus{myle.ArticleStatusActive}, Limit: myle.Int(200)}
+for article, err := range org.Articles.List(ctx, params).All() { // follows nextCursor
 	if err != nil {
 		return err
 	}
-	fmt.Println(product.Number, product.Name)
+	fmt.Println(article.Number, article.Name)
 }
 
-page, err := org.Products.List(ctx, nil).FirstPage() // one page: page.Data, page.HasMore(), page.NextPage()
+page, err := org.Articles.List(ctx, nil).FirstPage() // one page: page.Data, page.HasMore(), page.NextPage()
 firstThousand, err := org.Companies.List(ctx, &myle.CompanyListParams{Q: myle.String("gaec")}).CollectMax(1000)
 ```
 
 ### Create
 
 ```go
-product, err := org.Products.Create(ctx, &myle.ProductCreateParams{
+article, err := org.Articles.Create(ctx, &myle.ArticleCreateParams{
 	Number:  "A0012",
 	Name:    "Foin de prairie",
 	VatRate: "5.5",
@@ -48,17 +48,17 @@ product, err := org.Products.Create(ctx, &myle.ProductCreateParams{
 
 Every create sends an `Idempotency-Key`, generated once and reused by its retries: a create retried after a
 network error never creates twice. `myle.IdempotencyKey("order-2026-0042")` chooses it;
-`product.LastResponse().IdempotentReplayed` tells a replay.
+`article.LastResponse().IdempotentReplayed` tells a replay.
 
 ### Update only the version you read (`If-Match`)
 
 ```go
-product, err := org.Products.Get(ctx, "product_…")
-updated, err := org.Products.Update(ctx, product.ID, &myle.ProductUpdateParams{
+article, err := org.Articles.Get(ctx, "article_…")
+updated, err := org.Articles.Update(ctx, article.ID, &myle.ArticleUpdateParams{
 	Name:             myle.String("Foin de luzerne"), // sent
 	AccountingNumber: myle.Null[string](),            // sent as null: cleared
 	// a member left out is unchanged
-}, myle.IfMatch(product)) // or myle.IfMatch(myle.ETag(`"3"`))
+}, myle.IfMatch(article)) // or myle.IfMatch(myle.ETag(`"3"`))
 var stale *myle.CorePreconditionFailedError
 if errors.As(err, &stale) {
 	// someone changed it since: read it again
@@ -69,11 +69,11 @@ fmt.Println(updated.ETag())
 ### Handle errors
 
 ```go
-_, err := org.Products.Barcodes.Create(ctx, "product_…", &myle.ProductBarcodeCreateParams{
+_, err := org.Articles.Barcodes.Create(ctx, "article_…", &myle.ArticleBarcodeCreateParams{
 	Value:  "3017620422003",
 	Format: myle.BarcodeFormatEan13,
 })
-var duplicate *myle.ProductBarcodeDuplicateError
+var duplicate *myle.ArticleBarcodeDuplicateError
 var conflict *myle.ConflictError
 var apiErr *myle.APIError
 var connErr *myle.ConnectionError
@@ -123,7 +123,7 @@ client := myle.NewClient(
 )
 ```
 
-Resources follow the API's paths: `client.Organization(id).Products` is `/organizations/{id}/products`,
+Resources follow the API's paths: `client.Organization(id).Articles` is `/organizations/{id}/articles`,
 `client.Me` is `/me`. Every method takes a `context.Context`, the ids of its path, then its params (a
 pointer to its `XxxParams` struct, `nil` for none: the body's members and the list's filters together),
 then request options: `myle.IfMatch`, `myle.IdempotencyKey` where the operation takes them,
@@ -135,8 +135,8 @@ absent (not sent), `myle.String("x")` / `myle.Int(3)` / `myle.Value(v)` send a v
 sends `null`, which clears the member in a merge patch (`Update`). Required members are plain fields. In
 responses, a member that may be `null` is a pointer (`*string`, `*myle.Money`), a list is a slice.
 
-**Enums are open**: `myle.ProductStatus` is a `string` type with known constants
-(`myle.ProductStatusActive`); a value this SDK does not know yet arrives as it is. Unknown members of an
+**Enums are open**: `myle.ArticleStatus` is a `string` type with known constants
+(`myle.ArticleStatusActive`); a value this SDK does not know yet arrives as it is. Unknown members of an
 answer are ignored by the structs and kept in `LastResponse().Body`.
 
 ## Errors
@@ -181,8 +181,8 @@ before sending.
 | `auth.session.required` | 403 | `*myle.AuthSessionRequiredError` |
 | `auth.step-up.required` | 403 | `*myle.AuthStepUpRequiredError` |
 | `auth.api-key.limit-reached` | 409 | `*myle.AuthAPIKeyLimitReachedError` |
-| `products.barcode.duplicate` | 409 | `*myle.ProductBarcodeDuplicateError` |
-| `products.barcode.outside-company-prefix` | 422 | `*myle.ProductBarcodeOutsideCompanyPrefixError` |
+| `articles.barcode.duplicate` | 409 | `*myle.ArticleBarcodeDuplicateError` |
+| `articles.barcode.outside-company-prefix` | 422 | `*myle.ArticleBarcodeOutsideCompanyPrefixError` |
 | `crm.company.identifier-required` | 422 | `*myle.CrmCompanyIdentifierRequiredError` |
 | `crm.company.invalid-identifier` | 422 | `*myle.CrmCompanyInvalidIdentifierError` |
 | `crm.company.invalid-siret` | 422 | `*myle.CrmCompanyInvalidSiretError` |
@@ -190,7 +190,7 @@ before sending.
 | `crm.postal-address.referenced` | 409 | `*myle.CrmPostalAddressReferencedError` |
 | `billing.invoice.not-a-draft` | 409 | `*myle.BillingInvoiceNotADraftError` |
 | `billing.invoice.stripe-imported` | 409 | `*myle.BillingInvoiceStripeImportedError` |
-| `billing.invoice.foreign-product` | 422 | `*myle.BillingInvoiceForeignProductError` |
+| `billing.invoice.foreign-article` | 422 | `*myle.BillingInvoiceForeignArticleError` |
 | `billing.invoice.out-of-scope-reference` | 422 | `*myle.BillingInvoiceOutOfScopeReferenceError` |
 | `billing.invoice.partial-credit-note` | 409 | `*myle.BillingInvoicePartialCreditNoteError` |
 | `billing.invoice.facturx-unavailable` | 409 | `*myle.BillingInvoiceFacturxUnavailableError` |
@@ -219,18 +219,27 @@ before sending.
 | `quotations.quotation.already-invoiced` | 409 | `*myle.QuotationQuotationAlreadyInvoicedError` |
 | `quotations.quotation.has-deposits` | 409 | `*myle.QuotationQuotationHasDepositsError` |
 | `quotations.quotation.not-editable` | 409 | `*myle.QuotationQuotationNotEditableError` |
-| `quotations.quotation.foreign-product` | 422 | `*myle.QuotationQuotationForeignProductError` |
+| `quotations.quotation.foreign-article` | 422 | `*myle.QuotationQuotationForeignArticleError` |
 | `quotations.quotation.out-of-scope-reference` | 422 | `*myle.QuotationQuotationOutOfScopeReferenceError` |
 | `quotations.quotation.recipient-unsubscribed` | — | `*myle.QuotationQuotationRecipientUnsubscribedError` |
 | `orders.order.transition-refused` | 409 | `*myle.OrderOrderTransitionRefusedError` |
 | `orders.order.not-deletable` | 409 | `*myle.OrderOrderNotDeletableError` |
 | `orders.order.not-editable` | 409 | `*myle.OrderOrderNotEditableError` |
-| `orders.order.foreign-product` | 422 | `*myle.OrderOrderForeignProductError` |
+| `orders.order.foreign-article` | 422 | `*myle.OrderOrderForeignArticleError` |
 | `orders.order.out-of-scope-reference` | 422 | `*myle.OrderOrderOutOfScopeReferenceError` |
 | `orders.order.already-invoiced` | 409 | `*myle.OrderOrderAlreadyInvoicedError` |
 | `orders.order.has-deposits` | 409 | `*myle.OrderOrderHasDepositsError` |
 | `orders.order.shop-billed` | 409 | `*myle.OrderOrderShopBilledError` |
 | `orders.order.recipient-unsubscribed` | — | `*myle.OrderOrderRecipientUnsubscribedError` |
+| `delivery-notes.delivery-note.not-deletable` | 409 | `*myle.DeliveryNoteDeliveryNoteNotDeletableError` |
+| `delivery-notes.delivery-note.not-editable` | 409 | `*myle.DeliveryNoteDeliveryNoteNotEditableError` |
+| `delivery-notes.delivery-note.foreign-article` | 422 | `*myle.DeliveryNoteDeliveryNoteForeignArticleError` |
+| `delivery-notes.delivery-note.out-of-scope-reference` | 422 | `*myle.DeliveryNoteDeliveryNoteOutOfScopeReferenceError` |
+| `delivery-notes.delivery-note.already-invoiced` | 409 | `*myle.DeliveryNoteDeliveryNoteAlreadyInvoicedError` |
+| `delivery-notes.delivery-note.billed-with-order` | 409 | `*myle.DeliveryNoteDeliveryNoteBilledWithOrderError` |
+| `delivery-notes.delivery-note.deposit-draft-pending` | 409 | `*myle.DeliveryNoteDeliveryNoteDepositDraftPendingError` |
+| `delivery-notes.delivery-note.recipient-unsubscribed` | — | `*myle.DeliveryNoteDeliveryNoteRecipientUnsubscribedError` |
+| `delivery-notes.delivery-note.lot-blocked` | 409 | `*myle.DeliveryNoteDeliveryNoteLotBlockedError` |
 | `einvoicing.organization.paid-plan-required` | 402 | `*myle.EinvoicingOrganizationPaidPlanRequiredError` |
 | `einvoicing.organization.not-subject` | 409 | `*myle.EinvoicingOrganizationNotSubjectError` |
 | `einvoicing.connection.not-connected` | 409 | `*myle.EinvoicingConnectionNotConnectedError` |
@@ -277,11 +286,11 @@ before sending.
 |---|---|---|
 | `List(ctx)` | `GET /rights` | List the rights |
 
-### `client.Products`
+### `client.Articles`
 
 | Method | HTTP | Summary |
 |---|---|---|
-| `Search(ctx, params)` | `GET /products` | Search the products across organizations |
+| `Search(ctx, params)` | `GET /articles` | Search the articles across organizations |
 
 ### `client.Companies`
 
@@ -306,6 +315,12 @@ before sending.
 | Method | HTTP | Summary |
 |---|---|---|
 | `Search(ctx, params)` | `GET /orders` | Search the orders across organizations |
+
+### `client.DeliveryNotes`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `Search(ctx, params)` | `GET /delivery-notes` | Search the delivery notes across organizations |
 
 ### `client.Me`
 
@@ -341,26 +356,26 @@ before sending.
 | `Update(ctx, apiKeyID, params)` | `PATCH /organizations/{id}/api-keys/{apiKeyId}` | Change one of the organization's API keys |
 | `Rotate(ctx, apiKeyID)` | `POST /organizations/{id}/api-keys/{apiKeyId}/rotate` | Rotate one of the organization's API keys |
 
-### `client.Organization(id).Products`
+### `client.Organization(id).Articles`
 
 | Method | HTTP | Summary |
 |---|---|---|
-| `List(ctx, params)` | `GET /organizations/{id}/products` | List the products |
-| `Create(ctx, params)` | `POST /organizations/{id}/products` | Create a product |
-| `ListTags(ctx)` | `GET /organizations/{id}/products/tags` | List the products' tags |
-| `Get(ctx, productID)` | `GET /organizations/{id}/products/{productId}` | Get a product |
-| `Delete(ctx, productID)` | `DELETE /organizations/{id}/products/{productId}` | Delete a product |
-| `Update(ctx, productID, params)` | `PATCH /organizations/{id}/products/{productId}` | Change a product |
-| `GetNeighbors(ctx, productID, params)` | `GET /organizations/{id}/products/{productId}/neighbors` | Get a product's neighbors in the list |
+| `List(ctx, params)` | `GET /organizations/{id}/articles` | List the articles |
+| `Create(ctx, params)` | `POST /organizations/{id}/articles` | Create an article |
+| `ListTags(ctx)` | `GET /organizations/{id}/articles/tags` | List the articles' tags |
+| `Get(ctx, articleID)` | `GET /organizations/{id}/articles/{articleId}` | Get an article |
+| `Delete(ctx, articleID)` | `DELETE /organizations/{id}/articles/{articleId}` | Delete an article |
+| `Update(ctx, articleID, params)` | `PATCH /organizations/{id}/articles/{articleId}` | Change an article |
+| `GetNeighbors(ctx, articleID, params)` | `GET /organizations/{id}/articles/{articleId}/neighbors` | Get an article's neighbors in the list |
 
-### `client.Organization(id).Products.Barcodes`
+### `client.Organization(id).Articles.Barcodes`
 
 | Method | HTTP | Summary |
 |---|---|---|
-| `Create(ctx, productID, params)` | `POST /organizations/{id}/products/{productId}/barcodes` | Add a barcode to a product |
-| `Get(ctx, productID, barcodeID)` | `GET /organizations/{id}/products/{productId}/barcodes/{barcodeId}` | Get a barcode of a product |
-| `Delete(ctx, productID, barcodeID)` | `DELETE /organizations/{id}/products/{productId}/barcodes/{barcodeId}` | Remove a barcode from a product |
-| `Update(ctx, productID, barcodeID, params)` | `PATCH /organizations/{id}/products/{productId}/barcodes/{barcodeId}` | Change a barcode of a product |
+| `Create(ctx, articleID, params)` | `POST /organizations/{id}/articles/{articleId}/barcodes` | Add a barcode to an article |
+| `Get(ctx, articleID, barcodeID)` | `GET /organizations/{id}/articles/{articleId}/barcodes/{barcodeId}` | Get a barcode of an article |
+| `Delete(ctx, articleID, barcodeID)` | `DELETE /organizations/{id}/articles/{articleId}/barcodes/{barcodeId}` | Remove a barcode from an article |
+| `Update(ctx, articleID, barcodeID, params)` | `PATCH /organizations/{id}/articles/{articleId}/barcodes/{barcodeId}` | Change a barcode of an article |
 
 ### `client.Organization(id).Companies`
 
@@ -530,7 +545,32 @@ before sending.
 
 | Method | HTTP | Summary |
 |---|---|---|
+| `List(ctx, params)` | `GET /organizations/{id}/delivery-notes` | List the delivery notes |
+| `Create(ctx, params)` | `POST /organizations/{id}/delivery-notes` | Create a delivery note |
+| `ListTags(ctx)` | `GET /organizations/{id}/delivery-notes/tags` | List the delivery notes' tags |
+| `BatchInvoice(ctx, params)` | `POST /organizations/{id}/delivery-notes/batch-invoice` | Bill several delivery notes: one invoice per customer |
 | `Get(ctx, deliveryNoteID)` | `GET /organizations/{id}/delivery-notes/{deliveryNoteId}` | Get a delivery note |
+| `DownloadPDF(ctx, deliveryNoteID)` | `GET /organizations/{id}/delivery-notes/{deliveryNoteId}` (`Accept: application/pdf`) | Get a delivery note as a PDF file |
+| `Delete(ctx, deliveryNoteID)` | `DELETE /organizations/{id}/delivery-notes/{deliveryNoteId}` | Delete a delivery note |
+| `Update(ctx, deliveryNoteID, params)` | `PATCH /organizations/{id}/delivery-notes/{deliveryNoteId}` | Change a delivery note |
+| `GetNeighbors(ctx, deliveryNoteID, params)` | `GET /organizations/{id}/delivery-notes/{deliveryNoteId}/neighbors` | Get a delivery note's neighbors in the list |
+| `Edit(ctx, deliveryNoteID, params)` | `POST /organizations/{id}/delivery-notes/{deliveryNoteId}/edit` | Change a delivery note's lines, customer, date or description |
+| `GetEditability(ctx, deliveryNoteID)` | `GET /organizations/{id}/delivery-notes/{deliveryNoteId}/editability` | Tell whether a delivery note can still be changed |
+| `Invoice(ctx, deliveryNoteID)` | `POST /organizations/{id}/delivery-notes/{deliveryNoteId}/invoice` | Bill a delivery note |
+| `Send(ctx, deliveryNoteID, params)` | `POST /organizations/{id}/delivery-notes/{deliveryNoteId}/send` | Send a delivery note by e-mail |
+
+### `client.Organization(id).DeliveryNotes.StatusHistory`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `List(ctx, deliveryNoteID)` | `GET /organizations/{id}/delivery-notes/{deliveryNoteId}/status-history` | List a delivery note's status history |
+
+### `client.Organization(id).DeliveryModes`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `List(ctx, params)` | `GET /organizations/{id}/delivery-modes` | List the delivery modes |
+| `Get(ctx, deliveryModeID)` | `GET /organizations/{id}/delivery-modes/{deliveryModeId}` | Get a delivery mode |
 
 ### `client.Organization(id).Einvoicing`
 

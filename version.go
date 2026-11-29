@@ -4,7 +4,7 @@
 package myle
 
 // Version is the version of this SDK, sent as Myle-Client: sdk-go/<Version>.
-const Version = "0.1.1"
+const Version = "0.2.0"
 
 // APIVersion is the contract date this SDK was generated against, sent as Myle-API-Version by default.
 const APIVersion = "2026-11-21"

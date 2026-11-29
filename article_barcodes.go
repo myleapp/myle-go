@@ -5,27 +5,27 @@ package myle
 
 import "context"
 
-// ProductBarcodesService — /organizations/{id}/products/{productId}/barcodes.
+// ArticleBarcodesService — /organizations/{id}/articles/{articleId}/barcodes.
 //
-// Reach it as client.Organization("organization_…").Products.Barcodes.
-type ProductBarcodesService struct {
+// Reach it as client.Organization("organization_…").Articles.Barcodes.
+type ArticleBarcodesService struct {
 	core           *clientCore
 	organizationID string
 }
 
-func newProductBarcodesService(core *clientCore, organizationID string) *ProductBarcodesService {
-	s := &ProductBarcodesService{core: core, organizationID: organizationID}
+func newArticleBarcodesService(core *clientCore, organizationID string) *ArticleBarcodesService {
+	s := &ArticleBarcodesService{core: core, organizationID: organizationID}
 	return s
 }
 
-// Create — Add a barcode to a product.
+// Create — Add a barcode to an article.
 //
-// Adds a barcode to a product the caller can see. The value must be valid for its format (an EAN's check digit),
-// and, for an organization that declared its GS1 company prefix, an EAN-13 must start with it (422). A product
-// carries a value once (409); two products may carry the same one. A new main barcode replaces the previous one.
-// The product's version moves. Send an Idempotency-Key to retry safely.
+// Adds a barcode to an article the caller can see. The value must be valid for its format (an EAN's check digit),
+// and, for an organization that declared its GS1 company prefix, an EAN-13 must start with it (422). An article
+// carries a value once (409); two articles may carry the same one. A new main barcode replaces the previous one.
+// The article's version moves. Send an Idempotency-Key to retry safely.
 //
-// POST /organizations/{id}/products/{productId}/barcodes · requires ARTICLES_BARCODES_CREATE.
+// POST /organizations/{id}/articles/{articleId}/barcodes · requires ARTICLES_BARCODES_CREATE.
 //
 // Safe to retry: an Idempotency-Key is generated for the call and reused by its retries (give your own with
 // myle.IdempotencyKey).
@@ -42,34 +42,34 @@ func newProductBarcodesService(core *clientCore, organizationID string) *Product
 //     organization.
 //   - *CoreNotFoundError (404 core.not-found): What the path names does not exist, or the caller cannot see it (the
 //     same answer for both).
-//   - *ProductBarcodeDuplicateError (409 products.barcode.duplicate): The product already carries this barcode
-//     (another product of the organization may carry it too).
+//   - *ArticleBarcodeDuplicateError (409 articles.barcode.duplicate): The article already carries this barcode
+//     (another article of the organization may carry it too).
 //   - *CoreValidationFailedError (422 core.validation-failed): Fields of the request are invalid.
 //   - *CoreIdempotencyKeyReusedError (422 core.idempotency-key-reused): This Idempotency-Key was already used for a
 //     request with another body.
-//   - *ProductBarcodeOutsideCompanyPrefixError (422 products.barcode.outside-company-prefix): The organization
+//   - *ArticleBarcodeOutsideCompanyPrefixError (422 articles.barcode.outside-company-prefix): The organization
 //     declared its GS1 company prefix, and this EAN-13 does not start with it: register the supplier's barcode on
-//     the supplier's product, or use an internal code (restricted distribution, 200 to 299).
+//     the supplier's article, or use an internal code (restricted distribution, 200 to 299).
 //
 // Example:
 //
 //	org := client.Organization("organization_…")
-//	barcode, err := org.Products.Barcodes.Create(ctx, "product_…", &myle.ProductBarcodeCreateParams{Value: "value", Format: myle.BarcodeFormatEan13})
+//	barcode, err := org.Articles.Barcodes.Create(ctx, "article_…", &myle.ArticleBarcodeCreateParams{Value: "value", Format: myle.BarcodeFormatEan13})
 //	if err != nil {
 //		return err
 //	}
 //	fmt.Println(barcode.ID, barcode.ETag())
-func (s *ProductBarcodesService) Create(ctx context.Context, productID string, params *ProductBarcodeCreateParams, opts ...RequestOption) (*Barcode, error) {
-	path := "/organizations/" + pathEscape(s.organizationID) + "/products/" + pathEscape(productID) + "/barcodes"
-	op := &operation{id: "createProductBarcode", method: "POST", pathTemplate: "/organizations/{id}/products/{productId}/barcodes", idempotent: true, retrySafe: true, contentType: "application/json"}
+func (s *ArticleBarcodesService) Create(ctx context.Context, articleID string, params *ArticleBarcodeCreateParams, opts ...RequestOption) (*Barcode, error) {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/articles/" + pathEscape(articleID) + "/barcodes"
+	op := &operation{id: "createArticleBarcode", method: "POST", pathTemplate: "/organizations/{id}/articles/{articleId}/barcodes", idempotent: true, retrySafe: true, contentType: "application/json"}
 	return call[Barcode](ctx, s.core, op, path, nil, bodyOf(params), opts)
 }
 
-// Get — Get a barcode of a product.
+// Get — Get a barcode of an article.
 //
-// Returns one barcode of a product the caller can see (the product embeds them all), with the product's ETag.
+// Returns one barcode of an article the caller can see (the article embeds them all), with the article's ETag.
 //
-// GET /organizations/{id}/products/{productId}/barcodes/{barcodeId} · requires ARTICLES_BARCODES_LIST.
+// GET /organizations/{id}/articles/{articleId}/barcodes/{barcodeId} · requires ARTICLES_BARCODES_LIST.
 //
 // It answers the barcode. It carries its ETag().
 //
@@ -85,23 +85,23 @@ func (s *ProductBarcodesService) Create(ctx context.Context, productID string, p
 // Example:
 //
 //	org := client.Organization("organization_…")
-//	barcode, err := org.Products.Barcodes.Get(ctx, "product_…", "barcode_…")
+//	barcode, err := org.Articles.Barcodes.Get(ctx, "article_…", "barcode_…")
 //	if err != nil {
 //		return err
 //	}
 //	fmt.Println(barcode.ID, barcode.ETag())
-func (s *ProductBarcodesService) Get(ctx context.Context, productID string, barcodeID string, opts ...RequestOption) (*Barcode, error) {
-	path := "/organizations/" + pathEscape(s.organizationID) + "/products/" + pathEscape(productID) + "/barcodes/" + pathEscape(barcodeID)
-	op := &operation{id: "getProductBarcode", method: "GET", pathTemplate: "/organizations/{id}/products/{productId}/barcodes/{barcodeId}", retrySafe: true}
+func (s *ArticleBarcodesService) Get(ctx context.Context, articleID string, barcodeID string, opts ...RequestOption) (*Barcode, error) {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/articles/" + pathEscape(articleID) + "/barcodes/" + pathEscape(barcodeID)
+	op := &operation{id: "getArticleBarcode", method: "GET", pathTemplate: "/organizations/{id}/articles/{articleId}/barcodes/{barcodeId}", retrySafe: true}
 	return call[Barcode](ctx, s.core, op, path, nil, nil, opts)
 }
 
-// Delete — Remove a barcode from a product.
+// Delete — Remove a barcode from an article.
 //
-// Removes a barcode from a product the caller can see; the documents that printed it keep it. With If-Match (the
-// product's ETag), refused (412) if the product changed since it was read.
+// Removes a barcode from an article the caller can see; the documents that printed it keep it. With If-Match (the
+// article's ETag), refused (412) if the article changed since it was read.
 //
-// DELETE /organizations/{id}/products/{productId}/barcodes/{barcodeId} · requires ARTICLES_BARCODES_DELETE.
+// DELETE /organizations/{id}/articles/{articleId}/barcodes/{barcodeId} · requires ARTICLES_BARCODES_DELETE.
 //
 // Pass myle.IfMatch(resource) to change only the version you read: if it changed since, the call fails with
 // *CorePreconditionFailedError (412) and changes nothing.
@@ -124,27 +124,27 @@ func (s *ProductBarcodesService) Get(ctx context.Context, productID string, barc
 // Example:
 //
 //	org := client.Organization("organization_…")
-//	barcode, err := org.Products.Barcodes.Get(ctx, "product_…", "barcode_…")
+//	barcode, err := org.Articles.Barcodes.Get(ctx, "article_…", "barcode_…")
 //	if err != nil {
 //		return err
 //	}
-//	err = org.Products.Barcodes.Delete(ctx, "product_…", "barcode_…", myle.IfMatch(barcode))
+//	err = org.Articles.Barcodes.Delete(ctx, "article_…", "barcode_…", myle.IfMatch(barcode))
 //	if err != nil {
 //		return err
 //	}
-func (s *ProductBarcodesService) Delete(ctx context.Context, productID string, barcodeID string, opts ...RequestOption) error {
-	path := "/organizations/" + pathEscape(s.organizationID) + "/products/" + pathEscape(productID) + "/barcodes/" + pathEscape(barcodeID)
-	op := &operation{id: "deleteProductBarcode", method: "DELETE", pathTemplate: "/organizations/{id}/products/{productId}/barcodes/{barcodeId}", conditional: true, retrySafe: true}
+func (s *ArticleBarcodesService) Delete(ctx context.Context, articleID string, barcodeID string, opts ...RequestOption) error {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/articles/" + pathEscape(articleID) + "/barcodes/" + pathEscape(barcodeID)
+	op := &operation{id: "deleteArticleBarcode", method: "DELETE", pathTemplate: "/organizations/{id}/articles/{articleId}/barcodes/{barcodeId}", conditional: true, retrySafe: true}
 	return callEmpty(ctx, s.core, op, path, nil, nil, opts)
 }
 
-// Update — Change a barcode of a product.
+// Update — Change a barcode of an article.
 //
-// Makes the barcode the product's main one ({"isPrimary": true}, a JSON merge patch); the previous main barcode
-// stops being. Already the main one, nothing changes. With If-Match (the product's ETag), refused (412) if the
-// product changed since it was read.
+// Makes the barcode the article's main one ({"isPrimary": true}, a JSON merge patch); the previous main barcode
+// stops being. Already the main one, nothing changes. With If-Match (the article's ETag), refused (412) if the
+// article changed since it was read.
 //
-// PATCH /organizations/{id}/products/{productId}/barcodes/{barcodeId} · requires ARTICLES_BARCODES_CREATE.
+// PATCH /organizations/{id}/articles/{articleId}/barcodes/{barcodeId} · requires ARTICLES_BARCODES_CREATE.
 //
 // Pass myle.IfMatch(resource) to change only the version you read: if it changed since, the call fails with
 // *CorePreconditionFailedError (412) and changes nothing.
@@ -170,17 +170,17 @@ func (s *ProductBarcodesService) Delete(ctx context.Context, productID string, b
 // Example:
 //
 //	org := client.Organization("organization_…")
-//	barcode, err := org.Products.Barcodes.Get(ctx, "product_…", "barcode_…")
+//	barcode, err := org.Articles.Barcodes.Get(ctx, "article_…", "barcode_…")
 //	if err != nil {
 //		return err
 //	}
-//	updated, err := org.Products.Barcodes.Update(ctx, "product_…", "barcode_…", nil, myle.IfMatch(barcode))
+//	updated, err := org.Articles.Barcodes.Update(ctx, "article_…", "barcode_…", nil, myle.IfMatch(barcode))
 //	if err != nil {
 //		return err
 //	}
 //	fmt.Println(updated.ETag())
-func (s *ProductBarcodesService) Update(ctx context.Context, productID string, barcodeID string, params *ProductBarcodeUpdateParams, opts ...RequestOption) (*Barcode, error) {
-	path := "/organizations/" + pathEscape(s.organizationID) + "/products/" + pathEscape(productID) + "/barcodes/" + pathEscape(barcodeID)
-	op := &operation{id: "updateProductBarcode", method: "PATCH", pathTemplate: "/organizations/{id}/products/{productId}/barcodes/{barcodeId}", conditional: true, contentType: "application/merge-patch+json"}
+func (s *ArticleBarcodesService) Update(ctx context.Context, articleID string, barcodeID string, params *ArticleBarcodeUpdateParams, opts ...RequestOption) (*Barcode, error) {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/articles/" + pathEscape(articleID) + "/barcodes/" + pathEscape(barcodeID)
+	op := &operation{id: "updateArticleBarcode", method: "PATCH", pathTemplate: "/organizations/{id}/articles/{articleId}/barcodes/{barcodeId}", conditional: true, contentType: "application/merge-patch+json"}
 	return call[Barcode](ctx, s.core, op, path, nil, bodyOf(params), opts)
 }

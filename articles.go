@@ -5,32 +5,32 @@ package myle
 
 import "context"
 
-// ProductsService — the organization's catalog: the products and services it sells, with their prices and barcodes
-// (/organizations/{id}/products).
+// ArticlesService — the organization's catalog: the articles it sells, goods and services, with their prices and
+// barcodes (/organizations/{id}/articles).
 //
-// Reach it as client.Organization("organization_…").Products.
-type ProductsService struct {
-	// Barcodes — /organizations/{id}/products/{productId}/barcodes.
-	Barcodes *ProductBarcodesService
+// Reach it as client.Organization("organization_…").Articles.
+type ArticlesService struct {
+	// Barcodes — /organizations/{id}/articles/{articleId}/barcodes.
+	Barcodes *ArticleBarcodesService
 
 	core           *clientCore
 	organizationID string
 }
 
-func newProductsService(core *clientCore, organizationID string) *ProductsService {
-	s := &ProductsService{core: core, organizationID: organizationID}
-	s.Barcodes = newProductBarcodesService(core, organizationID)
+func newArticlesService(core *clientCore, organizationID string) *ArticlesService {
+	s := &ArticlesService{core: core, organizationID: organizationID}
+	s.Barcodes = newArticleBarcodesService(core, organizationID)
 	return s
 }
 
-// List — List the products.
+// List — List the articles.
 //
-// Returns the organization's products the caller can see (its tag scope applies), filtered and sorted, one page at
+// Returns the organization's articles the caller can see (its tag scope applies), filtered and sorted, one page at
 // a time. For a synchronization: updatedAfter with the largest updatedAt already seen.
 //
-// GET /organizations/{id}/products · requires ARTICLES_LIST.
+// GET /organizations/{id}/articles · requires ARTICLES_LIST.
 //
-// It answers a *Paginator (a page of products): range over All() for every item, page after page; FirstPage for one
+// It answers a *Paginator (a page of articles): range over All() for every item, page after page; FirstPage for one
 // page; CollectMax for the first ones. Nothing is sent until then.
 //
 // Errors worth handling (errors.As):
@@ -46,31 +46,31 @@ func newProductsService(core *clientCore, organizationID string) *ProductsServic
 // Example:
 //
 //	org := client.Organization("organization_…")
-//	for product, err := range org.Products.List(ctx, &myle.ProductListParams{Status: []myle.ProductStatus{myle.ProductStatusActive}}).All() {
+//	for article, err := range org.Articles.List(ctx, &myle.ArticleListParams{Status: []myle.ArticleStatus{myle.ArticleStatusActive}}).All() {
 //		if err != nil {
 //			return err
 //		}
-//		fmt.Println(product.ID)
+//		fmt.Println(article.ID)
 //	}
-func (s *ProductsService) List(ctx context.Context, params *ProductListParams, opts ...RequestOption) *Paginator[Product] {
-	path := "/organizations/" + pathEscape(s.organizationID) + "/products"
-	op := &operation{id: "listProducts", method: "GET", pathTemplate: "/organizations/{id}/products", retrySafe: true}
-	return newPaginator[Product](ctx, s.core, op, path, params.query(), nil, true, opts)
+func (s *ArticlesService) List(ctx context.Context, params *ArticleListParams, opts ...RequestOption) *Paginator[Article] {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/articles"
+	op := &operation{id: "listArticles", method: "GET", pathTemplate: "/organizations/{id}/articles", retrySafe: true}
+	return newPaginator[Article](ctx, s.core, op, path, params.query(), nil, true, opts)
 }
 
-// Create — Create a product.
+// Create — Create an article.
 //
-// Creates a product in the catalog. Its number must not be used by another product (409). With initialStock,
+// Creates an article in the catalog. Its number must not be used by another article (409). With initialStock,
 // creates its stock too, in the same transaction: that requires the Stocks module (402) and STOCKS_CREATE, and
-// STOCKLINES_CREATE for a quantity above 0 (403); the stock's reference derives from the product's. Send an
+// STOCKLINES_CREATE for a quantity above 0 (403); the stock's reference derives from the article's. Send an
 // Idempotency-Key to retry safely.
 //
-// POST /organizations/{id}/products · requires ARTICLES_CREATE.
+// POST /organizations/{id}/articles · requires ARTICLES_CREATE.
 //
 // Safe to retry: an Idempotency-Key is generated for the call and reused by its retries (give your own with
 // myle.IdempotencyKey).
 //
-// It answers the new product. It carries its ETag().
+// It answers the new article. It carries its ETag().
 //
 // Errors worth handling (errors.As):
 //
@@ -90,25 +90,25 @@ func (s *ProductsService) List(ctx context.Context, params *ProductListParams, o
 // Example:
 //
 //	org := client.Organization("organization_…")
-//	product, err := org.Products.Create(ctx, &myle.ProductCreateParams{Number: "number", Name: "name", VatRate: "20"})
+//	article, err := org.Articles.Create(ctx, &myle.ArticleCreateParams{Number: "number", Name: "name", VatRate: "20"})
 //	if err != nil {
 //		return err
 //	}
-//	fmt.Println(product.Name, product.ETag())
-func (s *ProductsService) Create(ctx context.Context, params *ProductCreateParams, opts ...RequestOption) (*Product, error) {
-	path := "/organizations/" + pathEscape(s.organizationID) + "/products"
-	op := &operation{id: "createProduct", method: "POST", pathTemplate: "/organizations/{id}/products", idempotent: true, retrySafe: true, contentType: "application/json"}
-	return call[Product](ctx, s.core, op, path, nil, bodyOf(params), opts)
+//	fmt.Println(article.Name, article.ETag())
+func (s *ArticlesService) Create(ctx context.Context, params *ArticleCreateParams, opts ...RequestOption) (*Article, error) {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/articles"
+	op := &operation{id: "createArticle", method: "POST", pathTemplate: "/organizations/{id}/articles", idempotent: true, retrySafe: true, contentType: "application/json"}
+	return call[Article](ctx, s.core, op, path, nil, bodyOf(params), opts)
 }
 
-// ListTags — List the products' tags.
+// ListTags — List the articles' tags.
 //
-// Returns the tags the organization's products carry, sorted: the values a tag filter of the product list can take.
-// For a tag-scoped caller, only the tags of the products in its scope. All of them at once: nextCursor is never
+// Returns the tags the organization's articles carry, sorted: the values a tag filter of the article list can take.
+// For a tag-scoped caller, only the tags of the articles in its scope. All of them at once: nextCursor is never
 // present. Open to whoever composes a document as well (quotations, orders, delivery notes, invoices), not only to
 // who lists the catalog.
 //
-// GET /organizations/{id}/products/tags · requires one of ARTICLES_LIST, ORDER_CREATE, QUOTATION_CREATE,
+// GET /organizations/{id}/articles/tags · requires one of ARTICLES_LIST, ORDER_CREATE, QUOTATION_CREATE,
 // DELIVERYFORMS_CREATE, INVOICES_CREATE.
 //
 // It answers a *Paginator over a single page (the tags, sorted). Nothing is sent until you iterate.
@@ -125,25 +125,25 @@ func (s *ProductsService) Create(ctx context.Context, params *ProductCreateParam
 // Example:
 //
 //	org := client.Organization("organization_…")
-//	for tag, err := range org.Products.ListTags(ctx).All() {
+//	for tag, err := range org.Articles.ListTags(ctx).All() {
 //		if err != nil {
 //			return err
 //		}
 //		fmt.Println(tag)
 //	}
-func (s *ProductsService) ListTags(ctx context.Context, opts ...RequestOption) *Paginator[string] {
-	path := "/organizations/" + pathEscape(s.organizationID) + "/products/tags"
-	op := &operation{id: "listProductTags", method: "GET", pathTemplate: "/organizations/{id}/products/tags", retrySafe: true}
+func (s *ArticlesService) ListTags(ctx context.Context, opts ...RequestOption) *Paginator[string] {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/articles/tags"
+	op := &operation{id: "listArticleTags", method: "GET", pathTemplate: "/organizations/{id}/articles/tags", retrySafe: true}
 	return newPaginator[string](ctx, s.core, op, path, nil, nil, false, opts)
 }
 
-// Get — Get a product.
+// Get — Get an article.
 //
-// Returns a product the caller can see; one outside its tag scope, deleted or unknown is a 404.
+// Returns an article the caller can see; one outside its tag scope, deleted or unknown is a 404.
 //
-// GET /organizations/{id}/products/{productId} · requires ARTICLES_LIST.
+// GET /organizations/{id}/articles/{articleId} · requires ARTICLES_LIST.
 //
-// It answers the product. It carries its ETag().
+// It answers the article. It carries its ETag().
 //
 // Errors worth handling (errors.As):
 //
@@ -157,28 +157,28 @@ func (s *ProductsService) ListTags(ctx context.Context, opts ...RequestOption) *
 // Example:
 //
 //	org := client.Organization("organization_…")
-//	product, err := org.Products.Get(ctx, "product_…")
+//	article, err := org.Articles.Get(ctx, "article_…")
 //	if err != nil {
 //		return err
 //	}
-//	fmt.Println(product.Name, product.ETag())
-func (s *ProductsService) Get(ctx context.Context, productID string, opts ...RequestOption) (*Product, error) {
-	path := "/organizations/" + pathEscape(s.organizationID) + "/products/" + pathEscape(productID)
-	op := &operation{id: "getProduct", method: "GET", pathTemplate: "/organizations/{id}/products/{productId}", retrySafe: true}
-	return call[Product](ctx, s.core, op, path, nil, nil, opts)
+//	fmt.Println(article.Name, article.ETag())
+func (s *ArticlesService) Get(ctx context.Context, articleID string, opts ...RequestOption) (*Article, error) {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/articles/" + pathEscape(articleID)
+	op := &operation{id: "getArticle", method: "GET", pathTemplate: "/organizations/{id}/articles/{articleId}", retrySafe: true}
+	return call[Article](ctx, s.core, op, path, nil, nil, opts)
 }
 
-// Delete — Delete a product.
+// Delete — Delete an article.
 //
-// Deletes a product: it leaves the catalog, the documents that name it keep it. With If-Match, refused (412) if the
-// product changed since it was read.
+// Deletes an article: it leaves the catalog, the documents that name it keep it. With If-Match, refused (412) if
+// the article changed since it was read.
 //
-// DELETE /organizations/{id}/products/{productId} · requires ARTICLES_DELETE.
+// DELETE /organizations/{id}/articles/{articleId} · requires ARTICLES_DELETE.
 //
 // Pass myle.IfMatch(resource) to change only the version you read: if it changed since, the call fails with
 // *CorePreconditionFailedError (412) and changes nothing.
 //
-// It answers nil once done (the product is deleted).
+// It answers nil once done (the article is deleted).
 //
 // Errors worth handling (errors.As):
 //
@@ -196,33 +196,33 @@ func (s *ProductsService) Get(ctx context.Context, productID string, opts ...Req
 // Example:
 //
 //	org := client.Organization("organization_…")
-//	product, err := org.Products.Get(ctx, "product_…")
+//	article, err := org.Articles.Get(ctx, "article_…")
 //	if err != nil {
 //		return err
 //	}
-//	err = org.Products.Delete(ctx, "product_…", myle.IfMatch(product))
+//	err = org.Articles.Delete(ctx, "article_…", myle.IfMatch(article))
 //	if err != nil {
 //		return err
 //	}
-func (s *ProductsService) Delete(ctx context.Context, productID string, opts ...RequestOption) error {
-	path := "/organizations/" + pathEscape(s.organizationID) + "/products/" + pathEscape(productID)
-	op := &operation{id: "deleteProduct", method: "DELETE", pathTemplate: "/organizations/{id}/products/{productId}", conditional: true, retrySafe: true}
+func (s *ArticlesService) Delete(ctx context.Context, articleID string, opts ...RequestOption) error {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/articles/" + pathEscape(articleID)
+	op := &operation{id: "deleteArticle", method: "DELETE", pathTemplate: "/organizations/{id}/articles/{articleId}", conditional: true, retrySafe: true}
 	return callEmpty(ctx, s.core, op, path, nil, nil, opts)
 }
 
-// Update — Change a product.
+// Update — Change an article.
 //
 // Changes the members sent (a JSON merge patch); the others stay as they are. With If-Match, refused (412) if the
-// product changed since it was read. Its number must not be used by another product (409).
+// article changed since it was read. Its number must not be used by another article (409).
 //
-// PATCH /organizations/{id}/products/{productId} · requires ARTICLES_PATCH.
+// PATCH /organizations/{id}/articles/{articleId} · requires ARTICLES_PATCH.
 //
 // Pass myle.IfMatch(resource) to change only the version you read: if it changed since, the call fails with
 // *CorePreconditionFailedError (412) and changes nothing.
 //
 // A member of params left out is unchanged; myle.Null clears it.
 //
-// It answers the product, changed. It carries its ETag().
+// It answers the article, changed. It carries its ETag().
 //
 // Errors worth handling (errors.As):
 //
@@ -242,32 +242,32 @@ func (s *ProductsService) Delete(ctx context.Context, productID string, opts ...
 // Example:
 //
 //	org := client.Organization("organization_…")
-//	product, err := org.Products.Get(ctx, "product_…")
+//	article, err := org.Articles.Get(ctx, "article_…")
 //	if err != nil {
 //		return err
 //	}
-//	updated, err := org.Products.Update(ctx, "product_…", &myle.ProductUpdateParams{Number: myle.String("number")}, myle.IfMatch(product))
+//	updated, err := org.Articles.Update(ctx, "article_…", &myle.ArticleUpdateParams{Number: myle.String("number")}, myle.IfMatch(article))
 //	if err != nil {
 //		return err
 //	}
 //	fmt.Println(updated.ETag())
-func (s *ProductsService) Update(ctx context.Context, productID string, params *ProductUpdateParams, opts ...RequestOption) (*Product, error) {
-	path := "/organizations/" + pathEscape(s.organizationID) + "/products/" + pathEscape(productID)
-	op := &operation{id: "updateProduct", method: "PATCH", pathTemplate: "/organizations/{id}/products/{productId}", conditional: true, contentType: "application/merge-patch+json"}
-	return call[Product](ctx, s.core, op, path, nil, bodyOf(params), opts)
+func (s *ArticlesService) Update(ctx context.Context, articleID string, params *ArticleUpdateParams, opts ...RequestOption) (*Article, error) {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/articles/" + pathEscape(articleID)
+	op := &operation{id: "updateArticle", method: "PATCH", pathTemplate: "/organizations/{id}/articles/{articleId}", conditional: true, contentType: "application/merge-patch+json"}
+	return call[Article](ctx, s.core, op, path, nil, bodyOf(params), opts)
 }
 
-// GetNeighbors — Get a product's neighbors in the list.
+// GetNeighbors — Get an article's neighbors in the list.
 //
-// Returns the products right before and right after this one in the product list read with the same filters and
-// sort (the list's query parameters, without limit, cursor and includeTotal): next is the first product of the page
+// Returns the articles right before and right after this one in the article list read with the same filters and
+// sort (the list's query parameters, without limit, cursor and includeTotal): next is the first article of the page
 // that follows a page ending on this one, previous the one before it in that order. Each is null at an end of the
-// list, and both are null when the filters leave the product out of it. The product must be one the caller can see
+// list, and both are null when the filters leave the article out of it. The article must be one the caller can see
 // (404 otherwise); its tag scope applies to the neighbors too.
 //
-// GET /organizations/{id}/products/{productId}/neighbors · requires ARTICLES_LIST.
+// GET /organizations/{id}/articles/{articleId}/neighbors · requires ARTICLES_LIST.
 //
-// It answers the product's neighbors.
+// It answers the article's neighbors.
 //
 // Errors worth handling (errors.As):
 //
@@ -282,13 +282,13 @@ func (s *ProductsService) Update(ctx context.Context, productID string, params *
 // Example:
 //
 //	org := client.Organization("organization_…")
-//	productNeighbors, err := org.Products.GetNeighbors(ctx, "product_…", nil)
+//	articleNeighbors, err := org.Articles.GetNeighbors(ctx, "article_…", nil)
 //	if err != nil {
 //		return err
 //	}
-//	fmt.Println(productNeighbors)
-func (s *ProductsService) GetNeighbors(ctx context.Context, productID string, params *ProductGetNeighborsParams, opts ...RequestOption) (*ProductNeighbors, error) {
-	path := "/organizations/" + pathEscape(s.organizationID) + "/products/" + pathEscape(productID) + "/neighbors"
-	op := &operation{id: "getProductNeighbors", method: "GET", pathTemplate: "/organizations/{id}/products/{productId}/neighbors", retrySafe: true}
-	return call[ProductNeighbors](ctx, s.core, op, path, params.query(), nil, opts)
+//	fmt.Println(articleNeighbors)
+func (s *ArticlesService) GetNeighbors(ctx context.Context, articleID string, params *ArticleGetNeighborsParams, opts ...RequestOption) (*ArticleNeighbors, error) {
+	path := "/organizations/" + pathEscape(s.organizationID) + "/articles/" + pathEscape(articleID) + "/neighbors"
+	op := &operation{id: "getArticleNeighbors", method: "GET", pathTemplate: "/organizations/{id}/articles/{articleId}/neighbors", retrySafe: true}
+	return call[ArticleNeighbors](ctx, s.core, op, path, params.query(), nil, opts)
 }

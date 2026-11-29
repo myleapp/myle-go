@@ -108,9 +108,9 @@ type requestConfig struct {
 // with a *CorePreconditionFailedError (412) and changes nothing. A resource without an ETag sends no If-Match.
 // Only the operations that accept If-Match take it: others fail before sending.
 //
-//	product, err := org.Products.Get(ctx, "product_…")
+//	article, err := org.Articles.Get(ctx, "article_…")
 //	// …
-//	updated, err := org.Products.Update(ctx, product.ID, &myle.ProductUpdateParams{Name: myle.String("Foin")}, myle.IfMatch(product))
+//	updated, err := org.Articles.Update(ctx, article.ID, &myle.ArticleUpdateParams{Name: myle.String("Foin")}, myle.IfMatch(article))
 func IfMatch(version Versioned) RequestOption {
 	return func(r *requestConfig) {
 		r.ifMatchSet = true

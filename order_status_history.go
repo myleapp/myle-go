@@ -20,7 +20,7 @@ func newOrderStatusHistoryService(core *clientCore, organizationID string) *Orde
 
 // List — List an order's status history.
 //
-// Returns every status an order went through, newest first, with when and by whom — a person, an organization key's
+// Returns every status an order went through, newest first, with when and by whom: a person, an organization key's
 // robot, or null when Myle set it (its creation). All at once: nextCursor is never present.
 //
 // GET /organizations/{id}/orders/{orderId}/status-history · requires one of ORDER_LIST, QUOTATION_LIST.

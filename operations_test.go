@@ -18,7 +18,7 @@ import (
 
 var ctxType = reflect.TypeOf((*context.Context)(nil)).Elem()
 
-// target walks from the client to the operation's resource: client.Organization(id).Products.Barcodes.
+// target walks from the client to the operation's resource: client.Organization(id).Articles.Barcodes.
 func target(t *testing.T, c *myle.Client, op fixtureOp) reflect.Value {
 	t.Helper()
 	var v reflect.Value

@@ -23,31 +23,31 @@ import (
 
 const (
 	org     = "organization_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
-	product = "product_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
+	article = "article_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f"
 )
 
 var (
-	productPath = "/organizations/" + org + "/products/" + product
-	listPath    = "/organizations/" + org + "/products"
+	articlePath = "/organizations/" + org + "/articles/" + article
+	listPath    = "/organizations/" + org + "/articles"
 	ctx         = context.Background()
 )
 
-func productBody(t *testing.T, n int) map[string]any {
+func articleBody(t *testing.T, n int) map[string]any {
 	t.Helper()
 	var p map[string]any
-	if err := json.Unmarshal(fixture(t, "getProduct").Success.Body, &p); err != nil {
+	if err := json.Unmarshal(fixture(t, "getArticle").Success.Body, &p); err != nil {
 		t.Fatal(err)
 	}
-	p["id"] = "product_" + string(rune('0'+n))
+	p["id"] = "article_" + string(rune('0'+n))
 	p["name"] = "P" + string(rune('0'+n))
 	return p
 }
 
 func paged(t *testing.T, m *mockAPI) {
 	pages := map[string]map[string]any{
-		"":   {"data": []any{productBody(t, 1), productBody(t, 2)}, "nextCursor": "c2"},
-		"c2": {"data": []any{productBody(t, 3)}, "nextCursor": "c3"},
-		"c3": {"data": []any{productBody(t, 4)}},
+		"":   {"data": []any{articleBody(t, 1), articleBody(t, 2)}, "nextCursor": "c2"},
+		"c2": {"data": []any{articleBody(t, 3)}, "nextCursor": "c3"},
+		"c3": {"data": []any{articleBody(t, 4)}},
 	}
 	m.on(func(r received, _ int) *reply {
 		if r.Path != listPath {
@@ -69,8 +69,8 @@ func TestPaginationFollowsNextCursorWithTheFilters(t *testing.T) {
 	m := newMock(t)
 	paged(t, m)
 	var names []string
-	params := &myle.ProductListParams{Status: []myle.ProductStatus{myle.ProductStatusActive}, Tag: []string{"bio", "local"}}
-	for p, err := range newClient(m).Organization(org).Products.List(ctx, params).All() {
+	params := &myle.ArticleListParams{Status: []myle.ArticleStatus{myle.ArticleStatusActive}, Tag: []string{"bio", "local"}}
+	for p, err := range newClient(m).Organization(org).Articles.List(ctx, params).All() {
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -92,7 +92,7 @@ func TestPaginationFollowsNextCursorWithTheFilters(t *testing.T) {
 func TestFirstPageNextPageCollect(t *testing.T) {
 	m := newMock(t)
 	paged(t, m)
-	list := newClient(m).Organization(org).Products.List(ctx, &myle.ProductListParams{Limit: myle.Int(2)})
+	list := newClient(m).Organization(org).Articles.List(ctx, &myle.ArticleListParams{Limit: myle.Int(2)})
 	first, err := list.FirstPage()
 	if err != nil {
 		t.Fatal(err)
@@ -132,19 +132,19 @@ func TestFirstPageNextPageCollect(t *testing.T) {
 func TestAGivenCursorStartsThereAndCollectMaxFetchesNoMore(t *testing.T) {
 	m := newMock(t)
 	paged(t, m)
-	got, err := newClient(m).Organization(org).Products.List(ctx, &myle.ProductListParams{Cursor: myle.String("c2")}).Collect()
+	got, err := newClient(m).Organization(org).Articles.List(ctx, &myle.ArticleListParams{Cursor: myle.String("c2")}).Collect()
 	if err != nil || len(got) != 2 || got[0].Name != "P3" {
 		t.Errorf("from c2: %v %v", got, err)
 	}
 	paged(t, m)
-	products := newClient(m).Organization(org).Products
-	if got, _ := products.List(ctx, nil).CollectMax(2); len(got) != 2 || len(m.received()) != 1 {
+	articles := newClient(m).Organization(org).Articles
+	if got, _ := articles.List(ctx, nil).CollectMax(2); len(got) != 2 || len(m.received()) != 1 {
 		t.Errorf("CollectMax(2): %d items, %d requests", len(got), len(m.received()))
 	}
-	if got, _ := products.List(ctx, nil).CollectMax(0); len(got) != 0 || len(m.received()) != 1 {
+	if got, _ := articles.List(ctx, nil).CollectMax(0); len(got) != 0 || len(m.received()) != 1 {
 		t.Errorf("CollectMax(0) sent a request")
 	}
-	for range products.List(ctx, nil).All() {
+	for range articles.List(ctx, nil).All() {
 		break
 	}
 	if len(m.received()) != 2 {
@@ -157,7 +157,7 @@ func TestAListWithoutCursorIsOnePage(t *testing.T) {
 	m.on(func(received, int) *reply {
 		return &reply{Status: 200, Body: map[string]any{"data": []string{"a", "b"}, "nextCursor": "ignored"}}
 	})
-	tags, err := newClient(m).Organization(org).Products.ListTags(ctx).Collect()
+	tags, err := newClient(m).Organization(org).Articles.ListTags(ctx).Collect()
 	if err != nil || strings.Join(tags, ",") != "a,b" || len(m.received()) != 1 {
 		t.Errorf("tags %v %v, %d requests", tags, err, len(m.received()))
 	}
@@ -167,7 +167,7 @@ func TestPaginationErrorEndsTheIteration(t *testing.T) {
 	m := newMock(t)
 	m.on(func(received, int) *reply { return &reply{Status: 404, Body: envelope("core.not-found", nil)} })
 	n := 0
-	for _, err := range newClient(m).Organization(org).Products.List(ctx, nil).All() {
+	for _, err := range newClient(m).Organization(org).Articles.List(ctx, nil).All() {
 		n++
 		var nf *myle.CoreNotFoundError
 		if !errors.As(err, &nf) {
@@ -179,7 +179,7 @@ func TestPaginationErrorEndsTheIteration(t *testing.T) {
 	}
 }
 
-var createParams = &myle.ProductCreateParams{Number: "A1", Name: "Foin", VatRate: "5.5"}
+var createParams = &myle.ArticleCreateParams{Number: "A1", Name: "Foin", VatRate: "5.5"}
 
 var uuidPattern = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`)
 
@@ -199,8 +199,8 @@ func TestOneIdempotencyKeyPerCallTheSameOnRetries(t *testing.T) {
 		}
 		return nil
 	})
-	created, err := newClient(m, myle.WithMaxRetries(2)).Organization(org).Products.Create(ctx, createParams)
-	if err != nil || created.Object != "product" {
+	created, err := newClient(m, myle.WithMaxRetries(2)).Organization(org).Articles.Create(ctx, createParams)
+	if err != nil || created.Object != "article" {
 		t.Fatalf("%v %v", created, err)
 	}
 	k := keys(m)
@@ -208,7 +208,7 @@ func TestOneIdempotencyKeyPerCallTheSameOnRetries(t *testing.T) {
 		t.Errorf("keys %v", k)
 	}
 	m.on(nil)
-	_, _ = newClient(m).Organization(org).Products.Create(ctx, createParams)
+	_, _ = newClient(m).Organization(org).Articles.Create(ctx, createParams)
 	if keys(m)[0] == k[0] {
 		t.Errorf("a new call reused the key")
 	}
@@ -222,7 +222,7 @@ func TestADroppedConnectionIsRetriedWithTheCallersKey(t *testing.T) {
 		}
 		return nil
 	})
-	_, err := newClient(m, myle.WithMaxRetries(1)).Organization(org).Products.Create(ctx, createParams, myle.IdempotencyKey("order-2026-0042"))
+	_, err := newClient(m, myle.WithMaxRetries(1)).Organization(org).Articles.Create(ctx, createParams, myle.IdempotencyKey("order-2026-0042"))
 	if err != nil || strings.Join(keys(m), ",") != "order-2026-0042,order-2026-0042" {
 		t.Errorf("%v %v", keys(m), err)
 	}
@@ -232,11 +232,11 @@ func TestAReplayIsTold(t *testing.T) {
 	m := newMock(t)
 	m.on(func(r received, _ int) *reply {
 		if r.Method == "POST" {
-			return &reply{Status: 201, Header: map[string]string{"Myle-Idempotent-Replayed": "true", "ETag": `"7"`}, Body: productBody(t, 9)}
+			return &reply{Status: 201, Header: map[string]string{"Myle-Idempotent-Replayed": "true", "ETag": `"7"`}, Body: articleBody(t, 9)}
 		}
 		return nil
 	})
-	created, err := newClient(m).Organization(org).Products.Create(ctx, createParams)
+	created, err := newClient(m).Organization(org).Articles.Create(ctx, createParams)
 	if err != nil || !created.LastResponse().IdempotentReplayed || created.ETag() != `"7"` {
 		t.Errorf("%v %v", created, err)
 	}
@@ -245,7 +245,7 @@ func TestAReplayIsTold(t *testing.T) {
 func TestAWriteWithoutKeyIsNotRetriedOn5xx(t *testing.T) {
 	m := newMock(t)
 	m.on(func(received, int) *reply { return &reply{Status: 500, Body: envelope("core.internal-error", nil)} })
-	_, err := newClient(m, myle.WithMaxRetries(2)).Organization(org).Products.Update(ctx, product, &myle.ProductUpdateParams{Name: myle.String("x")})
+	_, err := newClient(m, myle.WithMaxRetries(2)).Organization(org).Articles.Update(ctx, article, &myle.ArticleUpdateParams{Name: myle.String("x")})
 	var ise *myle.InternalServerError
 	if !errors.As(err, &ise) || len(m.received()) != 1 {
 		t.Errorf("%v, %d requests", err, len(m.received()))
@@ -257,7 +257,7 @@ func TestAGetIsRetriedOn5xx(t *testing.T) {
 	m.on(func(received, int) *reply {
 		return &reply{Status: 502, Body: envelope("core.bad-gateway", map[string]any{"service": "einvoicing"})}
 	})
-	_, err := newClient(m, myle.WithMaxRetries(1)).Organization(org).Products.Get(ctx, product)
+	_, err := newClient(m, myle.WithMaxRetries(1)).Organization(org).Articles.Get(ctx, article)
 	var bg *myle.CoreBadGatewayError
 	if !errors.As(err, &bg) || bg.Context.Service != "einvoicing" || len(m.received()) != 2 {
 		t.Errorf("%v, %d requests", err, len(m.received()))
@@ -269,7 +269,7 @@ func TestIdempotencyKeyReusedIsNotRetried(t *testing.T) {
 	m.on(func(received, int) *reply {
 		return &reply{Status: 422, Body: envelope("core.idempotency-key-reused", nil)}
 	})
-	_, err := newClient(m).Organization(org).Products.Create(ctx, createParams)
+	_, err := newClient(m).Organization(org).Articles.Create(ctx, createParams)
 	var reused *myle.CoreIdempotencyKeyReusedError
 	if !errors.As(err, &reused) || len(m.received()) != 1 {
 		t.Errorf("%v, %d requests", err, len(m.received()))
@@ -284,7 +284,7 @@ func TestIdempotencyKeyInUseIsRetriedAfterRetryAfter(t *testing.T) {
 		}
 		return nil
 	})
-	if _, err := newClient(m).Organization(org).Products.Create(ctx, createParams); err != nil {
+	if _, err := newClient(m).Organization(org).Articles.Create(ctx, createParams); err != nil {
 		t.Fatal(err)
 	}
 	if k := keys(m); len(k) != 2 || k[0] != k[1] {
@@ -301,8 +301,8 @@ func TestRateLimitWaitsRetryAfterSecondsEvenForAWrite(t *testing.T) {
 		return nil
 	})
 	started := time.Now()
-	updated, err := newClient(m).Organization(org).Products.Update(ctx, product, &myle.ProductUpdateParams{Name: myle.String("x")})
-	if err != nil || updated.Object != "product" {
+	updated, err := newClient(m).Organization(org).Articles.Update(ctx, article, &myle.ArticleUpdateParams{Name: myle.String("x")})
+	if err != nil || updated.Object != "article" {
 		t.Fatal(err)
 	}
 	if waited := time.Since(started); waited < 950*time.Millisecond {
@@ -323,7 +323,7 @@ func TestRateLimitRetryAfterAsAnHTTPDate(t *testing.T) {
 		return nil
 	})
 	started := time.Now()
-	if _, err := newClient(m).Organization(org).Products.Get(ctx, product); err != nil {
+	if _, err := newClient(m).Organization(org).Articles.Get(ctx, article); err != nil {
 		t.Fatal(err)
 	}
 	if waited := time.Since(started); waited < 900*time.Millisecond || waited > 3*time.Second {
@@ -336,7 +336,7 @@ func TestWhenRetriesRunOutTheErrorCarriesRetryAfter(t *testing.T) {
 	m.on(func(received, int) *reply {
 		return &reply{Status: 429, Header: map[string]string{"Retry-After": "0"}, Body: envelope("core.rate-limited", map[string]any{"policy": "read"})}
 	})
-	_, err := newClient(m, myle.WithMaxRetries(2)).Organization(org).Products.Get(ctx, product)
+	_, err := newClient(m, myle.WithMaxRetries(2)).Organization(org).Articles.Get(ctx, article)
 	var limited *myle.CoreRateLimitedError
 	var rate *myle.RateLimitError
 	if !errors.As(err, &limited) || !errors.As(err, &rate) || limited.Context.Policy != "read" {
@@ -352,7 +352,7 @@ func TestALongRetryAfterIsNotWaitedFor(t *testing.T) {
 	m.on(func(received, int) *reply {
 		return &reply{Status: 429, Header: map[string]string{"Retry-After": "3600"}, Body: envelope("core.rate-limited", map[string]any{"policy": "read"})}
 	})
-	_, err := newClient(m).Organization(org).Products.Get(ctx, product)
+	_, err := newClient(m).Organization(org).Articles.Get(ctx, article)
 	var limited *myle.CoreRateLimitedError
 	if !errors.As(err, &limited) || *limited.RetryAfter != time.Hour || len(m.received()) != 1 {
 		t.Errorf("%v, %d requests", err, len(m.received()))
@@ -362,11 +362,11 @@ func TestALongRetryAfterIsNotWaitedFor(t *testing.T) {
 func conditional(t *testing.T, m *mockAPI) {
 	current := `"2"`
 	m.on(func(r received, _ int) *reply {
-		if r.Path != productPath {
+		if r.Path != articlePath {
 			return nil
 		}
 		if r.Method == "GET" {
-			return &reply{Status: 200, Header: map[string]string{"ETag": current}, Body: productBody(t, 1)}
+			return &reply{Status: 200, Header: map[string]string{"ETag": current}, Body: articleBody(t, 1)}
 		}
 		if ifMatch := r.Header.Get("If-Match"); ifMatch != "" && ifMatch != current {
 			return &reply{Status: 412, Body: envelope("core.precondition-failed", nil)}
@@ -374,14 +374,14 @@ func conditional(t *testing.T, m *mockAPI) {
 		if r.Method == "DELETE" {
 			return &reply{Status: 204}
 		}
-		return &reply{Status: 200, Header: map[string]string{"ETag": `"3"`}, Body: productBody(t, 1)}
+		return &reply{Status: 200, Header: map[string]string{"ETag": `"3"`}, Body: articleBody(t, 1)}
 	})
 }
 
 func TestEverySingleResourceCarriesItsETag(t *testing.T) {
 	m := newMock(t)
 	conditional(t, m)
-	p, err := newClient(m).Organization(org).Products.Get(ctx, product)
+	p, err := newClient(m).Organization(org).Articles.Get(ctx, article)
 	if err != nil || p.ETag() != `"2"` || p.LastResponse().StatusCode != 200 || p.LastResponse().RequestID != fixtures.RequestID {
 		t.Fatalf("%v %v", p, err)
 	}
@@ -393,27 +393,27 @@ func TestEverySingleResourceCarriesItsETag(t *testing.T) {
 func TestIfMatchTakesTheResourceOrItsETag(t *testing.T) {
 	m := newMock(t)
 	conditional(t, m)
-	products := newClient(m).Organization(org).Products
-	p, _ := products.Get(ctx, product)
-	updated, err := products.Update(ctx, product, &myle.ProductUpdateParams{Name: myle.String("x")}, myle.IfMatch(p))
+	articles := newClient(m).Organization(org).Articles
+	p, _ := articles.Get(ctx, article)
+	updated, err := articles.Update(ctx, article, &myle.ArticleUpdateParams{Name: myle.String("x")}, myle.IfMatch(p))
 	if err != nil || updated.ETag() != `"3"` {
 		t.Fatalf("%v %v", updated, err)
 	}
 	if r := m.received()[1]; r.Header.Get("If-Match") != `"2"` || r.Header.Get("Content-Type") != "application/merge-patch+json" {
 		t.Errorf("headers %v", r.Header)
 	}
-	_, err = products.Update(ctx, product, &myle.ProductUpdateParams{Name: myle.String("y")}, myle.IfMatch(myle.ETag(`"1"`)))
+	_, err = articles.Update(ctx, article, &myle.ArticleUpdateParams{Name: myle.String("y")}, myle.IfMatch(myle.ETag(`"1"`)))
 	var stale *myle.CorePreconditionFailedError
 	if !errors.As(err, &stale) || stale.Status != 412 {
 		t.Errorf("stale update: %v", err)
 	}
-	if err := products.Delete(ctx, product, myle.IfMatch(myle.ETag(`"1"`))); !errors.As(err, &stale) {
+	if err := articles.Delete(ctx, article, myle.IfMatch(myle.ETag(`"1"`))); !errors.As(err, &stale) {
 		t.Errorf("stale delete: %v", err)
 	}
-	if err := products.Delete(ctx, product, myle.IfMatch(updated)); err == nil {
+	if err := articles.Delete(ctx, article, myle.IfMatch(updated)); err == nil {
 		t.Errorf("a delete with the newer etag should be stale for this mock")
 	}
-	if err := products.Delete(ctx, product, myle.IfMatch(p)); err != nil {
+	if err := articles.Delete(ctx, article, myle.IfMatch(p)); err != nil {
 		t.Errorf("delete: %v", err)
 	}
 }
@@ -421,11 +421,11 @@ func TestIfMatchTakesTheResourceOrItsETag(t *testing.T) {
 func TestOptionsAnOperationDoesNotTakeFailBeforeSending(t *testing.T) {
 	m := newMock(t)
 	m.on(nil)
-	products := newClient(m).Organization(org).Products
-	if _, err := products.Get(ctx, product, myle.IfMatch(myle.ETag(`"1"`))); err == nil || !strings.Contains(err.Error(), "If-Match") {
+	articles := newClient(m).Organization(org).Articles
+	if _, err := articles.Get(ctx, article, myle.IfMatch(myle.ETag(`"1"`))); err == nil || !strings.Contains(err.Error(), "If-Match") {
 		t.Errorf("IfMatch on a GET: %v", err)
 	}
-	if _, err := products.Get(ctx, product, myle.IdempotencyKey("k")); err == nil {
+	if _, err := articles.Get(ctx, article, myle.IdempotencyKey("k")); err == nil {
 		t.Errorf("IdempotencyKey on a GET: no error")
 	}
 	if len(m.received()) != 0 {
@@ -436,7 +436,7 @@ func TestOptionsAnOperationDoesNotTakeFailBeforeSending(t *testing.T) {
 func TestAMergePatchSendsNullAndLeavesOutWhatIsNotGiven(t *testing.T) {
 	m := newMock(t)
 	conditional(t, m)
-	_, err := newClient(m).Organization(org).Products.Update(ctx, product, &myle.ProductUpdateParams{
+	_, err := newClient(m).Organization(org).Articles.Update(ctx, article, &myle.ArticleUpdateParams{
 		AccountingNumber: myle.Null[string](),
 		Name:             myle.String("x"),
 	})
@@ -444,14 +444,14 @@ func TestAMergePatchSendsNullAndLeavesOutWhatIsNotGiven(t *testing.T) {
 		t.Fatal(err)
 	}
 	jsonEqual(t, m.received()[0].Raw, []byte(`{"accountingNumber":null,"name":"x"}`), "the patch")
-	_, _ = newClient(m).Organization(org).Products.Update(ctx, product, nil)
+	_, _ = newClient(m).Organization(org).Articles.Update(ctx, article, nil)
 	jsonEqual(t, m.received()[1].Raw, []byte(`{}`), "a nil patch")
 }
 
 func TestNestedRequestObjects(t *testing.T) {
 	m := newMock(t)
 	m.on(nil)
-	_, err := newClient(m).Organization(org).Products.Create(ctx, &myle.ProductCreateParams{
+	_, err := newClient(m).Organization(org).Articles.Create(ctx, &myle.ArticleCreateParams{
 		Number: "A1", Name: "Foin", VatRate: "5.5",
 		UnitPrice:    myle.Value(myle.Money{Amount: "12.50", Currency: "EUR"}),
 		InitialStock: myle.Value(myle.InitialStock{Quantity: myle.String("3"), Lot: myle.Value(myle.InitialStockLot{Number: "L1"})}),
@@ -502,7 +502,7 @@ func TestAMalformedAPIVersionIsRefusedBeforeSending(t *testing.T) {
 
 func deprecated(t *testing.T, m *mockAPI) {
 	m.on(func(r received, _ int) *reply {
-		var body any = productBody(t, 1)
+		var body any = articleBody(t, 1)
 		if strings.HasSuffix(r.Path, "/me") {
 			body = fixture(t, "getMe").Success.Body
 		}
@@ -521,7 +521,7 @@ func TestDeprecationIsNoticedOncePerOperationAndClient(t *testing.T) {
 	c := newClient(m, myle.WithDeprecationHandler(func(n myle.DeprecationNotice) { notices = append(notices, n) }))
 	_, _ = c.Me.Get(ctx)
 	_, _ = c.Me.Get(ctx)
-	_, _ = c.Organization(org).Products.Get(ctx, product)
+	_, _ = c.Organization(org).Articles.Get(ctx, article)
 	if len(notices) != 2 {
 		t.Fatalf("%d notices", len(notices))
 	}
@@ -602,11 +602,11 @@ func TestUnknownCodesFallBackOnTheirStatusType(t *testing.T) {
 		t.Errorf("%T %v", err, err)
 	}
 	m.on(func(received, int) *reply {
-		return &reply{Status: 404, Body: envelope("core.not-found", map[string]any{"kind": "product", "name": product})}
+		return &reply{Status: 404, Body: envelope("core.not-found", map[string]any{"kind": "article", "name": article})}
 	})
-	_, err = newClient(m).Organization(org).Products.Get(ctx, product)
+	_, err = newClient(m).Organization(org).Articles.Get(ctx, article)
 	var nf *myle.CoreNotFoundError
-	if !errors.As(err, &nf) || nf.Context.Kind != "product" || !strings.Contains(err.Error(), "core.not-found") {
+	if !errors.As(err, &nf) || nf.Context.Kind != "article" || !strings.Contains(err.Error(), "core.not-found") {
 		t.Errorf("%v", err)
 	}
 }
@@ -614,13 +614,13 @@ func TestUnknownCodesFallBackOnTheirStatusType(t *testing.T) {
 func TestUnknownMembersAndEnumValuesAreTolerated(t *testing.T) {
 	m := newMock(t)
 	m.on(func(received, int) *reply {
-		p := productBody(t, 1)
+		p := articleBody(t, 1)
 		p["status"] = "ARCHIVED_SOMEDAY"
 		p["aMemberFromTheFuture"] = map[string]any{"x": 1}
 		return &reply{Status: 200, Body: p}
 	})
-	p, err := newClient(m).Organization(org).Products.Get(ctx, product)
-	if err != nil || p.Status != myle.ProductStatus("ARCHIVED_SOMEDAY") || !bytes.Contains(p.LastResponse().Body, []byte("aMemberFromTheFuture")) {
+	p, err := newClient(m).Organization(org).Articles.Get(ctx, article)
+	if err != nil || p.Status != myle.ArticleStatus("ARCHIVED_SOMEDAY") || !bytes.Contains(p.LastResponse().Body, []byte("aMemberFromTheFuture")) {
 		t.Errorf("%v %v", p, err)
 	}
 }
