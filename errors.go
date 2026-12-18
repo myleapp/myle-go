@@ -889,6 +889,36 @@ func (e *BillingInvoiceNotDuplicableError) Unwrap() error {
 	return e.APIError
 }
 
+// BillingInvoiceReinvoiceSkippedError is the error code billing.invoice.reinvoice-skipped: This invoice is left out
+// of the batch re-billing (POST …/batch-reinvoice): nothing was created for it, the rest of the batch went through.
+// Its preview (…/batch-reinvoice-preview) counts these by reason.
+//
+// The document names no operation answering it, so it wraps *APIError directly: its Status is the one received.
+type BillingInvoiceReinvoiceSkippedError struct {
+	*APIError
+	// Context is the detail of the error.
+	Context BillingInvoiceReinvoiceSkippedContext
+}
+
+// Unwrap answers the *APIError it is.
+func (e *BillingInvoiceReinvoiceSkippedError) Unwrap() error {
+	return e.APIError
+}
+
+// BillingInvoiceReinvoiceConflictError is the error code billing.invoice.reinvoice-conflict: The batch re-billing
+// was refused whole and nothing was written: an invoice it issued would not have equalled its credit note, or the
+// credit notes changed while it ran. Read the preview again, then retry.
+//
+// The document names no operation answering it, so it wraps *APIError directly: its Status is the one received.
+type BillingInvoiceReinvoiceConflictError struct {
+	*APIError
+}
+
+// Unwrap answers the *APIError it is.
+func (e *BillingInvoiceReinvoiceConflictError) Unwrap() error {
+	return e.APIError
+}
+
 // QuotationQuotationTransitionRefusedError is the error code quotations.quotation.transition-refused (409): The
 // quotation's status does not lead to the one asked: a quotation is shared while VALIDATED, approved while SHARED,
 // ordered or billed while APPROVED, and cancelled unless it was converted (ORDERED, INVOICED). Nothing was written.
@@ -1309,6 +1339,697 @@ type DeliveryNoteDeliveryNoteLotBlockedError struct {
 // Unwrap answers the *ConflictError it is.
 func (e *DeliveryNoteDeliveryNoteLotBlockedError) Unwrap() error {
 	return e.ConflictError
+}
+
+// JournalJournalNoteNotAuthorError is the error code journal.journal-note.not-author (403): A journal note is
+// edited and deleted by its author, by the member who consigned it, and, for a deletion, by a member who manages
+// the organization's roles. Nothing was written.
+//
+// It wraps *PermissionDeniedError, which wraps *APIError: errors.As matches any of the three.
+type JournalJournalNoteNotAuthorError struct {
+	*PermissionDeniedError
+}
+
+// Unwrap answers the *PermissionDeniedError it is.
+func (e *JournalJournalNoteNotAuthorError) Unwrap() error {
+	return e.PermissionDeniedError
+}
+
+// JournalJournalNoteEmptyError is the error code journal.journal-note.empty (422): A journal note carries
+// something: text, a file, or the chat message it consigns. Nothing was written.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type JournalJournalNoteEmptyError struct {
+	*UnprocessableEntityError
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *JournalJournalNoteEmptyError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// JournalJournalNoteSourceDeletedError is the error code journal.journal-note.source-deleted (409): The chat
+// message to consign was deleted: it is no longer a message a journal note can point at.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type JournalJournalNoteSourceDeletedError struct {
+	*ConflictError
+	// Context is the detail of the error.
+	Context JournalJournalNoteSourceDeletedContext
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *JournalJournalNoteSourceDeletedError) Unwrap() error {
+	return e.ConflictError
+}
+
+// JournalJournalNoteSourceEphemeralError is the error code journal.journal-note.source-ephemeral (409): The chat
+// message to consign carries a file that expires: a note points at its message instead of copying it, so the file
+// would vanish from the journal on its deadline, against the sender's choice. Nothing was written.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type JournalJournalNoteSourceEphemeralError struct {
+	*ConflictError
+	// Context is the detail of the error.
+	Context JournalJournalNoteSourceEphemeralContext
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *JournalJournalNoteSourceEphemeralError) Unwrap() error {
+	return e.ConflictError
+}
+
+// JournalJournalNoteTooManyTagsError is the error code journal.journal-note.too-many-tags (422): A journal note
+// carries at most ten hashtags, those of its body and those added. Nothing was written.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type JournalJournalNoteTooManyTagsError struct {
+	*UnprocessableEntityError
+	// Context is the detail of the error.
+	Context JournalJournalNoteTooManyTagsContext
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *JournalJournalNoteTooManyTagsError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// JournalReactionInvalidEmojiError is the error code journal.reaction.invalid-emoji (422): A reaction is one emoji
+// of sixteen characters at most; the path named something else.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type JournalReactionInvalidEmojiError struct {
+	*UnprocessableEntityError
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *JournalReactionInvalidEmojiError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// JournalAttachmentTypeNotAllowedError is the error code journal.attachment.type-not-allowed (415): The file's type
+// is not one the logbook keeps (documents, images, audio, video; a demo organization takes images and audio only).
+// Nothing was stored.
+//
+// It wraps *UnsupportedMediaTypeError, which wraps *APIError: errors.As matches any of the three.
+type JournalAttachmentTypeNotAllowedError struct {
+	*UnsupportedMediaTypeError
+	// Context is the detail of the error.
+	Context JournalAttachmentTypeNotAllowedContext
+}
+
+// Unwrap answers the *UnsupportedMediaTypeError it is.
+func (e *JournalAttachmentTypeNotAllowedError) Unwrap() error {
+	return e.UnsupportedMediaTypeError
+}
+
+// JournalAttachmentFileTooLargeError is the error code journal.attachment.file-too-large (413): The file is larger
+// than its type allows (25 MB; 20 MB for a video). Nothing was stored.
+//
+// It wraps *PayloadTooLargeError, which wraps *APIError: errors.As matches any of the three.
+type JournalAttachmentFileTooLargeError struct {
+	*PayloadTooLargeError
+	// Context is the detail of the error.
+	Context JournalAttachmentFileTooLargeContext
+}
+
+// Unwrap answers the *PayloadTooLargeError it is.
+func (e *JournalAttachmentFileTooLargeError) Unwrap() error {
+	return e.PayloadTooLargeError
+}
+
+// JournalAttachmentStorageQuotaExceededError is the error code journal.attachment.storage-quota-exceeded (413): The
+// organization's storage for attachments, shared by the discussions and the logbook, would be exceeded. Nothing was
+// stored.
+//
+// It wraps *PayloadTooLargeError, which wraps *APIError: errors.As matches any of the three.
+type JournalAttachmentStorageQuotaExceededError struct {
+	*PayloadTooLargeError
+	// Context is the detail of the error.
+	Context JournalAttachmentStorageQuotaExceededContext
+}
+
+// Unwrap answers the *PayloadTooLargeError it is.
+func (e *JournalAttachmentStorageQuotaExceededError) Unwrap() error {
+	return e.PayloadTooLargeError
+}
+
+// JournalAttachmentDemoReadOnlyError is the error code journal.attachment.demo-read-only (403): A demo organization
+// does not transcribe: nothing was done.
+//
+// It wraps *PermissionDeniedError, which wraps *APIError: errors.As matches any of the three.
+type JournalAttachmentDemoReadOnlyError struct {
+	*PermissionDeniedError
+}
+
+// Unwrap answers the *PermissionDeniedError it is.
+func (e *JournalAttachmentDemoReadOnlyError) Unwrap() error {
+	return e.PermissionDeniedError
+}
+
+// JournalAttachmentNotAudioError is the error code journal.attachment.not-audio (422): Only an audio file is
+// transcribed.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type JournalAttachmentNotAudioError struct {
+	*UnprocessableEntityError
+	// Context is the detail of the error.
+	Context JournalAttachmentNotAudioContext
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *JournalAttachmentNotAudioError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// JournalAttachmentExpiredError is the error code journal.attachment.expired (410): The attachment was ephemeral
+// and its file has been deleted: there is nothing left to transcribe or rotate.
+//
+// It wraps *APIError, which wraps *APIError: errors.As matches any of the three.
+type JournalAttachmentExpiredError struct {
+	*APIError
+}
+
+// Unwrap answers the *APIError it is.
+func (e *JournalAttachmentExpiredError) Unwrap() error {
+	return e.APIError
+}
+
+// JournalAttachmentNoTranscriptError is the error code journal.attachment.no-transcript (404): Nobody has asked for
+// this attachment's transcript yet (POST …/transcript starts it).
+//
+// It wraps *NotFoundError, which wraps *APIError: errors.As matches any of the three.
+type JournalAttachmentNoTranscriptError struct {
+	*NotFoundError
+	// Context is the detail of the error.
+	Context JournalAttachmentNoTranscriptContext
+}
+
+// Unwrap answers the *NotFoundError it is.
+func (e *JournalAttachmentNoTranscriptError) Unwrap() error {
+	return e.NotFoundError
+}
+
+// JournalAttachmentNotNoteAuthorError is the error code journal.attachment.not-note-author (403): Only the author
+// of the note, the member who filed it, or a member who manages roles may rotate its photo. Nothing was changed.
+//
+// It wraps *PermissionDeniedError, which wraps *APIError: errors.As matches any of the three.
+type JournalAttachmentNotNoteAuthorError struct {
+	*PermissionDeniedError
+}
+
+// Unwrap answers the *PermissionDeniedError it is.
+func (e *JournalAttachmentNotNoteAuthorError) Unwrap() error {
+	return e.PermissionDeniedError
+}
+
+// JournalAttachmentNotRotatableError is the error code journal.attachment.not-rotatable (415): Only a JPEG, PNG or
+// WebP image can be rotated. Nothing was changed.
+//
+// It wraps *UnsupportedMediaTypeError, which wraps *APIError: errors.As matches any of the three.
+type JournalAttachmentNotRotatableError struct {
+	*UnsupportedMediaTypeError
+	// Context is the detail of the error.
+	Context JournalAttachmentNotRotatableContext
+}
+
+// Unwrap answers the *UnsupportedMediaTypeError it is.
+func (e *JournalAttachmentNotRotatableError) Unwrap() error {
+	return e.UnsupportedMediaTypeError
+}
+
+// JournalAttachmentImageTooLargeError is the error code journal.attachment.image-too-large (413): The image is too
+// large to be rotated (its decoded size is bounded). Nothing was changed.
+//
+// It wraps *PayloadTooLargeError, which wraps *APIError: errors.As matches any of the three.
+type JournalAttachmentImageTooLargeError struct {
+	*PayloadTooLargeError
+}
+
+// Unwrap answers the *PayloadTooLargeError it is.
+func (e *JournalAttachmentImageTooLargeError) Unwrap() error {
+	return e.PayloadTooLargeError
+}
+
+// JournalAttachmentSharedDemoAssetError is the error code journal.attachment.shared-demo-asset (409): This photo is
+// shared by every demo organization: it is never rewritten. Nothing was changed.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type JournalAttachmentSharedDemoAssetError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *JournalAttachmentSharedDemoAssetError) Unwrap() error {
+	return e.ConflictError
+}
+
+// JournalAttachmentChangedError is the error code journal.attachment.changed (409): The attachment changed while it
+// was rotated (deleted, expired or rotated by someone else). Nothing was changed.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type JournalAttachmentChangedError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *JournalAttachmentChangedError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ChatChannelAccessRequiredError is the error code chat.channel.access-required (403): The caller lost the right to
+// use the discussions in the channel's organization: its channels are closed to them until it is given back.
+//
+// It wraps *PermissionDeniedError, which wraps *APIError: errors.As matches any of the three.
+type ChatChannelAccessRequiredError struct {
+	*PermissionDeniedError
+}
+
+// Unwrap answers the *PermissionDeniedError it is.
+func (e *ChatChannelAccessRequiredError) Unwrap() error {
+	return e.PermissionDeniedError
+}
+
+// ChatChannelJoinRequiredError is the error code chat.channel.join-required (403): This gesture needs the caller to
+// be a member of the channel, and they are not. A public channel is joined first.
+//
+// It wraps *PermissionDeniedError, which wraps *APIError: errors.As matches any of the three.
+type ChatChannelJoinRequiredError struct {
+	*PermissionDeniedError
+}
+
+// Unwrap answers the *PermissionDeniedError it is.
+func (e *ChatChannelJoinRequiredError) Unwrap() error {
+	return e.PermissionDeniedError
+}
+
+// ChatChannelAdminRequiredError is the error code chat.channel.admin-required (403): This gesture is for the
+// channel's administrators (and, on a public channel, for the members who manage the organization's channels).
+// Nothing was changed.
+//
+// It wraps *PermissionDeniedError, which wraps *APIError: errors.As matches any of the three.
+type ChatChannelAdminRequiredError struct {
+	*PermissionDeniedError
+}
+
+// Unwrap answers the *PermissionDeniedError it is.
+func (e *ChatChannelAdminRequiredError) Unwrap() error {
+	return e.PermissionDeniedError
+}
+
+// ChatChannelDefaultChannelError is the error code chat.channel.default-channel (409): The organization's default
+// channel keeps its identity: it is neither archived, left nor emptied. Nothing was changed.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ChatChannelDefaultChannelError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ChatChannelDefaultChannelError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ChatChannelNameTakenError is the error code chat.channel.name-taken (409): A live channel of the organization
+// already bears this name. Nothing was written.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ChatChannelNameTakenError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ChatChannelNameTakenError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ChatChannelArchivedError is the error code chat.channel.archived (409): The channel is archived: nothing is
+// written in it until it is restored. Nothing was changed.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ChatChannelArchivedError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ChatChannelArchivedError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ChatMessageNotSenderError is the error code chat.message.not-sender (403): A message is edited by its sender
+// alone, and deleted by its sender or by a channel administrator. Nothing was changed.
+//
+// It wraps *PermissionDeniedError, which wraps *APIError: errors.As matches any of the three.
+type ChatMessageNotSenderError struct {
+	*PermissionDeniedError
+}
+
+// Unwrap answers the *PermissionDeniedError it is.
+func (e *ChatMessageNotSenderError) Unwrap() error {
+	return e.PermissionDeniedError
+}
+
+// ChatMessageSystemMessageError is the error code chat.message.system-message (409): A service line (« a rejoint le
+// canal ») tells who joined or left: it is neither edited, deleted nor opened as a thread. Nothing was changed.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ChatMessageSystemMessageError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ChatMessageSystemMessageError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ChatMessageDeletedError is the error code chat.message.deleted (409): The message was deleted: it is not edited
+// any more. Nothing was changed.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ChatMessageDeletedError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ChatMessageDeletedError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ChatMessageEditWindowExpiredError is the error code chat.message.edit-window-expired (409): A message is edited
+// during the fifteen minutes that follow it; this one is older. Nothing was changed.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ChatMessageEditWindowExpiredError struct {
+	*ConflictError
+	// Context is the detail of the error.
+	Context ChatMessageEditWindowExpiredContext
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ChatMessageEditWindowExpiredError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ChatMessageEmptyError is the error code chat.message.empty (422): A message carries something: text, or a file
+// the sender already uploaded and may link. Nothing was written.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type ChatMessageEmptyError struct {
+	*UnprocessableEntityError
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *ChatMessageEmptyError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// ChatMessageConsignedInJournalError is the error code chat.message.consigned-in-journal (409): A journal note
+// consigns this message, and holds its files: delete the note first. Nothing was deleted.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ChatMessageConsignedInJournalError struct {
+	*ConflictError
+	// Context is the detail of the error.
+	Context ChatMessageConsignedInJournalContext
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ChatMessageConsignedInJournalError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ChatMessageOwnMessageError is the error code chat.message.own-message (422): One does not report one's own
+// message. Nothing was recorded.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type ChatMessageOwnMessageError struct {
+	*UnprocessableEntityError
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *ChatMessageOwnMessageError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// ChatReactionInvalidEmojiError is the error code chat.reaction.invalid-emoji (422): A reaction is one emoji of
+// sixteen characters at most; the path named something else.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type ChatReactionInvalidEmojiError struct {
+	*UnprocessableEntityError
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *ChatReactionInvalidEmojiError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// ChatBlockSelfError is the error code chat.block.self (422): One does not block oneself. Nothing was recorded.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type ChatBlockSelfError struct {
+	*UnprocessableEntityError
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *ChatBlockSelfError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// ChatAttachmentTypeNotAllowedError is the error code chat.attachment.type-not-allowed (415): The file's type is
+// not one the discussions keep (documents, images, audio, video; a demo organization takes images and audio only).
+// Nothing was stored.
+//
+// It wraps *UnsupportedMediaTypeError, which wraps *APIError: errors.As matches any of the three.
+type ChatAttachmentTypeNotAllowedError struct {
+	*UnsupportedMediaTypeError
+	// Context is the detail of the error.
+	Context ChatAttachmentTypeNotAllowedContext
+}
+
+// Unwrap answers the *UnsupportedMediaTypeError it is.
+func (e *ChatAttachmentTypeNotAllowedError) Unwrap() error {
+	return e.UnsupportedMediaTypeError
+}
+
+// ChatAttachmentFileTooLargeError is the error code chat.attachment.file-too-large (413): The file is larger than
+// its type allows (25 MB; 20 MB for a video). Nothing was stored.
+//
+// It wraps *PayloadTooLargeError, which wraps *APIError: errors.As matches any of the three.
+type ChatAttachmentFileTooLargeError struct {
+	*PayloadTooLargeError
+	// Context is the detail of the error.
+	Context ChatAttachmentFileTooLargeContext
+}
+
+// Unwrap answers the *PayloadTooLargeError it is.
+func (e *ChatAttachmentFileTooLargeError) Unwrap() error {
+	return e.PayloadTooLargeError
+}
+
+// ChatAttachmentStorageQuotaExceededError is the error code chat.attachment.storage-quota-exceeded (413): The
+// organization's storage for attachments, shared by the discussions and the logbook, would be exceeded. Nothing was
+// stored.
+//
+// It wraps *PayloadTooLargeError, which wraps *APIError: errors.As matches any of the three.
+type ChatAttachmentStorageQuotaExceededError struct {
+	*PayloadTooLargeError
+	// Context is the detail of the error.
+	Context ChatAttachmentStorageQuotaExceededContext
+}
+
+// Unwrap answers the *PayloadTooLargeError it is.
+func (e *ChatAttachmentStorageQuotaExceededError) Unwrap() error {
+	return e.PayloadTooLargeError
+}
+
+// ChatAttachmentDemoReadOnlyError is the error code chat.attachment.demo-read-only (403): A demo organization does
+// not transcribe: nothing was done.
+//
+// It wraps *PermissionDeniedError, which wraps *APIError: errors.As matches any of the three.
+type ChatAttachmentDemoReadOnlyError struct {
+	*PermissionDeniedError
+}
+
+// Unwrap answers the *PermissionDeniedError it is.
+func (e *ChatAttachmentDemoReadOnlyError) Unwrap() error {
+	return e.PermissionDeniedError
+}
+
+// ChatAttachmentNotAudioError is the error code chat.attachment.not-audio (422): Only an audio file is transcribed.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type ChatAttachmentNotAudioError struct {
+	*UnprocessableEntityError
+	// Context is the detail of the error.
+	Context ChatAttachmentNotAudioContext
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *ChatAttachmentNotAudioError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// ChatAttachmentExpiredError is the error code chat.attachment.expired (410): The attachment was ephemeral and its
+// file has been deleted: there is nothing left to transcribe or rotate.
+//
+// It wraps *APIError, which wraps *APIError: errors.As matches any of the three.
+type ChatAttachmentExpiredError struct {
+	*APIError
+}
+
+// Unwrap answers the *APIError it is.
+func (e *ChatAttachmentExpiredError) Unwrap() error {
+	return e.APIError
+}
+
+// ChatAttachmentNoTranscriptError is the error code chat.attachment.no-transcript (404): Nobody has asked for this
+// attachment's transcript yet (POST …/transcript starts it).
+//
+// It wraps *NotFoundError, which wraps *APIError: errors.As matches any of the three.
+type ChatAttachmentNoTranscriptError struct {
+	*NotFoundError
+	// Context is the detail of the error.
+	Context ChatAttachmentNoTranscriptContext
+}
+
+// Unwrap answers the *NotFoundError it is.
+func (e *ChatAttachmentNoTranscriptError) Unwrap() error {
+	return e.NotFoundError
+}
+
+// ChatAttachmentNotSenderError is the error code chat.attachment.not-sender (403): Only the sender of the message,
+// or an administrator of the channel, may rotate its photo. Nothing was changed.
+//
+// It wraps *PermissionDeniedError, which wraps *APIError: errors.As matches any of the three.
+type ChatAttachmentNotSenderError struct {
+	*PermissionDeniedError
+}
+
+// Unwrap answers the *PermissionDeniedError it is.
+func (e *ChatAttachmentNotSenderError) Unwrap() error {
+	return e.PermissionDeniedError
+}
+
+// ChatAttachmentNotRotatableError is the error code chat.attachment.not-rotatable (415): Only a JPEG, PNG or WebP
+// image can be rotated. Nothing was changed.
+//
+// It wraps *UnsupportedMediaTypeError, which wraps *APIError: errors.As matches any of the three.
+type ChatAttachmentNotRotatableError struct {
+	*UnsupportedMediaTypeError
+	// Context is the detail of the error.
+	Context ChatAttachmentNotRotatableContext
+}
+
+// Unwrap answers the *UnsupportedMediaTypeError it is.
+func (e *ChatAttachmentNotRotatableError) Unwrap() error {
+	return e.UnsupportedMediaTypeError
+}
+
+// ChatAttachmentImageTooLargeError is the error code chat.attachment.image-too-large (413): The image is too large
+// to be rotated (its decoded size is bounded). Nothing was changed.
+//
+// It wraps *PayloadTooLargeError, which wraps *APIError: errors.As matches any of the three.
+type ChatAttachmentImageTooLargeError struct {
+	*PayloadTooLargeError
+}
+
+// Unwrap answers the *PayloadTooLargeError it is.
+func (e *ChatAttachmentImageTooLargeError) Unwrap() error {
+	return e.PayloadTooLargeError
+}
+
+// ChatAttachmentSharedDemoAssetError is the error code chat.attachment.shared-demo-asset (409): This photo is
+// shared by every demo organization: it is never rewritten. Nothing was changed.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ChatAttachmentSharedDemoAssetError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ChatAttachmentSharedDemoAssetError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ChatAttachmentChangedError is the error code chat.attachment.changed (409): The attachment changed while it was
+// rotated (deleted, expired or rotated by someone else). Nothing was changed.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ChatAttachmentChangedError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ChatAttachmentChangedError) Unwrap() error {
+	return e.ConflictError
+}
+
+// AccountingLedgerTagScopedError is the error code accounting.ledger.tag-scoped (403): The caller's tag scope
+// restricts what it sees (a member's, a role's or an organization key's), and the ledger is not tagged: its entries
+// carry every customer and every invoice. Such a caller never reads the ledger's lines or amounts; the chart of
+// accounts, its mappings, the fiscal years and the integrity check stay open to it.
+//
+// It wraps *PermissionDeniedError, which wraps *APIError: errors.As matches any of the three.
+type AccountingLedgerTagScopedError struct {
+	*PermissionDeniedError
+	// Context is the detail of the error.
+	Context AccountingLedgerTagScopedContext
+}
+
+// Unwrap answers the *PermissionDeniedError it is.
+func (e *AccountingLedgerTagScopedError) Unwrap() error {
+	return e.PermissionDeniedError
+}
+
+// AccountingLedgerIncompleteError is the error code accounting.ledger.incomplete (409): Documents of the period
+// have no entry in the ledger, so the file would leave them out: pending ones (a validated invoice, a payment of
+// such an invoice, an accepted incoming e-invoice) Myle books on its next start; missing ones nothing books any
+// more (dated in a closed fiscal year, a payment of an invoice already booked, an approved expense). The Stripe
+// payout fees are not counted. To take the file as it is anyway, send allowIncomplete=true.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type AccountingLedgerIncompleteError struct {
+	*ConflictError
+	// Context is the detail of the error.
+	Context AccountingLedgerIncompleteContext
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *AccountingLedgerIncompleteError) Unwrap() error {
+	return e.ConflictError
+}
+
+// AccountingReportPeriodSpansFiscalYearsError is the error code accounting.report.period-spans-fiscal-years (422):
+// The period meets more than one fiscal year. A report summing the ledger reads one fiscal year at a time: across a
+// closing it would count the balances twice (the closed year's movements and the opening entries carrying them),
+// and a FEC would number two entries alike. Ask for each fiscal year, or a period inside one.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type AccountingReportPeriodSpansFiscalYearsError struct {
+	*UnprocessableEntityError
+	// Context is the detail of the error.
+	Context AccountingReportPeriodSpansFiscalYearsContext
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *AccountingReportPeriodSpansFiscalYearsError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// AccountingReportTooLargeError is the error code accounting.report.too-large (422): The report would hold more
+// than this operation answers at once: ask for a shorter period.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type AccountingReportTooLargeError struct {
+	*UnprocessableEntityError
+	// Context is the detail of the error.
+	Context AccountingReportTooLargeContext
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *AccountingReportTooLargeError) Unwrap() error {
+	return e.UnprocessableEntityError
 }
 
 // EinvoicingOrganizationPaidPlanRequiredError is the error code einvoicing.organization.paid-plan-required (402):
@@ -1863,6 +2584,12 @@ func codeError(b *APIError) error {
 		e := &BillingInvoiceNotDuplicableError{APIError: b}
 		decodeContext(b, &e.Context)
 		return e
+	case "billing.invoice.reinvoice-skipped":
+		e := &BillingInvoiceReinvoiceSkippedError{APIError: b}
+		decodeContext(b, &e.Context)
+		return e
+	case "billing.invoice.reinvoice-conflict":
+		return &BillingInvoiceReinvoiceConflictError{APIError: b}
 	case "quotations.quotation.transition-refused":
 		e := &QuotationQuotationTransitionRefusedError{ConflictError: newConflictError(b)}
 		decodeContext(b, &e.Context)
@@ -1961,6 +2688,146 @@ func codeError(b *APIError) error {
 		return e
 	case "delivery-notes.delivery-note.lot-blocked":
 		e := &DeliveryNoteDeliveryNoteLotBlockedError{ConflictError: newConflictError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "journal.journal-note.not-author":
+		return &JournalJournalNoteNotAuthorError{PermissionDeniedError: newPermissionDeniedError(b)}
+	case "journal.journal-note.empty":
+		return &JournalJournalNoteEmptyError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+	case "journal.journal-note.source-deleted":
+		e := &JournalJournalNoteSourceDeletedError{ConflictError: newConflictError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "journal.journal-note.source-ephemeral":
+		e := &JournalJournalNoteSourceEphemeralError{ConflictError: newConflictError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "journal.journal-note.too-many-tags":
+		e := &JournalJournalNoteTooManyTagsError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "journal.reaction.invalid-emoji":
+		return &JournalReactionInvalidEmojiError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+	case "journal.attachment.type-not-allowed":
+		e := &JournalAttachmentTypeNotAllowedError{UnsupportedMediaTypeError: newUnsupportedMediaTypeError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "journal.attachment.file-too-large":
+		e := &JournalAttachmentFileTooLargeError{PayloadTooLargeError: newPayloadTooLargeError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "journal.attachment.storage-quota-exceeded":
+		e := &JournalAttachmentStorageQuotaExceededError{PayloadTooLargeError: newPayloadTooLargeError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "journal.attachment.demo-read-only":
+		return &JournalAttachmentDemoReadOnlyError{PermissionDeniedError: newPermissionDeniedError(b)}
+	case "journal.attachment.not-audio":
+		e := &JournalAttachmentNotAudioError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "journal.attachment.expired":
+		return &JournalAttachmentExpiredError{APIError: b}
+	case "journal.attachment.no-transcript":
+		e := &JournalAttachmentNoTranscriptError{NotFoundError: newNotFoundError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "journal.attachment.not-note-author":
+		return &JournalAttachmentNotNoteAuthorError{PermissionDeniedError: newPermissionDeniedError(b)}
+	case "journal.attachment.not-rotatable":
+		e := &JournalAttachmentNotRotatableError{UnsupportedMediaTypeError: newUnsupportedMediaTypeError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "journal.attachment.image-too-large":
+		return &JournalAttachmentImageTooLargeError{PayloadTooLargeError: newPayloadTooLargeError(b)}
+	case "journal.attachment.shared-demo-asset":
+		return &JournalAttachmentSharedDemoAssetError{ConflictError: newConflictError(b)}
+	case "journal.attachment.changed":
+		return &JournalAttachmentChangedError{ConflictError: newConflictError(b)}
+	case "chat.channel.access-required":
+		return &ChatChannelAccessRequiredError{PermissionDeniedError: newPermissionDeniedError(b)}
+	case "chat.channel.join-required":
+		return &ChatChannelJoinRequiredError{PermissionDeniedError: newPermissionDeniedError(b)}
+	case "chat.channel.admin-required":
+		return &ChatChannelAdminRequiredError{PermissionDeniedError: newPermissionDeniedError(b)}
+	case "chat.channel.default-channel":
+		return &ChatChannelDefaultChannelError{ConflictError: newConflictError(b)}
+	case "chat.channel.name-taken":
+		return &ChatChannelNameTakenError{ConflictError: newConflictError(b)}
+	case "chat.channel.archived":
+		return &ChatChannelArchivedError{ConflictError: newConflictError(b)}
+	case "chat.message.not-sender":
+		return &ChatMessageNotSenderError{PermissionDeniedError: newPermissionDeniedError(b)}
+	case "chat.message.system-message":
+		return &ChatMessageSystemMessageError{ConflictError: newConflictError(b)}
+	case "chat.message.deleted":
+		return &ChatMessageDeletedError{ConflictError: newConflictError(b)}
+	case "chat.message.edit-window-expired":
+		e := &ChatMessageEditWindowExpiredError{ConflictError: newConflictError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "chat.message.empty":
+		return &ChatMessageEmptyError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+	case "chat.message.consigned-in-journal":
+		e := &ChatMessageConsignedInJournalError{ConflictError: newConflictError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "chat.message.own-message":
+		return &ChatMessageOwnMessageError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+	case "chat.reaction.invalid-emoji":
+		return &ChatReactionInvalidEmojiError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+	case "chat.block.self":
+		return &ChatBlockSelfError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+	case "chat.attachment.type-not-allowed":
+		e := &ChatAttachmentTypeNotAllowedError{UnsupportedMediaTypeError: newUnsupportedMediaTypeError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "chat.attachment.file-too-large":
+		e := &ChatAttachmentFileTooLargeError{PayloadTooLargeError: newPayloadTooLargeError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "chat.attachment.storage-quota-exceeded":
+		e := &ChatAttachmentStorageQuotaExceededError{PayloadTooLargeError: newPayloadTooLargeError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "chat.attachment.demo-read-only":
+		return &ChatAttachmentDemoReadOnlyError{PermissionDeniedError: newPermissionDeniedError(b)}
+	case "chat.attachment.not-audio":
+		e := &ChatAttachmentNotAudioError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "chat.attachment.expired":
+		return &ChatAttachmentExpiredError{APIError: b}
+	case "chat.attachment.no-transcript":
+		e := &ChatAttachmentNoTranscriptError{NotFoundError: newNotFoundError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "chat.attachment.not-sender":
+		return &ChatAttachmentNotSenderError{PermissionDeniedError: newPermissionDeniedError(b)}
+	case "chat.attachment.not-rotatable":
+		e := &ChatAttachmentNotRotatableError{UnsupportedMediaTypeError: newUnsupportedMediaTypeError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "chat.attachment.image-too-large":
+		return &ChatAttachmentImageTooLargeError{PayloadTooLargeError: newPayloadTooLargeError(b)}
+	case "chat.attachment.shared-demo-asset":
+		return &ChatAttachmentSharedDemoAssetError{ConflictError: newConflictError(b)}
+	case "chat.attachment.changed":
+		return &ChatAttachmentChangedError{ConflictError: newConflictError(b)}
+	case "accounting.ledger.tag-scoped":
+		e := &AccountingLedgerTagScopedError{PermissionDeniedError: newPermissionDeniedError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "accounting.ledger.incomplete":
+		e := &AccountingLedgerIncompleteError{ConflictError: newConflictError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "accounting.report.period-spans-fiscal-years":
+		e := &AccountingReportPeriodSpansFiscalYearsError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "accounting.report.too-large":
+		e := &AccountingReportTooLargeError{UnprocessableEntityError: newUnprocessableEntityError(b)}
 		decodeContext(b, &e.Context)
 		return e
 	case "einvoicing.organization.paid-plan-required":

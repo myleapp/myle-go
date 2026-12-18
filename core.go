@@ -211,7 +211,10 @@ func (c *clientCore) send(ctx context.Context, op *operation, path string, query
 		header.Set("Accept-Language", language)
 	}
 	var payload []byte
-	if body != nil {
+	if upload, ok := body.(*multipartBody); ok {
+		payload = upload.data
+		header.Set("Content-Type", upload.contentType)
+	} else if body != nil {
 		var err error
 		if payload, err = json.Marshal(body); err != nil {
 			return nil, fmt.Errorf("myle: %s: the body cannot be encoded: %w", op.id, err)

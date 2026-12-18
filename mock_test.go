@@ -92,6 +92,13 @@ type fixtureOp struct {
 		PathParams map[string]string `json:"pathParams"`
 		Body       json.RawMessage   `json:"body"`
 	} `json:"request"`
+	// Upload is set when the operation receives a file (multipart/form-data): the bytes and the text fields to send.
+	Upload *struct {
+		FileField string                     `json:"fileField"`
+		Base64    []byte                     `json:"base64"`
+		Filename  string                     `json:"filename"`
+		Fields    map[string]json.RawMessage `json:"fields"`
+	} `json:"upload"`
 	Success struct {
 		Status  int               `json:"status"`
 		Headers map[string]string `json:"headers"`

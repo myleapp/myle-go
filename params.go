@@ -496,6 +496,378 @@ func (p MyAPIKeyUpdateParams) MarshalJSON() ([]byte, error) {
 	return o.bytes()
 }
 
+// MyChatGetMeInboxParams is the parameters of MyChatService.GetMeInbox (getMeChatInbox): its query parameters. A
+// nil *MyChatGetMeInboxParams sends none.
+type MyChatGetMeInboxParams struct {
+	// How many items to return, 20 by default, 50 at most.
+	Limit Opt[int] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *MyChatGetMeInboxParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "limit", p.Limit)
+	return q
+}
+
+// MyChatMessageGetMeParams is the parameters of MyChatMessagesService.GetMe (getMeChatMessages): its query
+// parameters. A nil *MyChatMessageGetMeParams sends none.
+type MyChatMessageGetMeParams struct {
+	// The text to look for, three characters at least.
+	Q string `json:"-"`
+	// How many messages to return, 20 by default, 50 at most.
+	Limit Opt[int] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *MyChatMessageGetMeParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "q", Value(p.Q))
+	addQuery(q, "limit", p.Limit)
+	return q
+}
+
+// MyChatChannelUpdateMeParams is the parameters of MyChatChannelsService.UpdateMe (updateMeChatChannel): its body's
+// members. A nil *MyChatChannelUpdateMeParams sends none.
+//
+// A merge patch of a channel (RFC 7396): an absent member is unchanged. A channel administrator (and, on a public
+// channel, a member who manages the organization's channels) may change it. The default channel keeps its name.
+//
+// A merge patch: a member left out is unchanged, myle.Null clears it.
+type MyChatChannelUpdateMeParams struct {
+	// The new name, 1 to 60 characters, unique among the organization's live channels; null is refused.
+	Name Opt[string] `json:"name"`
+	// The new topic; null (or an empty text) clears it.
+	Topic Opt[string] `json:"topic"`
+	// Whether external guests may be invited; null is refused.
+	AllowExternal Opt[bool] `json:"allowExternal"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p MyChatChannelUpdateMeParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	optField(&o, "name", p.Name)
+	optField(&o, "topic", p.Topic)
+	optField(&o, "allowExternal", p.AllowExternal)
+	return o.bytes()
+}
+
+// MyChatChannelSetNotificationLevelParams is the parameters of MyChatChannelsService.SetNotificationLevel
+// (setChatChannelNotificationLevel): its body's members. A nil *MyChatChannelSetNotificationLevelParams sends none.
+//
+// The caller's notification level on a channel.
+//
+// A member of type Opt is left out unless set.
+type MyChatChannelSetNotificationLevelParams struct {
+	// ALL (every message), MENTIONS (what names the caller) or MUTED (nothing).
+	Level string `json:"level"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p MyChatChannelSetNotificationLevelParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	o.field("level", p.Level)
+	return o.bytes()
+}
+
+// MyChatChannelMarkReadParams is the parameters of MyChatChannelsService.MarkRead (markChatChannelRead): its body's
+// members. A nil *MyChatChannelMarkReadParams sends none.
+//
+// Where the caller has read a channel (or a thread) up to.
+//
+// A member of type Opt is left out unless set.
+type MyChatChannelMarkReadParams struct {
+	// The message the caller has read up to (chatMessage_<uuid>): everything written at or before it is read.
+	// Preferred to upTo, whose instants are cut to the second.
+	UpToChatMessageID Opt[string] `json:"upToChatMessageId"`
+	// The instant the caller has read up to (RFC 3339, UTC), when upToChatMessageId is absent; now when both are
+	// absent. The mark never moves back, nor past the server's clock.
+	UpTo Opt[string] `json:"upTo"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p MyChatChannelMarkReadParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	optField(&o, "upToChatMessageId", p.UpToChatMessageID)
+	optField(&o, "upTo", p.UpTo)
+	return o.bytes()
+}
+
+// MyChatChannelActivityListParams is the parameters of MyChatChannelActivityService.List (listChatChannelActivity):
+// its query parameters. A nil *MyChatChannelActivityListParams sends none.
+type MyChatChannelActivityListParams struct {
+	// The first day of the window (YYYY-MM-DD, Europe/Paris); the first of the current month when absent.
+	From Opt[string] `json:"-"`
+	// The last day of the window; a month after from when absent, at most 13 months after it.
+	To Opt[string] `json:"-"`
+	// Count only the messages whose body contains this text, three characters at least.
+	Q Opt[string] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *MyChatChannelActivityListParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "from", p.From)
+	addQuery(q, "to", p.To)
+	addQuery(q, "q", p.Q)
+	return q
+}
+
+// MyChatChannelMessageListChatParams is the parameters of MyChatChannelMessagesService.ListChat (listChatMessages):
+// its query parameters. A nil *MyChatChannelMessageListChatParams sends none.
+type MyChatChannelMessageListChatParams struct {
+	// Search the channel's messages instead of reading its flow: the text to look for, three characters at least
+	// (below, the answer is empty). Exclusive with the other windows.
+	Q Opt[string] `json:"-"`
+	// The nextCursor of the previous page: the messages before it. Exclusive with the other windows. The paginator
+	// starts there, then follows nextCursor.
+	Cursor Opt[string] `json:"-"`
+	// The newerCursor of a page: the messages after it, the newest first, to catch up. Exclusive with the other
+	// windows.
+	NewerThan Opt[string] `json:"-"`
+	// A message (chatMessage_<uuid>): the page is the messages before it, it, and the messages after it, to open a
+	// quote, a result, a mention. A reply in a thread opens around its root. Exclusive with the other windows.
+	Around Opt[string] `json:"-"`
+	// A day (YYYY-MM-DD, Europe/Paris): the page is the first messages of that day, from midnight. Exclusive with
+	// the other windows.
+	Day Opt[string] `json:"-"`
+	// The page size, 50 by default, 100 at most.
+	Limit Opt[int] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *MyChatChannelMessageListChatParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "q", p.Q)
+	addQuery(q, "cursor", p.Cursor)
+	addQuery(q, "newerThan", p.NewerThan)
+	addQuery(q, "around", p.Around)
+	addQuery(q, "day", p.Day)
+	addQuery(q, "limit", p.Limit)
+	return q
+}
+
+// MyChatChannelMessageCreateChatParams is the parameters of MyChatChannelMessagesService.CreateChat
+// (createChatMessage): its body's members. A nil *MyChatChannelMessageCreateChatParams sends none.
+//
+// A message to write. Text and/or chatAttachmentIds: a message made of files alone is fine, one made of nothing is
+// refused.
+//
+// A member of type Opt is left out unless set.
+type MyChatChannelMessageCreateChatParams struct {
+	// The text, at most 4000 characters, with its inline tokens (@[u:<userId>], #[d:<type>:<id>]).
+	Body Opt[string] `json:"body"`
+	// The root of the thread this message replies in (chatMessage_<uuid>), in this channel. A reply to a reply
+	// attaches to the root. The message then lives in the thread, not in the flow.
+	ParentChatMessageID Opt[string] `json:"parentChatMessageId"`
+	// The message this one quotes (chatMessage_<uuid>), in this channel; ignored when parentChatMessageId is sent:
+	// the thread says what one replies to.
+	ReplyToChatMessageID Opt[string] `json:"replyToChatMessageId"`
+	// Uploaded files to attach (chatAttachment_<uuid>), at most ten, your own and not yet attached.
+	ChatAttachmentIDs Opt[[]string] `json:"chatAttachmentIds"`
+	// A key of the caller's own choosing, at most 80 characters, for an offline queue: the same key from the same
+	// member in this channel answers the message it made, with 200, and nothing is sent twice. It comes back on the
+	// message and on the live event, which is how the client recognizes its own.
+	ClientKey Opt[string] `json:"clientKey"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p MyChatChannelMessageCreateChatParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	optField(&o, "body", p.Body)
+	optField(&o, "parentChatMessageId", p.ParentChatMessageID)
+	optField(&o, "replyToChatMessageId", p.ReplyToChatMessageID)
+	optField(&o, "chatAttachmentIds", p.ChatAttachmentIDs)
+	optField(&o, "clientKey", p.ClientKey)
+	return o.bytes()
+}
+
+// MyChatChannelMessageUpdateChatParams is the parameters of MyChatChannelMessagesService.UpdateChat
+// (updateChatMessage): its body's members. A nil *MyChatChannelMessageUpdateChatParams sends none.
+//
+// The changes to a message.
+//
+// A merge patch: a member left out is unchanged, myle.Null clears it.
+type MyChatChannelMessageUpdateChatParams struct {
+	// The new text, at most 4000 characters: required, a message keeps its text.
+	Body string `json:"body"`
+	// Uploaded files to ATTACH (chatAttachment_<uuid>), your own and not yet attached, ten at most in all.
+	ChatAttachmentIDs Opt[[]string] `json:"chatAttachmentIds"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p MyChatChannelMessageUpdateChatParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	o.field("body", p.Body)
+	optField(&o, "chatAttachmentIds", p.ChatAttachmentIDs)
+	return o.bytes()
+}
+
+// MyChatChannelMessageReportChatParams is the parameters of MyChatChannelMessagesService.ReportChat
+// (reportChatMessage): its body's members. A nil *MyChatChannelMessageReportChatParams sends none.
+//
+// A report of a message.
+//
+// A member of type Opt is left out unless set.
+type MyChatChannelMessageReportChatParams struct {
+	// SPAM, ABUSE or OTHER.
+	Reason string `json:"reason"`
+	// What the reporter adds, 500 characters at most.
+	Comment Opt[string] `json:"comment"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p MyChatChannelMessageReportChatParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	o.field("reason", p.Reason)
+	optField(&o, "comment", p.Comment)
+	return o.bytes()
+}
+
+// MyChatChannelMessageGetChatLinkPreviewParams is the parameters of MyChatChannelMessagesService.GetChatLinkPreview
+// (getChatMessageLinkPreview): its query parameters. A nil *MyChatChannelMessageGetChatLinkPreviewParams sends
+// none.
+type MyChatChannelMessageGetChatLinkPreviewParams struct {
+	// The link, as it stands in the message.
+	URL string `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *MyChatChannelMessageGetChatLinkPreviewParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "url", Value(p.URL))
+	return q
+}
+
+// MyChatChannelMessageMarkChatThreadReadParams is the parameters of MyChatChannelMessagesService.MarkChatThreadRead
+// (markChatThreadRead): its body's members. A nil *MyChatChannelMessageMarkChatThreadReadParams sends none.
+//
+// Where the caller has read a channel (or a thread) up to.
+//
+// A member of type Opt is left out unless set.
+type MyChatChannelMessageMarkChatThreadReadParams struct {
+	// The message the caller has read up to (chatMessage_<uuid>): everything written at or before it is read.
+	// Preferred to upTo, whose instants are cut to the second.
+	UpToChatMessageID Opt[string] `json:"upToChatMessageId"`
+	// The instant the caller has read up to (RFC 3339, UTC), when upToChatMessageId is absent; now when both are
+	// absent. The mark never moves back, nor past the server's clock.
+	UpTo Opt[string] `json:"upTo"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p MyChatChannelMessageMarkChatThreadReadParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	optField(&o, "upToChatMessageId", p.UpToChatMessageID)
+	optField(&o, "upTo", p.UpTo)
+	return o.bytes()
+}
+
+// MyChatChannelAttachmentUploadChatParams is the parameters of MyChatChannelAttachmentsService.UploadChat
+// (uploadChatAttachment): the file and its fields (a multipart/form-data body). A nil
+// *MyChatChannelAttachmentUploadChatParams is refused: the file is required.
+type MyChatChannelAttachmentUploadChatParams struct {
+	// The file. Its type is detected from its content, not only from the Content-Type of the part. Required:
+	// FileFromPath, FileFromBytes or FileFromReader.
+	File *FileUpload `json:"-"`
+	// The name to keep, as the client knows it. A client that percent-escapes the name of a part (React Native)
+	// sends the real one here; absent, the part's own file name is used.
+	Filename Opt[string] `json:"-"`
+	// Makes the attachment ephemeral: its file is deleted this many seconds after the message that sends it is
+	// created, clamped to 60 seconds..90 days. Absent: kept for good.
+	TtlSeconds Opt[int] `json:"-"`
+}
+
+// multipart answers the body to send: the fields given as text parts, then the file.
+func (p *MyChatChannelAttachmentUploadChatParams) multipart() (*multipartBody, error) {
+	if p == nil {
+		return newMultipart("uploadChatAttachment", "file", nil, nil)
+	}
+	var form []formField
+	addForm(&form, "filename", p.Filename)
+	addForm(&form, "ttlSeconds", p.TtlSeconds)
+	return newMultipart("uploadChatAttachment", "file", p.File, form)
+}
+
+// MyChatChannelAttachmentRotateChatParams is the parameters of MyChatChannelAttachmentsService.RotateChat
+// (rotateChatAttachment): its body's members. A nil *MyChatChannelAttachmentRotateChatParams sends none.
+//
+// How to turn a photo.
+//
+// A member of type Opt is left out unless set.
+type MyChatChannelAttachmentRotateChatParams struct {
+	// How many quarter turns clockwise: 1 (90°), 2 (180°) or 3 (270°).
+	QuarterTurns int `json:"quarterTurns"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p MyChatChannelAttachmentRotateChatParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	o.field("quarterTurns", p.QuarterTurns)
+	return o.bytes()
+}
+
+// MyPresenceSetMeParams is the parameters of MyPresenceService.SetMe (setMePresence): its body's members. A nil
+// *MyPresenceSetMeParams sends none.
+//
+// What a device declares of itself: the state of the person at it, and which device it is.
+//
+// A member of type Opt is left out unless set.
+type MyPresenceSetMeParams struct {
+	// ACTIVE (the person is there), IDLE (the app is open, they are not), OFFLINE (the farewell, as the app hides).
+	State string `json:"state"`
+	// Identifies the tab (web) or the device (mobile): what lets a sleeping phone not switch the desktop off. At
+	// most 64 characters.
+	DeviceKey string `json:"deviceKey"`
+	// DESKTOP or MOBILE, or absent.
+	DeviceType Opt[string] `json:"deviceType"`
+	// Mobile only: whether the operating system lets the app notify. It is written on the device named by
+	// `X-MyleApp-Device-Id`.
+	PushEnabled Opt[bool] `json:"pushEnabled"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p MyPresenceSetMeParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	o.field("state", p.State)
+	o.field("deviceKey", p.DeviceKey)
+	optField(&o, "deviceType", p.DeviceType)
+	optField(&o, "pushEnabled", p.PushEnabled)
+	return o.bytes()
+}
+
+// MyPresenceUpdateMeSettingsParams is the parameters of MyPresenceService.UpdateMeSettings
+// (updateMePresenceSettings): its body's members. A nil *MyPresenceUpdateMeSettingsParams sends none.
+//
+// A merge patch of the presence settings: an absent member is unchanged.
+//
+// A merge patch: a member left out is unchanged, myle.Null clears it.
+type MyPresenceUpdateMeSettingsParams struct {
+	// false to hide the caller's status from the others, true to show it.
+	IsVisible Opt[bool] `json:"isVisible"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p MyPresenceUpdateMeSettingsParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	optField(&o, "isVisible", p.IsVisible)
+	return o.bytes()
+}
+
 // APIKeyCreateParams is the parameters of APIKeysService.Create (createApiKey): its body's members. A nil
 // *APIKeyCreateParams sends none.
 //
@@ -2735,6 +3107,150 @@ func (p *DeliveryModeListParams) query() url.Values {
 	return q
 }
 
+// JournalNoteListParams is the parameters of JournalNotesService.List (listJournalNotes): its query parameters. A
+// nil *JournalNoteListParams sends none.
+type JournalNoteListParams struct {
+	// Notes carrying this tag (case ignored, without the #).
+	Tag Opt[string] `json:"-"`
+	// true: only the notes that name the caller (« Me concernent »).
+	Mentioned Opt[bool] `json:"-"`
+	// Text searched in the notes' bodies, accents and case ignored, at least three characters.
+	Q Opt[string] `json:"-"`
+	// Notes filed on or after this day (YYYY-MM-DD).
+	From Opt[string] `json:"-"`
+	// Notes filed on or before this day (YYYY-MM-DD).
+	To Opt[string] `json:"-"`
+	// The page size, 50 by default, 200 at most.
+	Limit Opt[int] `json:"-"`
+	// The nextCursor of the previous page. The paginator starts there, then follows nextCursor.
+	Cursor Opt[string] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *JournalNoteListParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "tag", p.Tag)
+	addQuery(q, "mentioned", p.Mentioned)
+	addQuery(q, "q", p.Q)
+	addQuery(q, "from", p.From)
+	addQuery(q, "to", p.To)
+	addQuery(q, "limit", p.Limit)
+	addQuery(q, "cursor", p.Cursor)
+	return q
+}
+
+// JournalNoteCreateParams is the parameters of JournalNotesService.Create (createJournalNote): its body's members.
+// A nil *JournalNoteCreateParams sends none.
+//
+// A note to file. Free-standing: body and/or journalAttachmentIds. Consigned: sourceChatMessageId (a chat message),
+// whose text is the body unless one is sent. A note made of files alone is fine; one made of nothing is refused.
+//
+// A member of type Opt is left out unless set.
+type JournalNoteCreateParams struct {
+	// The text, at most 4000 characters, with its inline tokens (@[u:<userId>], #hashtags…).
+	Body Opt[string] `json:"body"`
+	// The day to file it under (YYYY-MM-DD): today (Paris) when absent, within ten years back and a year ahead.
+	NoteDate Opt[string] `json:"noteDate"`
+	// Consign this chat message (chatMessage_<uuid>): the note takes its text, its author and points at it. A
+	// message is consigned once: asking again answers the first note with 200.
+	SourceChatMessageID Opt[string] `json:"sourceChatMessageId"`
+	// Uploaded files to attach (journalAttachment_<uuid>), at most ten, your own and not yet attached.
+	JournalAttachmentIDs Opt[[]string] `json:"journalAttachmentIds"`
+	// A key of the caller's own choosing, at most 80 characters, for an offline queue: the same key from the same
+	// member answers the note it made, with 200.
+	ClientKey Opt[string] `json:"clientKey"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p JournalNoteCreateParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	optField(&o, "body", p.Body)
+	optField(&o, "noteDate", p.NoteDate)
+	optField(&o, "sourceChatMessageId", p.SourceChatMessageID)
+	optField(&o, "journalAttachmentIds", p.JournalAttachmentIDs)
+	optField(&o, "clientKey", p.ClientKey)
+	return o.bytes()
+}
+
+// JournalNoteListActivityParams is the parameters of JournalNotesService.ListActivity (listJournalNoteActivity):
+// its query parameters. A nil *JournalNoteListActivityParams sends none.
+type JournalNoteListActivityParams struct {
+	// The first day of the window (YYYY-MM-DD); the first of the current month when absent.
+	From Opt[string] `json:"-"`
+	// The last day of the window; a month after from when absent, never before from, at most 13 months after it.
+	To Opt[string] `json:"-"`
+	// Count only the notes carrying this tag.
+	Tag Opt[string] `json:"-"`
+	// Count only the notes whose body contains this text, three characters at least.
+	Q Opt[string] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *JournalNoteListActivityParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "from", p.From)
+	addQuery(q, "to", p.To)
+	addQuery(q, "tag", p.Tag)
+	addQuery(q, "q", p.Q)
+	return q
+}
+
+// JournalNoteMarkJournalReadParams is the parameters of JournalNotesService.MarkJournalRead (markJournalRead): its
+// body's members. A nil *JournalNoteMarkJournalReadParams sends none.
+//
+// Where the caller has read the journal up to.
+//
+// A member of type Opt is left out unless set.
+type JournalNoteMarkJournalReadParams struct {
+	// The instant the caller has read up to (RFC 3339, UTC): the journal is read up to the newest note created at
+	// or before it. Now when absent. The mark never moves back, nor past the server's clock.
+	UpTo Opt[string] `json:"upTo"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p JournalNoteMarkJournalReadParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	optField(&o, "upTo", p.UpTo)
+	return o.bytes()
+}
+
+// JournalNoteUpdateParams is the parameters of JournalNotesService.Update (updateJournalNote): its body's members.
+// A nil *JournalNoteUpdateParams sends none.
+//
+// A merge patch of a journal note (RFC 7396): an absent member is unchanged. Only the note's author and the member
+// who consigned it may edit it. A patch that changes nothing writes nothing.
+//
+// A merge patch: a member left out is unchanged, myle.Null clears it.
+type JournalNoteUpdateParams struct {
+	// The new text, at most 4000 characters; null or empty clears it (only a note that keeps a file, or a consigned
+	// message, can be left without text). The replaced text is kept as a revision.
+	Body Opt[string] `json:"body"`
+	// Tags to ADD, as #hashtags on a last line of the text (a note's tags are the hashtags of its text): the ones
+	// it already carries are skipped; a note carries ten at most. To drop a tag, edit the body. null is refused.
+	Tags Opt[[]string] `json:"tags"`
+	// Refile the note under this day (YYYY-MM-DD, within ten years back and a year ahead); null is refused.
+	NoteDate Opt[string] `json:"noteDate"`
+	// Uploaded files to ATTACH (journalAttachment_<uuid>), your own and not yet attached, ten at most on the note
+	// once added; null is refused.
+	JournalAttachmentIDs Opt[[]string] `json:"journalAttachmentIds"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p JournalNoteUpdateParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	optField(&o, "body", p.Body)
+	optField(&o, "tags", p.Tags)
+	optField(&o, "noteDate", p.NoteDate)
+	optField(&o, "journalAttachmentIds", p.JournalAttachmentIDs)
+	return o.bytes()
+}
+
 // EinvoicingResourceReplaceAddressParams is the parameters of EinvoicingResourceService.ReplaceAddress
 // (replaceEinvoicingAddress): its body's members. A nil *EinvoicingResourceReplaceAddressParams sends none.
 //
@@ -2919,5 +3435,441 @@ func (p *PaymentsAccountResourceListSepaFeesParams) query() url.Values {
 	}
 	addQuery(q, "limit", p.Limit)
 	addQuery(q, "cursor", p.Cursor)
+	return q
+}
+
+// JournalEntryListParams is the parameters of JournalEntriesService.List (listJournalEntries): its query
+// parameters. A nil *JournalEntryListParams sends none.
+type JournalEntryListParams struct {
+	// Entries of one of these journals (repeat it for several): VE, AC, BQ, CA, OD. Each value is sent
+	// (name=a&name=b).
+	Journal []JournalEntryListJournal `json:"-"`
+	// The fiscal year (fiscalYear_<uuid>): its bounds; not with entryDateFrom or entryDateTo.
+	FiscalYearID Opt[string] `json:"-"`
+	// The first day (YYYY-MM-DD), included.
+	EntryDateFrom Opt[string] `json:"-"`
+	// The last day (YYYY-MM-DD), included.
+	EntryDateTo Opt[string] `json:"-"`
+	// Lines on an account whose number starts with this (411 for every customer account).
+	AccountNumber Opt[string] `json:"-"`
+	// Entries booking one of these documents, their source.id (repeat it for several): invoice_<uuid>,
+	// payment_<uuid>, incomingEinvoice_<uuid>; every booking of it, its reversals and a booking again included.
+	// Each value is sent (name=a&name=b).
+	SourceID []string `json:"-"`
+	// Entries posted strictly after this instant (RFC 3339): the delta of a synchronization, with sort=postedAt.
+	PostedAfter Opt[string] `json:"-"`
+	// Text searched in the entry's label and document reference.
+	Q Opt[string] `json:"-"`
+	// entryDate, -entryDate, postedAt, -postedAt; entryDate by default. Ties are broken by the journal, the entry's
+	// number and the id.
+	Sort Opt[JournalEntryListSort] `json:"-"`
+	// The page size, 50 by default, 200 at most.
+	Limit Opt[int] `json:"-"`
+	// The nextCursor of the previous page, with the same filters and sort (another list's, sort's or filters'
+	// cursor: 400 core.bad-request). The paginator starts there, then follows nextCursor.
+	Cursor Opt[string] `json:"-"`
+	// true: the answer gives totalCount (one more count on the server); absent or false: it does not.
+	IncludeTotal Opt[bool] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *JournalEntryListParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQueryList(q, "journal", p.Journal)
+	addQuery(q, "fiscalYearId", p.FiscalYearID)
+	addQuery(q, "entryDateFrom", p.EntryDateFrom)
+	addQuery(q, "entryDateTo", p.EntryDateTo)
+	addQuery(q, "accountNumber", p.AccountNumber)
+	addQueryList(q, "sourceId", p.SourceID)
+	addQuery(q, "postedAfter", p.PostedAfter)
+	addQuery(q, "q", p.Q)
+	addQuery(q, "sort", p.Sort)
+	addQuery(q, "limit", p.Limit)
+	addQuery(q, "cursor", p.Cursor)
+	addQuery(q, "includeTotal", p.IncludeTotal)
+	return q
+}
+
+// JournalLineListParams is the parameters of JournalLinesService.List (listJournalLines): its query parameters. A
+// nil *JournalLineListParams sends none.
+type JournalLineListParams struct {
+	// Entries of one of these journals (repeat it for several): VE, AC, BQ, CA, OD. Each value is sent
+	// (name=a&name=b).
+	Journal []JournalLineListJournal `json:"-"`
+	// The fiscal year (fiscalYear_<uuid>): its bounds; not with entryDateFrom or entryDateTo.
+	FiscalYearID Opt[string] `json:"-"`
+	// The first day (YYYY-MM-DD), included.
+	EntryDateFrom Opt[string] `json:"-"`
+	// The last day (YYYY-MM-DD), included.
+	EntryDateTo Opt[string] `json:"-"`
+	// Lines on an account whose number starts with this (411 for every customer account).
+	AccountNumber Opt[string] `json:"-"`
+	// Entries booking one of these documents, their source.id (repeat it for several): invoice_<uuid>,
+	// payment_<uuid>, incomingEinvoice_<uuid>; every booking of it, its reversals and a booking again included.
+	// Each value is sent (name=a&name=b).
+	SourceID []string `json:"-"`
+	// Entries posted strictly after this instant (RFC 3339): the delta of a synchronization, with sort=postedAt.
+	PostedAfter Opt[string] `json:"-"`
+	// Text searched in the entry's label and document reference.
+	Q Opt[string] `json:"-"`
+	// true: the lettered lines only; false: the others.
+	IsLettered Opt[bool] `json:"-"`
+	// entryDate, -entryDate; entryDate by default. Ties are broken by the journal, the entry's number and the id.
+	Sort Opt[JournalLineListSort] `json:"-"`
+	// The page size, 50 by default, 200 at most.
+	Limit Opt[int] `json:"-"`
+	// The nextCursor of the previous page, with the same filters and sort (another list's, sort's or filters'
+	// cursor: 400 core.bad-request). The paginator starts there, then follows nextCursor.
+	Cursor Opt[string] `json:"-"`
+	// true: the answer gives totalCount (one more count on the server); absent or false: it does not.
+	IncludeTotal Opt[bool] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *JournalLineListParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQueryList(q, "journal", p.Journal)
+	addQuery(q, "fiscalYearId", p.FiscalYearID)
+	addQuery(q, "entryDateFrom", p.EntryDateFrom)
+	addQuery(q, "entryDateTo", p.EntryDateTo)
+	addQuery(q, "accountNumber", p.AccountNumber)
+	addQueryList(q, "sourceId", p.SourceID)
+	addQuery(q, "postedAfter", p.PostedAfter)
+	addQuery(q, "q", p.Q)
+	addQuery(q, "isLettered", p.IsLettered)
+	addQuery(q, "sort", p.Sort)
+	addQuery(q, "limit", p.Limit)
+	addQuery(q, "cursor", p.Cursor)
+	addQuery(q, "includeTotal", p.IncludeTotal)
+	return q
+}
+
+// ReportGetTrialBalanceParams is the parameters of ReportsService.GetTrialBalance (getTrialBalance): its query
+// parameters. A nil *ReportGetTrialBalanceParams sends none.
+type ReportGetTrialBalanceParams struct {
+	// The fiscal year (fiscalYear_<uuid>): its bounds; not with entryDateFrom or entryDateTo.
+	FiscalYearID Opt[string] `json:"-"`
+	// The first day (YYYY-MM-DD), included.
+	EntryDateFrom Opt[string] `json:"-"`
+	// The last day (YYYY-MM-DD), included.
+	EntryDateTo Opt[string] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *ReportGetTrialBalanceParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "fiscalYearId", p.FiscalYearID)
+	addQuery(q, "entryDateFrom", p.EntryDateFrom)
+	addQuery(q, "entryDateTo", p.EntryDateTo)
+	return q
+}
+
+// ReportGetGeneralLedgerParams is the parameters of ReportsService.GetGeneralLedger (getGeneralLedger): its query
+// parameters. A nil *ReportGetGeneralLedgerParams sends none.
+type ReportGetGeneralLedgerParams struct {
+	// The account (its exact number: 411000).
+	AccountNumber string `json:"-"`
+	// The fiscal year (fiscalYear_<uuid>): its bounds; not with entryDateFrom or entryDateTo.
+	FiscalYearID Opt[string] `json:"-"`
+	// The first day (YYYY-MM-DD), included.
+	EntryDateFrom Opt[string] `json:"-"`
+	// The last day (YYYY-MM-DD), included.
+	EntryDateTo Opt[string] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *ReportGetGeneralLedgerParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "accountNumber", Value(p.AccountNumber))
+	addQuery(q, "fiscalYearId", p.FiscalYearID)
+	addQuery(q, "entryDateFrom", p.EntryDateFrom)
+	addQuery(q, "entryDateTo", p.EntryDateTo)
+	return q
+}
+
+// ReportGetFinancialStatementsParams is the parameters of ReportsService.GetFinancialStatements
+// (getFinancialStatements): its query parameters. A nil *ReportGetFinancialStatementsParams sends none.
+type ReportGetFinancialStatementsParams struct {
+	// The fiscal year (fiscalYear_<uuid>): its bounds; not with entryDateFrom or entryDateTo.
+	FiscalYearID Opt[string] `json:"-"`
+	// The first day (YYYY-MM-DD), included.
+	EntryDateFrom Opt[string] `json:"-"`
+	// The last day (YYYY-MM-DD), included.
+	EntryDateTo Opt[string] `json:"-"`
+	// The sector the PDF compares with: AGRICOLE, BTP, COMMERCE, INDUSTRIE, TRANSPORT, HOTELLERIE_RESTAURATION,
+	// SERVICES, GENERAL.
+	Sector Opt[ReportGetFinancialStatementsSector] `json:"-"`
+	// true: the file even while documents of the period have no entry (accounting.ledger.incomplete otherwise).
+	AllowIncomplete Opt[bool] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *ReportGetFinancialStatementsParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "fiscalYearId", p.FiscalYearID)
+	addQuery(q, "entryDateFrom", p.EntryDateFrom)
+	addQuery(q, "entryDateTo", p.EntryDateTo)
+	addQuery(q, "sector", p.Sector)
+	addQuery(q, "allowIncomplete", p.AllowIncomplete)
+	return q
+}
+
+// GetFinancialStatementsPDFParams is the parameters of ReportsService.DownloadPDF (getFinancialStatementsPdf): its
+// query parameters. A nil *GetFinancialStatementsPDFParams sends none.
+type GetFinancialStatementsPDFParams struct {
+	// The fiscal year (fiscalYear_<uuid>): its bounds; not with entryDateFrom or entryDateTo.
+	FiscalYearID Opt[string] `json:"-"`
+	// The first day (YYYY-MM-DD), included.
+	EntryDateFrom Opt[string] `json:"-"`
+	// The last day (YYYY-MM-DD), included.
+	EntryDateTo Opt[string] `json:"-"`
+	// The sector the PDF compares with: AGRICOLE, BTP, COMMERCE, INDUSTRIE, TRANSPORT, HOTELLERIE_RESTAURATION,
+	// SERVICES, GENERAL.
+	Sector Opt[ReportGetFinancialStatementsSector] `json:"-"`
+	// true: the file even while documents of the period have no entry (accounting.ledger.incomplete otherwise).
+	AllowIncomplete Opt[bool] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *GetFinancialStatementsPDFParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "fiscalYearId", p.FiscalYearID)
+	addQuery(q, "entryDateFrom", p.EntryDateFrom)
+	addQuery(q, "entryDateTo", p.EntryDateTo)
+	addQuery(q, "sector", p.Sector)
+	addQuery(q, "allowIncomplete", p.AllowIncomplete)
+	return q
+}
+
+// ReportGetVatReturnParams is the parameters of ReportsService.GetVatReturn (getVatReturn): its query parameters. A
+// nil *ReportGetVatReturnParams sends none.
+type ReportGetVatReturnParams struct {
+	// The fiscal year (fiscalYear_<uuid>): its bounds; not with entryDateFrom or entryDateTo.
+	FiscalYearID Opt[string] `json:"-"`
+	// The first day (YYYY-MM-DD), included.
+	EntryDateFrom Opt[string] `json:"-"`
+	// The last day (YYYY-MM-DD), included.
+	EntryDateTo Opt[string] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *ReportGetVatReturnParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "fiscalYearId", p.FiscalYearID)
+	addQuery(q, "entryDateFrom", p.EntryDateFrom)
+	addQuery(q, "entryDateTo", p.EntryDateTo)
+	return q
+}
+
+// GetFecParams is the parameters of ReportsService.GetFec (getFec): its query parameters. A nil *GetFecParams sends
+// none.
+type GetFecParams struct {
+	// The fiscal year (fiscalYear_<uuid>): its bounds; not with entryDateFrom or entryDateTo.
+	FiscalYearID Opt[string] `json:"-"`
+	// The first day (YYYY-MM-DD), included.
+	EntryDateFrom Opt[string] `json:"-"`
+	// The last day (YYYY-MM-DD), included.
+	EntryDateTo Opt[string] `json:"-"`
+	// true: the file even while documents of the period have no entry (accounting.ledger.incomplete otherwise).
+	AllowIncomplete Opt[bool] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *GetFecParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "fiscalYearId", p.FiscalYearID)
+	addQuery(q, "entryDateFrom", p.EntryDateFrom)
+	addQuery(q, "entryDateTo", p.EntryDateTo)
+	addQuery(q, "allowIncomplete", p.AllowIncomplete)
+	return q
+}
+
+// GetInvoiceAccountingExportParams is the parameters of ReportsService.GetInvoiceAccountingExport
+// (getInvoiceAccountingExport): its query parameters. A nil *GetInvoiceAccountingExportParams sends none.
+type GetInvoiceAccountingExportParams struct {
+	// The format of the file: CEGID, ISACOMPTA, FEC, PENNYLANE, EBP, FULLL, SAGE, CIEL.
+	ExportFormat GetInvoiceAccountingExportExportFormat `json:"-"`
+	// The first issue date (YYYY-MM-DD), included.
+	IssueDateFrom string `json:"-"`
+	// The last issue date (YYYY-MM-DD), included.
+	IssueDateTo string `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *GetInvoiceAccountingExportParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "exportFormat", Value(p.ExportFormat))
+	addQuery(q, "issueDateFrom", Value(p.IssueDateFrom))
+	addQuery(q, "issueDateTo", Value(p.IssueDateTo))
+	return q
+}
+
+// VatDeclarationListParams is the parameters of VatDeclarationsService.List (listVatDeclarations): its query
+// parameters. A nil *VatDeclarationListParams sends none.
+type VatDeclarationListParams struct {
+	// The year (2026); this year by default.
+	Year Opt[int] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *VatDeclarationListParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "year", p.Year)
+	return q
+}
+
+// VatDeclarationGetBoxSourcesParams is the parameters of VatDeclarationsService.GetBoxSources
+// (getVatDeclarationBoxSources): its query parameters. A nil *VatDeclarationGetBoxSourcesParams sends none.
+type VatDeclarationGetBoxSourcesParams struct {
+	// The box's id, as the declaration gives it (0979, 08-base…).
+	BoxID string `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *VatDeclarationGetBoxSourcesParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "boxId", Value(p.BoxID))
+	return q
+}
+
+// JournalAttachmentUploadParams is the parameters of JournalAttachmentsService.Upload (uploadJournalAttachment):
+// the file and its fields (a multipart/form-data body). A nil *JournalAttachmentUploadParams is refused: the file
+// is required.
+type JournalAttachmentUploadParams struct {
+	// The file. Its type is detected from its content, not only from the Content-Type of the part. Required:
+	// FileFromPath, FileFromBytes or FileFromReader.
+	File *FileUpload `json:"-"`
+	// The name to keep, as the client knows it. A client that percent-escapes the name of a part (React Native)
+	// sends the real one here; absent, the part's own file name is used.
+	Filename Opt[string] `json:"-"`
+	// Makes the attachment ephemeral: its file is deleted this many seconds after the note that sends it is
+	// created, clamped to 60 seconds..90 days. Absent: kept for good.
+	TtlSeconds Opt[int] `json:"-"`
+}
+
+// multipart answers the body to send: the fields given as text parts, then the file.
+func (p *JournalAttachmentUploadParams) multipart() (*multipartBody, error) {
+	if p == nil {
+		return newMultipart("uploadJournalAttachment", "file", nil, nil)
+	}
+	var form []formField
+	addForm(&form, "filename", p.Filename)
+	addForm(&form, "ttlSeconds", p.TtlSeconds)
+	return newMultipart("uploadJournalAttachment", "file", p.File, form)
+}
+
+// JournalAttachmentRotateParams is the parameters of JournalAttachmentsService.Rotate (rotateJournalAttachment):
+// its body's members. A nil *JournalAttachmentRotateParams sends none.
+//
+// How to turn a photo.
+//
+// A member of type Opt is left out unless set.
+type JournalAttachmentRotateParams struct {
+	// How many quarter turns clockwise: 1 (90°), 2 (180°) or 3 (270°).
+	QuarterTurns int `json:"quarterTurns"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p JournalAttachmentRotateParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	o.field("quarterTurns", p.QuarterTurns)
+	return o.bytes()
+}
+
+// ChatChannelListParams is the parameters of ChatChannelsService.List (listChatChannels): its query parameters. A
+// nil *ChatChannelListParams sends none.
+type ChatChannelListParams struct {
+	// true: the archived channels the caller may restore; the live ones when absent or false.
+	Archived Opt[bool] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *ChatChannelListParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "archived", p.Archived)
+	return q
+}
+
+// ChatChannelCreateParams is the parameters of ChatChannelsService.Create (createChatChannel): its body's members.
+// A nil *ChatChannelCreateParams sends none.
+//
+// A channel to create.
+//
+// A member of type Opt is left out unless set.
+type ChatChannelCreateParams struct {
+	// The channel's name, 1 to 60 characters, unique among the organization's live channels.
+	Name string `json:"name"`
+	// What the channel is about, or absent.
+	Topic Opt[string] `json:"topic"`
+	// PUBLIC (every member of the organization may join it) or SECRET (members only).
+	Visibility string `json:"visibility"`
+	// Members to add besides the caller, who is its first administrator (user_<uuid>). Only members of the
+	// organization are added, and not those who blocked the caller: the others are left out without a word.
+	MemberIDs Opt[[]string] `json:"memberIds"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p ChatChannelCreateParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	o.field("name", p.Name)
+	optField(&o, "topic", p.Topic)
+	o.field("visibility", p.Visibility)
+	optField(&o, "memberIds", p.MemberIDs)
+	return o.bytes()
+}
+
+// ChatDocumentReferenceListParams is the parameters of ChatDocumentReferencesService.List
+// (listChatDocumentReferences): its query parameters. A nil *ChatDocumentReferenceListParams sends none.
+type ChatDocumentReferenceListParams struct {
+	// The text to look for in the titles, two characters at least.
+	Q string `json:"-"`
+	// How many to return, 10 by default, 25 at most.
+	Limit Opt[int] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *ChatDocumentReferenceListParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "q", Value(p.Q))
+	addQuery(q, "limit", p.Limit)
 	return q
 }

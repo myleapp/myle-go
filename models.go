@@ -3,6 +3,42 @@
 
 package myle
 
+// AccountingLedgerIncompleteContext — The detail of this error.
+//
+// The context of an error code.
+type AccountingLedgerIncompleteContext struct {
+	// Documents of the period without their entry that Myle books on its next start.
+	Pending int64 `json:"pending"`
+	// Documents of the period without their entry that nothing books any more.
+	Missing int64 `json:"missing"`
+}
+
+// AccountingLedgerTagScopedContext — The detail of this error.
+//
+// The context of an error code.
+type AccountingLedgerTagScopedContext struct {
+	// The categories the caller's scope restricts: invoice, company….
+	Categories []string `json:"categories"`
+}
+
+// AccountingReportPeriodSpansFiscalYearsContext — The detail of this error.
+//
+// The context of an error code.
+type AccountingReportPeriodSpansFiscalYearsContext struct {
+	// The fiscal years the period meets (fiscalYear_<uuid>), the oldest first.
+	FiscalYearIDs []string `json:"fiscalYearIds"`
+}
+
+// AccountingReportTooLargeContext — The detail of this error.
+//
+// The context of an error code.
+type AccountingReportTooLargeContext struct {
+	// The most it answers at once.
+	Limit int64 `json:"limit"`
+	// How many the period holds.
+	Count int64 `json:"count"`
+}
+
 // AddressInput — A postal address to give a company. (as sent in a request)
 //
 // A member of type Opt is left out unless set; myle.Null sends null.
@@ -228,6 +264,21 @@ type Author struct {
 	APIKeyID *string `json:"apiKeyId"`
 }
 
+// BalanceSheet — The balance sheet. netIncomeForYear: the income of classes 6 and 7 not yet carried into equity by
+// a closing; totalLiabilities: the liabilities with it.
+type BalanceSheet struct {
+	// Assets.
+	Assets []StatementLine `json:"assets"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	TotalAssets Money `json:"totalAssets"`
+	// Liabilities.
+	Liabilities []StatementLine `json:"liabilities"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	NetIncomeForYear Money `json:"netIncomeForYear"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	TotalLiabilities Money `json:"totalLiabilities"`
+}
+
 // Barcode — A barcode of an article (EAN-13, GTIN…).
 //
 // A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
@@ -374,6 +425,24 @@ type BillingInvoiceRecipientUnsubscribedContext struct {
 	EmailAddressID string `json:"emailAddressId"`
 }
 
+// BillingInvoiceReinvoiceSkippedContext — The detail of this error.
+//
+// The context of an error code.
+type BillingInvoiceReinvoiceSkippedContext struct {
+	// Why: NOT_A_CREDIT_NOTE (no credit note issued here to cancel an invoice), NOT_NEGATIVE (its total is not
+	// negative), STATUS (a draft, or a status that is not re-billed), STRIPE (imported from Stripe); with
+	// issueAndSettle only: ALREADY_PAID (paid, even partly), NOT_PAYABLE (its status takes no settlement),
+	// EINVOICING (it, or its customer, goes through the e-invoicing network: re-bill it as a draft),
+	// AMOUNT_MISMATCH (the new invoice would not equal the credit note to the cent), NO_OTHER_CREDIT_NOTE (no
+	// second credit note cancels the same invoice), TWIN_USED (that second credit note is used already, or by this
+	// same batch), TWIN_OUT_OF_SCOPE (it is outside the caller's tag scope); an open list.
+	Reason string `json:"reason"`
+	// AMOUNT_MISMATCH: what the credit note refunds, all taxes included, positive; null for the other reasons.
+	CreditNoteAmount *Money `json:"creditNoteAmount"`
+	// AMOUNT_MISMATCH: what the new invoice would be worth, all taxes included; null for the other reasons.
+	InvoiceAmount *Money `json:"invoiceAmount"`
+}
+
 // BillingInvoiceTransitionRefusedContext — The detail of this error.
 //
 // The context of an error code.
@@ -390,6 +459,578 @@ type BillingInvoiceTransitionRefusedContext struct {
 type BillingPaymentNotRemovableContext struct {
 	// The invoice's status (LOST, SEPA_PENDING…).
 	Status string `json:"status"`
+}
+
+// ChartAccount — An account of the organization's chart of accounts (« plan comptable »).
+type ChartAccount struct {
+	// The account's id (chartAccount_<uuid>).
+	ID string `json:"id"`
+	// Always "chartAccount".
+	Object string `json:"object"`
+	// Its number, as entries carry it: 411000, 706000, 445710….
+	Number string `json:"number"`
+	// Its label, or null (an account taken from a FEC or typed on the fly often has only its number).
+	Label *string `json:"label"`
+	// Its class in the French chart (PCG), 1 to 8.
+	AccountClass int `json:"accountClass"`
+	// What it is used for: RECEIVABLE, PAYABLE, REVENUE, EXPENSE, VAT_COLLECTED, VAT_DEDUCTIBLE, TREASURY, OTHER.
+	// An open enum.
+	Kind string `json:"kind"`
+	// The VAT rate of a VAT account, a decimal string in percent, or null.
+	VatRate *string `json:"vatRate"`
+	// Seeded from Myle's default chart (true) or added by the organization (false).
+	IsDefault bool `json:"isDefault"`
+	// When it was created (RFC 3339, UTC); an account carries no change date.
+	CreatedAt string `json:"createdAt"`
+}
+
+// ChartAccountMapping — Which account the ledger books something to: a VAT rate, a payment method, the articles by
+// default.
+type ChartAccountMapping struct {
+	// The mapping's id (chartAccountMapping_<uuid>).
+	ID string `json:"id"`
+	// Always "chartAccountMapping".
+	Object string `json:"object"`
+	// What is mapped: VAT_RATE (key: the rate, 20), VAT_DEDUCTIBLE (key: DEFAULT), PAYMENT_METHOD (key: the
+	// method), PRODUCT_DEFAULT (key: DEFAULT, the articles without an account of their own). An open enum.
+	Type string `json:"type"`
+	// The key mapped, as described by type.
+	Key string `json:"key"`
+	// The account it is booked to (its number).
+	AccountNumber string `json:"accountNumber"`
+	// When it was created (RFC 3339, UTC); a mapping carries no change date.
+	CreatedAt string `json:"createdAt"`
+}
+
+// ChatActivityDay — A day of a channel's calendar and how many messages were written on it.
+type ChatActivityDay struct {
+	// The day (YYYY-MM-DD, Europe/Paris).
+	Day string `json:"day"`
+	// The messages written on it, the replies of threads included.
+	MessageCount int64 `json:"messageCount"`
+}
+
+// ChatAttachmentFileTooLargeContext — The detail of this error.
+//
+// The context of an error code.
+type ChatAttachmentFileTooLargeContext struct {
+	// The largest size accepted for this type, in bytes.
+	MaxBytes int64 `json:"maxBytes"`
+	// The file's type.
+	ContentType string `json:"contentType"`
+}
+
+// ChatAttachmentNoTranscriptContext — The detail of this error.
+//
+// The context of an error code.
+type ChatAttachmentNoTranscriptContext struct {
+	// The attachment (chatAttachment_<uuid>).
+	ChatAttachmentID string `json:"chatAttachmentId"`
+}
+
+// ChatAttachmentNotAudioContext — The detail of this error.
+//
+// The context of an error code.
+type ChatAttachmentNotAudioContext struct {
+	// The attachment's type.
+	ContentType string `json:"contentType"`
+}
+
+// ChatAttachmentNotRotatableContext — The detail of this error.
+//
+// The context of an error code.
+type ChatAttachmentNotRotatableContext struct {
+	// The attachment's type.
+	ContentType string `json:"contentType"`
+}
+
+// ChatAttachmentStorageQuotaExceededContext — The detail of this error.
+//
+// The context of an error code.
+type ChatAttachmentStorageQuotaExceededContext struct {
+	// The organization's ceiling, in bytes.
+	QuotaBytes int64 `json:"quotaBytes"`
+}
+
+// ChatAttachmentTranscript — The transcript of a voice note: asked for, then written by the speech-to-text service.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type ChatAttachmentTranscript struct {
+	// The attachment (chatAttachment_<uuid>) it transcribes.
+	ChatAttachmentID string `json:"chatAttachmentId"`
+	// Always "chatAttachmentTranscript".
+	Object string `json:"object"`
+	// PENDING while it runs, DONE, or FAILED (ask again to retry).
+	Status string `json:"status"`
+	// What was said, once DONE; null before.
+	Text *string `json:"text"`
+	// The language spoken (ISO 639-1), once DONE, or null.
+	Language *string `json:"language"`
+	// The model that transcribed, once DONE, or null.
+	Model *string `json:"model"`
+
+	resourceMeta
+}
+
+// ChatAttachmentTypeNotAllowedContext — The detail of this error.
+//
+// The context of an error code.
+type ChatAttachmentTypeNotAllowedContext struct {
+	// The file's type, as detected (its container is checked, not only the one declared).
+	ContentType string `json:"contentType"`
+}
+
+// ChatBlockedUser — A person the caller blocked: their messages are hidden from the caller, they push nothing to
+// them.
+type ChatBlockedUser struct {
+	// Always "chatBlockedUser".
+	Object string `json:"object"`
+	// Who wrote a note, put it in the journal, or is named in it: a person of the organization.
+	User PersonSummary `json:"user"`
+	// Their avatar, or null.
+	AvatarURL *string `json:"avatarUrl"`
+}
+
+// ChatChannel — A discussion channel, as a creation, an edit, an archiving or a restoring answers it.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type ChatChannel struct {
+	// The channel's id (chatChannel_<uuid>).
+	ID string `json:"id"`
+	// Always "chatChannel".
+	Object string `json:"object"`
+	// The organization it belongs to (organization_<uuid>).
+	OrganizationID string `json:"organizationId"`
+	// The channel's name, unique among the organization's live channels.
+	Name string `json:"name"`
+	// What the channel is about, or null.
+	Topic *string `json:"topic"`
+	// PUBLIC (every member of the organization may join it) or SECRET (members only, invisible to others).
+	Visibility string `json:"visibility"`
+	// true when external guests may be invited.
+	AllowExternal bool `json:"allowExternal"`
+	// true while archived: read only, out of the lists.
+	IsArchived bool `json:"isArchived"`
+	// true for the organization's default channel, which is never archived nor left.
+	IsDefault bool `json:"isDefault"`
+	// Who created it (user_<uuid>).
+	CreatedByID string `json:"createdById"`
+	// When it was created (RFC 3339, UTC).
+	CreatedAt string `json:"createdAt"`
+
+	resourceMeta
+}
+
+// ChatChannelDetail — A channel, its members and the caller's own membership.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type ChatChannelDetail struct {
+	// A discussion channel, as a creation, an edit, an archiving or a restoring answers it.
+	Channel ChatChannel `json:"channel"`
+	// Members.
+	Members []ChatMember `json:"members"`
+	// ADMIN or MEMBER; null when the caller has not joined this public channel.
+	MyRole *string `json:"myRole"`
+	// ALL, MENTIONS or MUTED; null when the caller has not joined.
+	MyNotificationLevel *string `json:"myNotificationLevel"`
+	// The caller's read mark (RFC 3339, UTC): where « nouveaux messages » starts. null: never read, or not a
+	// member.
+	MyLastReadAt *string `json:"myLastReadAt"`
+
+	resourceMeta
+}
+
+// ChatChannelSummary — A row of a channel list: the channel with what the caller has of it (their role, their
+// level, what they have not read). The caller's fields are null for a public channel they have not joined.
+type ChatChannelSummary struct {
+	// The channel's id (chatChannel_<uuid>).
+	ID string `json:"id"`
+	// Always "chatChannel".
+	Object string `json:"object"`
+	// The organization it belongs to (organization_<uuid>).
+	OrganizationID string `json:"organizationId"`
+	// The organization's name, or null.
+	OrganizationName *string `json:"organizationName"`
+	// The organization's logo, or null.
+	OrganizationLogoURL *string `json:"organizationLogoUrl"`
+	// The organization's colors, [primary, dark, light], or null.
+	OrganizationColorPalette []string `json:"organizationColorPalette"`
+	// Name.
+	Name string `json:"name"`
+	// Topic.
+	Topic *string `json:"topic"`
+	// PUBLIC or SECRET.
+	Visibility string `json:"visibility"`
+	// AllowExternal.
+	AllowExternal bool `json:"allowExternal"`
+	// IsArchived.
+	IsArchived bool `json:"isArchived"`
+	// IsDefault.
+	IsDefault bool `json:"isDefault"`
+	// ADMIN or MEMBER; null when the caller is not a member.
+	MyRole *string `json:"myRole"`
+	// ALL, MENTIONS or MUTED; null when the caller is not a member.
+	MyNotificationLevel *string `json:"myNotificationLevel"`
+	// true when the caller's membership is an external guest's; null when they are not a member.
+	IsExternalMember *bool `json:"isExternalMember"`
+	// The messages after the caller's read mark, the replies of the threads left out.
+	UnreadCount int64 `json:"unreadCount"`
+	// Among them, the messages that name the caller.
+	UnreadMentionCount int64 `json:"unreadMentionCount"`
+	// The oldest of them (chatMessage_<uuid>), or null.
+	FirstUnreadMentionChatMessageID *string `json:"firstUnreadMentionChatMessageId"`
+	// MemberCount.
+	MemberCount int64 `json:"memberCount"`
+	// When the last message was written (RFC 3339, UTC), or null for an empty channel.
+	LastMessageAt *string `json:"lastMessageAt"`
+	// The last message as the list shows it, or null.
+	LastMessagePreview *string `json:"lastMessagePreview"`
+	// true when the caller may rename, archive and restore the channel.
+	CanManage *bool `json:"canManage"`
+}
+
+// ChatDocumentRef — A document a message's body refers to with a #[d:type:id] token, as the caller may read it.
+type ChatDocumentRef struct {
+	// The document's id (invoice_<uuid>, deliveryNote_<uuid>…).
+	ID string `json:"id"`
+	// The word of the body's token: invoice, quotation….
+	Type string `json:"type"`
+	// Its title, only when the caller may open the document; null otherwise.
+	Title *string `json:"title"`
+	// ok, deleted, trashed or restricted (the caller may not open it). An open enum.
+	Status string `json:"status"`
+	// The title the document had when the message was written, for a deleted or trashed one the caller could open.
+	TitleSnapshot *string `json:"titleSnapshot"`
+}
+
+// ChatDocumentReference — A document the composer may refer to with `#`.
+type ChatDocumentReference struct {
+	// Always "chatDocumentReference".
+	Object string `json:"object"`
+	// The document's id (invoice_<uuid>, company_<uuid>…).
+	ID string `json:"id"`
+	// What it is: invoice, quotation, company… (the word of the #[d:type:id] token).
+	Type string `json:"type"`
+	// Title.
+	Title string `json:"title"`
+	// A second line, or null.
+	Subtitle *string `json:"subtitle"`
+	// A third line (an amount, a date), or null.
+	Meta *string `json:"meta"`
+}
+
+// ChatInbox — « À traiter »: what is waiting for the caller, newest first.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type ChatInbox struct {
+	// Always "chatInbox".
+	Object string `json:"object"`
+	// The first items, 20 by default, 50 at most.
+	Items []ChatInboxItem `json:"items"`
+	// How many items there are in all (up to a bound).
+	Total int `json:"total"`
+
+	resourceMeta
+}
+
+// ChatInboxItem — One thing waiting for the caller: a message that quotes them, a reply in a thread they follow, a
+// journal note that names them.
+type ChatInboxItem struct {
+	// mention, threadReply or journalMention. An open enum.
+	Kind string `json:"kind"`
+	// The channel (chatChannel_<uuid>); null for a journal note.
+	ChatChannelID *string `json:"chatChannelId"`
+	// The organization (organization_<uuid>).
+	OrganizationID string `json:"organizationId"`
+	// OrganizationName.
+	OrganizationName string `json:"organizationName"`
+	// The message (chatMessage_<uuid>); null for a journal note.
+	ChatMessageID *string `json:"chatMessageId"`
+	// The journal note (journalNote_<uuid>); null for a message.
+	JournalNoteID *string `json:"journalNoteId"`
+	// The root of the thread (chatMessage_<uuid>), for a reply or a quote inside a thread; else null.
+	ThreadRootChatMessageID *string `json:"threadRootChatMessageId"`
+	// Who wrote a note, put it in the journal, or is named in it: a person of the organization.
+	Author PersonSummary `json:"author"`
+	// AuthorAvatarURL.
+	AuthorAvatarURL *string `json:"authorAvatarUrl"`
+	// The text as the lists show it, names for the @ tokens, cut at 120 characters.
+	BodyPreview string `json:"bodyPreview"`
+	// When it was written (RFC 3339, UTC).
+	CreatedAt string `json:"createdAt"`
+}
+
+// ChatLinkPreview — The card of a link posted in a message.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type ChatLinkPreview struct {
+	// The link.
+	URL string `json:"url"`
+	// SiteName.
+	SiteName *string `json:"siteName"`
+	// Title.
+	Title *string `json:"title"`
+	// Description.
+	Description *string `json:"description"`
+	// An image of the page, or null.
+	ImageURL *string `json:"imageUrl"`
+	// The site's icon, or null.
+	FaviconURL *string `json:"faviconUrl"`
+
+	resourceMeta
+}
+
+// ChatMember — A member of a channel.
+type ChatMember struct {
+	// Always "chatMember".
+	Object string `json:"object"`
+	// Who wrote a note, put it in the journal, or is named in it: a person of the organization.
+	User PersonSummary `json:"user"`
+	// The member's avatar, or null (clients show initials).
+	AvatarURL *string `json:"avatarUrl"`
+	// ADMIN or MEMBER.
+	Role string `json:"role"`
+	// true for an external guest, who holds no membership of the organization.
+	IsExternal bool `json:"isExternal"`
+}
+
+// ChatMessage — A message of a channel. sender: who wrote it (for a service line, the person concerned); mentions:
+// every member the body names, with the name to show, whether they are still in the channel or not. body keeps its
+// inline tokens as they are stored: @[u:<userId>] names a member, #[d:<type>:<id>] a document (its stored id). A
+// message deleted keeps its place with an empty body and isDeleted. A service line (« a rejoint le canal ») has a
+// systemEvent and no body.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type ChatMessage struct {
+	// The message's id (chatMessage_<uuid>).
+	ID string `json:"id"`
+	// Always "chatMessage".
+	Object string `json:"object"`
+	// The channel it was written in (chatChannel_<uuid>).
+	ChatChannelID string `json:"chatChannelId"`
+	// The channel's organization (organization_<uuid>).
+	OrganizationID string `json:"organizationId"`
+	// Who wrote it (for a service line, the person concerned).
+	Sender PersonSummary `json:"sender"`
+	// The sender's avatar, or null (clients show initials).
+	SenderAvatarURL *string `json:"senderAvatarUrl"`
+	// true when the sender is an external guest.
+	IsSenderExternal bool `json:"isSenderExternal"`
+	// The text, with its inline tokens; empty for a message made of files, or deleted.
+	Body string `json:"body"`
+	// The message this one quotes, or null.
+	ReplyTo *ChatReplyPreview `json:"replyTo"`
+	// Every member the body names, with the name to show, whether they are still in the channel or not.
+	Mentions []PersonSummary `json:"mentions"`
+	// Among them, the people the message notified: the members of the channel when it was written.
+	NotifiedUserIDs []string `json:"notifiedUserIds"`
+	// DocumentRefs.
+	DocumentRefs []ChatDocumentRef `json:"documentRefs"`
+	// Attachments.
+	Attachments []ChatMessageAttachment `json:"attachments"`
+	// Reactions.
+	Reactions []ChatReaction `json:"reactions"`
+	// When it was written (RFC 3339, UTC).
+	CreatedAt string `json:"createdAt"`
+	// When its body was last edited (RFC 3339, UTC), or null if never.
+	EditedAt *string `json:"editedAt"`
+	// The journal note that consigns it, or null; withheld from a reader without the journal's right.
+	JournalNote *ChatMessageJournalLink `json:"journalNote"`
+	// IsDeleted.
+	IsDeleted bool `json:"isDeleted"`
+	// JOINED or LEFT for a service line, null for a message. An open enum.
+	SystemEvent *string `json:"systemEvent"`
+	// The key the sender's offline queue gave it, to recognize the message it drew, or null.
+	ClientKey *string `json:"clientKey"`
+	// For a reply in a thread, the thread's root (chatMessage_<uuid>); null for a message of the flow.
+	ParentChatMessageID *string `json:"parentChatMessageId"`
+	// On a root with at least one reply: its thread; null otherwise.
+	Thread *ChatThreadSummary `json:"thread"`
+
+	resourceMeta
+}
+
+// ChatMessageAttachment — A file shown on a message.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type ChatMessageAttachment struct {
+	// chatAttachment_<uuid>.
+	ID string `json:"id"`
+	// Always "chatAttachment".
+	Object string `json:"object"`
+	// Where the file is served from; empty once the file expired.
+	URL string `json:"url"`
+	// The file's name.
+	Filename string `json:"filename"`
+	// Its media type.
+	ContentType string `json:"contentType"`
+	// Its size in bytes.
+	Size int64 `json:"size"`
+	// The pixel width of an image, or null.
+	Width *int `json:"width"`
+	// The pixel height of an image, or null.
+	Height *int `json:"height"`
+	// true for an image.
+	IsImage bool `json:"isImage"`
+	// When an ephemeral file is deleted (RFC 3339, UTC), or null for a permanent one.
+	ExpiresAt *string `json:"expiresAt"`
+	// true once the file was deleted: nothing is left to open.
+	IsExpired bool `json:"isExpired"`
+	// A voice note's transcript, once somebody asked for it.
+	Transcript *JournalTranscript `json:"transcript"`
+
+	resourceMeta
+}
+
+// ChatMessageConsignedInJournalContext — The detail of this error.
+//
+// The context of an error code.
+type ChatMessageConsignedInJournalContext struct {
+	// The note that consigns it (journalNote_<uuid>).
+	JournalNoteID string `json:"journalNoteId"`
+}
+
+// ChatMessageEditWindowExpiredContext — The detail of this error.
+//
+// The context of an error code.
+type ChatMessageEditWindowExpiredContext struct {
+	// How long a message may be edited, in minutes.
+	Minutes int64 `json:"minutes"`
+}
+
+// ChatMessageJournalLink — The journal note that consigns it, or null; withheld from a reader without the journal's
+// right.
+type ChatMessageJournalLink struct {
+	// The note (journalNote_<uuid>).
+	JournalNoteID string `json:"journalNoteId"`
+	// Who wrote a note, put it in the journal, or is named in it: a person of the organization.
+	ConsignedBy PersonSummary `json:"consignedBy"`
+	// When it was consigned (RFC 3339, UTC).
+	ConsignedAt string `json:"consignedAt"`
+}
+
+// ChatMessagePage — A page of a channel's flow, the newest message first. nextCursor goes back in time (the cursor
+// query), absent on the oldest page; newerCursor goes forward (the newerThan query) from the newest message of the
+// page.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type ChatMessagePage struct {
+	// Data.
+	Data []ChatMessage `json:"data"`
+	// Pass it as `cursor` to read the messages before this page; absent when there are none.
+	NextCursor *string `json:"nextCursor,omitempty"`
+	// Pass it as `newerThan` to read the messages after this page; absent for an empty page.
+	NewerCursor *string `json:"newerCursor"`
+
+	resourceMeta
+}
+
+// ChatNotificationSetting — The caller's notification level on a channel.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type ChatNotificationSetting struct {
+	// ALL (every message), MENTIONS (what names the caller) or MUTED (nothing).
+	Level string `json:"level"`
+
+	resourceMeta
+}
+
+// ChatReaction — The people who reacted to a message with one emoji.
+type ChatReaction struct {
+	// The emoji.
+	Emoji string `json:"emoji"`
+	// How many people reacted with it.
+	Count int64 `json:"count"`
+	// true when the caller is one of them.
+	IsMine bool `json:"isMine"`
+}
+
+// ChatReadReceipt — « Vu par »: when a member last opened a channel.
+type ChatReadReceipt struct {
+	// Always "chatReadReceipt".
+	Object string `json:"object"`
+	// Who wrote a note, put it in the journal, or is named in it: a person of the organization.
+	User PersonSummary `json:"user"`
+	// The member's avatar, or null.
+	AvatarURL *string `json:"avatarUrl"`
+	// The member's read mark (RFC 3339, UTC): they have seen the messages created at or before it.
+	ReadAt string `json:"readAt"`
+}
+
+// ChatReplyPreview — The message this one quotes, or null.
+type ChatReplyPreview struct {
+	// The quoted message (chatMessage_<uuid>).
+	ID string `json:"id"`
+	// Its sender's name.
+	SenderName string `json:"senderName"`
+	// Its text, already rendered and cut: display text, never markup.
+	Excerpt string `json:"excerpt"`
+	// true when the quoted message was deleted since.
+	IsDeleted bool `json:"isDeleted"`
+}
+
+// ChatThread — An open thread: its root, then its replies, the oldest first (the last 500 at most).
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type ChatThread struct {
+	// Always "chatThread".
+	Object string `json:"object"`
+	// A message of a channel. sender: who wrote it (for a service line, the person concerned); mentions: every
+	// member the body names, with the name to show, whether they are still in the channel or not. body keeps its
+	// inline tokens as they are stored: @[u:<userId>] names a member, #[d:<type>:<id>] a document (its stored id).
+	// A message deleted keeps its place with an empty body and isDeleted. A service line (« a rejoint le canal »)
+	// has a systemEvent and no body.
+	Root ChatMessage `json:"root"`
+	// Replies.
+	Replies []ChatMessage `json:"replies"`
+
+	resourceMeta
+}
+
+// ChatThreadParticipant — Someone who replied in a thread.
+type ChatThreadParticipant struct {
+	// Who wrote a note, put it in the journal, or is named in it: a person of the organization.
+	User PersonSummary `json:"user"`
+	// Their avatar, or null.
+	AvatarURL *string `json:"avatarUrl"`
+}
+
+// ChatThreadSummary — On a root with at least one reply: its thread; null otherwise.
+type ChatThreadSummary struct {
+	// The replies, the deleted ones not counted.
+	ReplyCount int64 `json:"replyCount"`
+	// When the last reply was written (RFC 3339, UTC), or null.
+	LastReplyAt *string `json:"lastReplyAt"`
+	// The three last people who replied, the most recent first.
+	Participants []ChatThreadParticipant `json:"participants"`
+	// true when the caller follows the thread, explicitly or by having written in it.
+	IsFollowing *bool `json:"isFollowing"`
+	// The replies after the caller's read mark of the thread.
+	UnreadCount int64 `json:"unreadCount"`
+}
+
+// ChatUnreadOrganization — What the caller has not read in one organization's discussions.
+type ChatUnreadOrganization struct {
+	// The organization (organization_<uuid>).
+	OrganizationID string `json:"organizationId"`
+	// The unread messages of its channels.
+	UnreadCount int64 `json:"unreadCount"`
+}
+
+// ChatUnreadSummary — What the caller has not read yet of the channels they see, across their organizations.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type ChatUnreadSummary struct {
+	// Always "chatUnreadSummary".
+	Object string `json:"object"`
+	// The unread messages, all organizations together.
+	UnreadCount int64 `json:"unreadCount"`
+	// Among them, the messages that name the caller.
+	MentionCount int64 `json:"mentionCount"`
+	// Per organization; one with nothing unread is absent.
+	Organizations []ChatUnreadOrganization `json:"organizations"`
+
+	resourceMeta
 }
 
 // Company — A customer of the organization: a French business, a consumer or a foreign client. headquartersAddress:
@@ -1285,6 +1926,147 @@ type EstablishmentWarning struct {
 	Alternatives []EstablishmentAlternative `json:"alternatives"`
 }
 
+// FinancialStatements — The financial statements of a period, computed from the ledger.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type FinancialStatements struct {
+	// Always "financialStatements".
+	Object string `json:"object"`
+	// The first day of the period read (YYYY-MM-DD), or null when the ledger has no fiscal year.
+	EntryDateFrom *string `json:"entryDateFrom"`
+	// The last day of the period read (YYYY-MM-DD), or null when the ledger has no fiscal year.
+	EntryDateTo *string `json:"entryDateTo"`
+	// The fiscal year the period lies in (fiscalYear_<uuid>), or null when none holds it.
+	FiscalYearID *string `json:"fiscalYearId"`
+	// Whether the fiscal year opens on the balances of the one before, carried by its opening entries (« à-nouveaux
+	// »: journal OD, source type ANOUVEAUX, dated its first day). BOOKED: the fiscal year before is closed, the
+	// balance sheet starts from its opening entries and netIncomeForYear is this fiscal year's income.
+	// PREVIOUS_FISCAL_YEAR_OPEN: the fiscal year before is not closed, nothing was carried: the balance sheet sums
+	// the ledger from the day after the last closing (else from its first entry), its balances stay whole, but
+	// netIncomeForYear holds the income of every fiscal year not closed since then, not this one's alone (the
+	// income statement's netIncome is the period's). NO_PREVIOUS_FISCAL_YEAR: no fiscal year before this one in
+	// Myle. Null when the period lies in no fiscal year. An open enum.
+	OpeningBalances *string `json:"openingBalances"`
+	// The income statement. netIncome: totalRevenues less totalExpenses, negative for a loss.
+	IncomeStatement IncomeStatement `json:"incomeStatement"`
+	// The balance sheet. netIncomeForYear: the income of classes 6 and 7 not yet carried into equity by a closing;
+	// totalLiabilities: the liabilities with it.
+	BalanceSheet BalanceSheet `json:"balanceSheet"`
+	// The documents of the period that Myle books and that have no entry in the ledger: the figures leave them out.
+	// Counted: the validated invoices, their payments, the accepted incoming e-invoices, the approved expenses. Not
+	// counted: the Stripe payout fees, known to Stripe only until they are booked. Both zero: none of those
+	// documents is missing.
+	UnbookedDocuments UnbookedDocuments `json:"unbookedDocuments"`
+
+	resourceMeta
+}
+
+// FiscalYear — A fiscal year (« exercice »): its bounds, OPEN (entries are posted in it) or CLOSED (frozen, NF525).
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type FiscalYear struct {
+	// The fiscal year's id (fiscalYear_<uuid>).
+	ID string `json:"id"`
+	// Always "fiscalYear".
+	Object string `json:"object"`
+	// Its key, the year of its end in the usual case: never assume a calendar year from it.
+	Year int `json:"year"`
+	// « 2026 », or « 2025-2026 » for a fiscal year across two calendar years.
+	Label string `json:"label"`
+	// Its first day (YYYY-MM-DD).
+	StartDate string `json:"startDate"`
+	// Its last day (YYYY-MM-DD).
+	EndDate string `json:"endDate"`
+	// OPEN or CLOSED.
+	Status string `json:"status"`
+	// MYLE (kept in Myle) or IMPORTED (taken over from a FEC, closed at once).
+	Origin string `json:"origin"`
+	// When it was closed (RFC 3339, UTC), or null.
+	ClosedAt *string `json:"closedAt"`
+	// The hash of the chain's last entry when it was closed (SHA-256, hex), or null.
+	ClosingHash *string `json:"closingHash"`
+	// How many journal entries it holds.
+	EntryCount int64 `json:"entryCount"`
+
+	resourceMeta
+}
+
+// GeneralLedger — The general ledger of one account. balance: debits less credits.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type GeneralLedger struct {
+	// Always "generalLedger".
+	Object string `json:"object"`
+	// The account (its number).
+	AccountNumber string `json:"accountNumber"`
+	// Its label in the chart, or null.
+	AccountLabel *string `json:"accountLabel"`
+	// The first day of the period read (YYYY-MM-DD), or null when the ledger has no fiscal year.
+	EntryDateFrom *string `json:"entryDateFrom"`
+	// The last day of the period read (YYYY-MM-DD), or null when the ledger has no fiscal year.
+	EntryDateTo *string `json:"entryDateTo"`
+	// The fiscal year the period lies in (fiscalYear_<uuid>), or null when none holds it.
+	FiscalYearID *string `json:"fiscalYearId"`
+	// Whether the fiscal year opens on the balances of the one before, carried by its opening entries (« à-nouveaux
+	// »: journal OD, source type ANOUVEAUX, dated its first day, so only a period from that day holds them).
+	// BOOKED: the fiscal year before is closed, its accounts of classes 1 to 5 were carried into this one.
+	// PREVIOUS_FISCAL_YEAR_OPEN: the fiscal year before is not closed, nothing was carried: the accounts of classes
+	// 1 to 5 show this fiscal year's movements only, not their balances, never a balance sheet (GET
+	// …/reports/financial-statements sums them from the last closing). NO_PREVIOUS_FISCAL_YEAR: no fiscal year
+	// before this one in Myle, nothing to carry (unless entries of the year itself open the accounts: a FEC taken
+	// over with its own opening journal, an entry typed by hand). Null when the period lies in no fiscal year. An
+	// open enum.
+	OpeningBalances *string `json:"openingBalances"`
+	// Lines.
+	Lines []GeneralLedgerLine `json:"lines"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	TotalDebit Money `json:"totalDebit"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	TotalCredit Money `json:"totalCredit"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Balance Money `json:"balance"`
+	// The documents of the period that Myle books and that have no entry in the ledger: the figures leave them out.
+	// Counted: the validated invoices, their payments, the accepted incoming e-invoices, the approved expenses. Not
+	// counted: the Stripe payout fees, known to Stripe only until they are booked. Both zero: none of those
+	// documents is missing.
+	UnbookedDocuments UnbookedDocuments `json:"unbookedDocuments"`
+
+	resourceMeta
+}
+
+// GeneralLedgerLine — One line of the general ledger. runningBalance: the account's debits less its credits from
+// the first line of the period to this one included, negative on the credit side.
+type GeneralLedgerLine struct {
+	// The line (journalLine_<uuid>).
+	JournalLineID string `json:"journalLineId"`
+	// Its entry (journalEntry_<uuid>).
+	JournalEntryID string `json:"journalEntryId"`
+	// Its entry's date (YYYY-MM-DD).
+	EntryDate string `json:"entryDate"`
+	// Its entry's journal.
+	Journal string `json:"journal"`
+	// Its entry's number.
+	EntryNumber int64 `json:"entryNumber"`
+	// Its entry's document reference, or null.
+	DocumentReference *string `json:"documentReference"`
+	// The line's label, or null.
+	Label *string `json:"label"`
+	// The auxiliary account, or null.
+	AuxiliaryAccountNumber *string `json:"auxiliaryAccountNumber"`
+	// The auxiliary account's label, or null.
+	AuxiliaryAccountLabel *string `json:"auxiliaryAccountLabel"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Debit Money `json:"debit"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Credit Money `json:"credit"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	RunningBalance Money `json:"runningBalance"`
+	// Its lettering code, or null.
+	LetteringCode *string `json:"letteringCode"`
+	// When it was lettered (YYYY-MM-DD), or null.
+	LetteringDate *string `json:"letteringDate"`
+}
+
 // HostedLink — A page hosted by Stripe, to open in a browser: it expires within minutes and works once.
 //
 // A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
@@ -1295,6 +2077,20 @@ type HostedLink struct {
 	URL string `json:"url"`
 
 	resourceMeta
+}
+
+// IncomeStatement — The income statement. netIncome: totalRevenues less totalExpenses, negative for a loss.
+type IncomeStatement struct {
+	// Revenues.
+	Revenues []StatementLine `json:"revenues"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	TotalRevenues Money `json:"totalRevenues"`
+	// Expenses.
+	Expenses []StatementLine `json:"expenses"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	TotalExpenses Money `json:"totalExpenses"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	NetIncome Money `json:"netIncome"`
 }
 
 // IncomingEinvoice — An e-invoice a supplier sent the organization. subtotal: excluding VAT; total: including VAT;
@@ -1731,6 +2527,455 @@ type ItemResultWithCreatedID struct {
 	Error *ItemError `json:"error"`
 	// What the item created (its id: the credit note, the draft, the payment), null when it failed.
 	CreatedID *string `json:"createdId"`
+}
+
+// JournalActivity — A day of the calendar and how many notes are filed under it.
+type JournalActivity struct {
+	// The day (YYYY-MM-DD).
+	Day string `json:"day"`
+	// The live notes filed under it.
+	NoteCount int64 `json:"noteCount"`
+}
+
+// JournalAttachment — A file of the logbook, uploaded and not yet sent, or sent with a note.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type JournalAttachment struct {
+	// The attachment's id (journalAttachment_<uuid>).
+	ID string `json:"id"`
+	// Always "journalAttachment".
+	Object string `json:"object"`
+	// Where the file is served from, or null once it is deleted (an ephemeral file after its deadline).
+	URL *string `json:"url"`
+	// The file's name.
+	Filename string `json:"filename"`
+	// The file's type, as detected.
+	ContentType string `json:"contentType"`
+	// The file's size in bytes.
+	Size int64 `json:"size"`
+	// An image's width in pixels, or null.
+	Width *int `json:"width"`
+	// An image's height in pixels, or null.
+	Height *int `json:"height"`
+	// Is it an image: a thumbnail rather than a file card.
+	IsImage bool `json:"isImage"`
+	// Has a note sent it: false while it is an upload waiting for its note.
+	IsSent bool `json:"isSent"`
+	// When an ephemeral file is deleted (RFC 3339, UTC), or null: kept for good, or not sent yet.
+	ExpiresAt *string `json:"expiresAt"`
+	// Has the file been deleted already (an ephemeral file after its deadline).
+	IsPurged bool `json:"isPurged"`
+	// When the file was uploaded (RFC 3339, UTC).
+	CreatedAt string `json:"createdAt"`
+
+	resourceMeta
+}
+
+// JournalAttachmentFileTooLargeContext — The detail of this error.
+//
+// The context of an error code.
+type JournalAttachmentFileTooLargeContext struct {
+	// The largest size accepted for this type, in bytes.
+	MaxBytes int64 `json:"maxBytes"`
+	// The file's type.
+	ContentType string `json:"contentType"`
+}
+
+// JournalAttachmentNoTranscriptContext — The detail of this error.
+//
+// The context of an error code.
+type JournalAttachmentNoTranscriptContext struct {
+	// The attachment (journalAttachment_<uuid>).
+	JournalAttachmentID string `json:"journalAttachmentId"`
+}
+
+// JournalAttachmentNotAudioContext — The detail of this error.
+//
+// The context of an error code.
+type JournalAttachmentNotAudioContext struct {
+	// The attachment's type.
+	ContentType string `json:"contentType"`
+}
+
+// JournalAttachmentNotRotatableContext — The detail of this error.
+//
+// The context of an error code.
+type JournalAttachmentNotRotatableContext struct {
+	// The attachment's type.
+	ContentType string `json:"contentType"`
+}
+
+// JournalAttachmentStorageQuotaExceededContext — The detail of this error.
+//
+// The context of an error code.
+type JournalAttachmentStorageQuotaExceededContext struct {
+	// The organization's ceiling, in bytes.
+	QuotaBytes int64 `json:"quotaBytes"`
+}
+
+// JournalAttachmentTranscript — The transcript of a voice note: asked for, then written by the speech-to-text
+// service.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type JournalAttachmentTranscript struct {
+	// The attachment (journalAttachment_<uuid>) it transcribes.
+	JournalAttachmentID string `json:"journalAttachmentId"`
+	// Always "journalAttachmentTranscript".
+	Object string `json:"object"`
+	// PENDING while it runs, DONE, or FAILED (ask again to retry).
+	Status string `json:"status"`
+	// What was said, once DONE; null before.
+	Text *string `json:"text"`
+	// The language spoken (ISO 639-1), once DONE, or null.
+	Language *string `json:"language"`
+	// The model that transcribed, once DONE, or null.
+	Model *string `json:"model"`
+
+	resourceMeta
+}
+
+// JournalAttachmentTypeNotAllowedContext — The detail of this error.
+//
+// The context of an error code.
+type JournalAttachmentTypeNotAllowedContext struct {
+	// The file's type, as detected (its container is checked, not only the one declared).
+	ContentType string `json:"contentType"`
+}
+
+// JournalDocumentRef — A document a note's body refers to with a #[d:type:id] token, as the caller may read it.
+type JournalDocumentRef struct {
+	// The document's id (invoice_<uuid>, deliveryNote_<uuid>…).
+	ID string `json:"id"`
+	// The word of the body's token: invoice, quotation….
+	Type string `json:"type"`
+	// Its title, only when the caller may open the document; null otherwise.
+	Title *string `json:"title"`
+	// ok, deleted, trashed or restricted (the caller may not open it). An open enum.
+	Status string `json:"status"`
+	// The title the document had when the note was written, for a deleted or trashed one the caller could open.
+	TitleSnapshot *string `json:"titleSnapshot"`
+}
+
+// JournalEntry — A journal entry (« écriture »): a balanced posting of the ledger, numbered in its journal and
+// fiscal year, chained to the previous one (NF525). Its amounts, accounts and dates never change: a correction is a
+// reversing entry. Two things move after it is posted: its lines' lettering, and isFrozen, which turns true when
+// its fiscal year is closed. totalDebit equals totalCredit. source: the document it books when that document is a
+// resource of this API (an invoice, a payment, an incoming e-invoice), whatever its sourceType (a reversal books
+// the same document); null otherwise (a manual entry, the à-nouveaux, a till's day, a Stripe payout's fees…).
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type JournalEntry struct {
+	// The entry's id (journalEntry_<uuid>).
+	ID string `json:"id"`
+	// Always "journalEntry".
+	Object string `json:"object"`
+	// The organization it belongs to (organization_<uuid>).
+	OrganizationID string `json:"organizationId"`
+	// Its fiscal year (fiscalYear_<uuid>), or null.
+	FiscalYearID *string `json:"fiscalYearId"`
+	// VE (sales), AC (purchases), BQ (bank), CA (cash), OD (miscellaneous). An open enum.
+	Journal string `json:"journal"`
+	// Its number in the journal and the fiscal year, from 1, without gap.
+	Number int64 `json:"number"`
+	// Its date (YYYY-MM-DD).
+	EntryDate string `json:"entryDate"`
+	// Its label.
+	Label string `json:"label"`
+	// The document it books: its reference (an invoice's number…), or null.
+	DocumentReference *string `json:"documentReference"`
+	// The document's date (YYYY-MM-DD), or null.
+	DocumentDate *string `json:"documentDate"`
+	// What booked it: INVOICE, AVOIR (a credit note), PAYMENT, EINVOICE_IN (an incoming e-invoice), EXPENSE,
+	// MANUAL, ANOUVEAUX (the opening entries of a fiscal year), a _REVERSAL of one of them… An open enum.
+	SourceType string `json:"sourceType"`
+	// A document of this API that an entry books: its object and its id.
+	Source *SourceDocument `json:"source"`
+	// Typed by hand (a manual entry).
+	IsManual bool `json:"isManual"`
+	// The entry it reverses (journalEntry_<uuid>), or null.
+	ReversalOfID *string `json:"reversalOfId"`
+	// Its fiscal year is closed (NF525): false until the closing, true from then on, without a new posting.
+	IsFrozen bool `json:"isFrozen"`
+	// Its lines.
+	Lines []JournalLine `json:"lines"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	TotalDebit Money `json:"totalDebit"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	TotalCredit Money `json:"totalCredit"`
+	// When it was posted (RFC 3339, UTC, to the microsecond): entries are posted in this order, one at a time per
+	// organization and at least a microsecond apart, so postedAfter with the largest postedAt seen reads every
+	// entry posted since, and none twice. It reads new entries only: a lettering or a closing (isFrozen) after the
+	// posting does not move it.
+	PostedAt string `json:"postedAt"`
+	// When it was created: its postedAt, to the second (RFC 3339, UTC).
+	CreatedAt string `json:"createdAt"`
+
+	resourceMeta
+}
+
+// JournalJournalNoteSourceDeletedContext — The detail of this error.
+//
+// The context of an error code.
+type JournalJournalNoteSourceDeletedContext struct {
+	// The message refused (chatMessage_<uuid>).
+	ChatMessageID string `json:"chatMessageId"`
+}
+
+// JournalJournalNoteSourceEphemeralContext — The detail of this error.
+//
+// The context of an error code.
+type JournalJournalNoteSourceEphemeralContext struct {
+	// The message refused (chatMessage_<uuid>).
+	ChatMessageID string `json:"chatMessageId"`
+}
+
+// JournalJournalNoteTooManyTagsContext — The detail of this error.
+//
+// The context of an error code.
+type JournalJournalNoteTooManyTagsContext struct {
+	// The most tags a note carries.
+	Max int64 `json:"max"`
+}
+
+// JournalLine — A line of a journal entry. debit, credit: one of them is zero.
+type JournalLine struct {
+	// The line's id (journalLine_<uuid>).
+	ID string `json:"id"`
+	// Always "journalLine".
+	Object string `json:"object"`
+	// Its entry (journalEntry_<uuid>).
+	JournalEntryID string `json:"journalEntryId"`
+	// The fiscal year of its entry (fiscalYear_<uuid>), or null.
+	FiscalYearID *string `json:"fiscalYearId"`
+	// The journal of its entry: VE (sales), AC (purchases), BQ (bank), CA (cash), OD (miscellaneous).
+	Journal string `json:"journal"`
+	// Its entry's number in the journal and the fiscal year.
+	EntryNumber int64 `json:"entryNumber"`
+	// Its entry's date (YYYY-MM-DD).
+	EntryDate string `json:"entryDate"`
+	// Its entry's document reference (an invoice's number…), or null.
+	DocumentReference *string `json:"documentReference"`
+	// Its entry's label.
+	EntryLabel string `json:"entryLabel"`
+	// The account (its number).
+	AccountNumber string `json:"accountNumber"`
+	// The account's label in the chart, or null.
+	AccountLabel *string `json:"accountLabel"`
+	// The auxiliary account (a customer's or a supplier's), or null.
+	AuxiliaryAccountNumber *string `json:"auxiliaryAccountNumber"`
+	// The auxiliary account's label, or null.
+	AuxiliaryAccountLabel *string `json:"auxiliaryAccountLabel"`
+	// The line's own label, or null (its entry's then applies).
+	Label *string `json:"label"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Debit Money `json:"debit"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Credit Money `json:"credit"`
+	// The VAT rate the line carries, a decimal string in percent, or null.
+	VatRate *string `json:"vatRate"`
+	// Its lettering code when it is lettered (matched with other lines of the account), or null.
+	LetteringCode *string `json:"letteringCode"`
+	// When it was lettered (YYYY-MM-DD), or null.
+	LetteringDate *string `json:"letteringDate"`
+	// Its entry's fiscal year is closed (NF525): false until the closing, true from then on, without a new posting.
+	IsFrozen bool `json:"isFrozen"`
+}
+
+// JournalNote — A note of the organization's journal, filed under one day. author: who wrote it (for a consigned
+// note, the sender of the chat message); createdBy: who put it in the journal (the author, or the member who
+// consigned the message); pinnedBy: who pinned it, or null; source: the chat message it consigns, or null for a
+// note written in the journal. body keeps its inline tokens as they are stored: @[u:<userId>] names a member,
+// \#[d:<type>:<id>] a document (its stored id), and #hashtags are the tags.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type JournalNote struct {
+	// The note's id (journalNote_<uuid>).
+	ID string `json:"id"`
+	// Always "journalNote".
+	Object string `json:"object"`
+	// The organization it belongs to (organization_<uuid>).
+	OrganizationID string `json:"organizationId"`
+	// The day it is filed under (YYYY-MM-DD, the organization's calendar).
+	NoteDate string `json:"noteDate"`
+	// Who wrote it (for a consigned note, the sender of the chat message).
+	Author PersonSummary `json:"author"`
+	// The author's avatar, or null (clients show initials).
+	AuthorAvatarURL *string `json:"authorAvatarUrl"`
+	// Who put it in the journal (the author, or the member who consigned the message).
+	CreatedBy PersonSummary `json:"createdBy"`
+	// The text, with its inline tokens; empty for a note made of files, or of a consigned message.
+	Body string `json:"body"`
+	// The hashtags of the body, lowercase, at most ten.
+	Tags []string `json:"tags"`
+	// The members the body names.
+	Mentions []PersonSummary `json:"mentions"`
+	// The documents the body refers to.
+	DocumentRefs []JournalDocumentRef `json:"documentRefs"`
+	// The files of the note (and, for a consigned note, of its message).
+	Attachments []JournalNoteAttachment `json:"attachments"`
+	// Reactions.
+	Reactions []JournalReaction `json:"reactions"`
+	// true while it is on the pinned strip.
+	IsPinned bool `json:"isPinned"`
+	// Who pinned it, or null.
+	PinnedBy *PersonSummary `json:"pinnedBy"`
+	// When it was pinned (RFC 3339, UTC), or null.
+	PinnedAt *string `json:"pinnedAt"`
+	// The chat message it consigns, or null for a note written in the journal.
+	Source *JournalNoteSource `json:"source"`
+	// The key the author's offline queue gave it, to recognize the note it drew, or null.
+	ClientKey *string `json:"clientKey"`
+	// When it was created (RFC 3339, UTC).
+	CreatedAt string `json:"createdAt"`
+	// When its body or day was last edited (RFC 3339, UTC), or null if never.
+	EditedAt *string `json:"editedAt"`
+	// When it was last edited, else created (RFC 3339, UTC).
+	UpdatedAt string `json:"updatedAt"`
+
+	resourceMeta
+}
+
+// JournalNoteAttachment — A file shown on a journal note. transcript: a voice note's, null until somebody asked for
+// it.
+type JournalNoteAttachment struct {
+	// journalAttachment_<uuid> for a file the note owns, chatAttachment_<uuid> for one of its source message.
+	ID string `json:"id"`
+	// journalAttachment, or chatAttachment for a file of the consigned message (it stays chat's).
+	Object string `json:"object"`
+	// Where the file is served from; empty once the file expired.
+	URL string `json:"url"`
+	// The file's name.
+	Filename string `json:"filename"`
+	// Its media type.
+	ContentType string `json:"contentType"`
+	// Its size in bytes.
+	Size int64 `json:"size"`
+	// The pixel width of an image, or null.
+	Width *int `json:"width"`
+	// The pixel height of an image, or null.
+	Height *int `json:"height"`
+	// true for an image.
+	IsImage bool `json:"isImage"`
+	// When an ephemeral file is deleted (RFC 3339, UTC), or null for a permanent one.
+	ExpiresAt *string `json:"expiresAt"`
+	// true once the file was deleted: nothing is left to open.
+	IsExpired bool `json:"isExpired"`
+	// A voice note's transcript, once somebody asked for it.
+	Transcript *JournalTranscript `json:"transcript"`
+}
+
+// JournalNoteRevision — A prior version of a note's body. editedBy: who wrote that version.
+type JournalNoteRevision struct {
+	// Always "journalNoteRevision".
+	Object string `json:"object"`
+	// The body as it was, with its inline tokens.
+	Body string `json:"body"`
+	// Who wrote a note, put it in the journal, or is named in it: a person of the organization.
+	EditedBy PersonSummary `json:"editedBy"`
+	// When that version was replaced (RFC 3339, UTC).
+	EditedAt string `json:"editedAt"`
+}
+
+// JournalNoteSource — The chat message a note consigns, and where it was said.
+type JournalNoteSource struct {
+	// The discussion the message was said in (chatChannel_<uuid>).
+	ChatChannelID string `json:"chatChannelId"`
+	// The discussion's name.
+	ChannelName string `json:"channelName"`
+	// The message (chatMessage_<uuid>).
+	ChatMessageID string `json:"chatMessageId"`
+	// true when the message was deleted since: the note outlives it.
+	IsMessageDeleted bool `json:"isMessageDeleted"`
+	// The message's files, which the note points at without owning them.
+	Attachments []JournalNoteAttachment `json:"attachments"`
+}
+
+// JournalReaction — The people who reacted to a note with one emoji.
+type JournalReaction struct {
+	// The emoji.
+	Emoji string `json:"emoji"`
+	// How many people reacted with it.
+	Count int64 `json:"count"`
+	// true when the caller is one of them.
+	IsMine bool `json:"isMine"`
+}
+
+// JournalReadReceipt — « Vu par »: when a member last opened the journal. user: the member.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type JournalReadReceipt struct {
+	// Always "journalReadReceipt".
+	Object string `json:"object"`
+	// Who wrote a note, put it in the journal, or is named in it: a person of the organization.
+	User PersonSummary `json:"user"`
+	// The member's avatar, or null.
+	AvatarURL *string `json:"avatarUrl"`
+	// The creation instant of the newest note the member had seen (RFC 3339, UTC).
+	ReadAt string `json:"readAt"`
+
+	resourceMeta
+}
+
+// JournalTag — A tag of the journal and how many live notes carry it.
+type JournalTag struct {
+	// The tag, lowercase, without its #.
+	Tag string `json:"tag"`
+	// The live notes that carry it.
+	NoteCount int64 `json:"noteCount"`
+}
+
+// JournalTranscript — A voice note's transcript, once somebody asked for it.
+type JournalTranscript struct {
+	// PENDING, DONE or FAILED. An open enum.
+	Status string `json:"status"`
+	// The text, once DONE; null otherwise.
+	Text *string `json:"text"`
+	// The language detected, or null.
+	Language *string `json:"language"`
+	// The model that transcribed it, or null.
+	Model *string `json:"model"`
+}
+
+// JournalUnreadOrganization — What is unread in one organization's journal.
+type JournalUnreadOrganization struct {
+	// The organization (organization_<uuid>).
+	OrganizationID string `json:"organizationId"`
+	// The notes written by others since the caller last read the journal.
+	UnreadCount int64 `json:"unreadCount"`
+	// Among them, the notes that name the caller.
+	MentionCount int64 `json:"mentionCount"`
+}
+
+// JournalUnreadSummary — What the caller has not read yet of the journals of the organizations it may read them in.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type JournalUnreadSummary struct {
+	// Always "journalUnreadSummary".
+	Object string `json:"object"`
+	// The unread notes, all organizations together.
+	UnreadCount int64 `json:"unreadCount"`
+	// Among them, the notes that name the caller.
+	MentionCount int64 `json:"mentionCount"`
+	// Per organization; one with nothing unread is absent.
+	Organizations []JournalUnreadOrganization `json:"organizations"`
+
+	resourceMeta
+}
+
+// LedgerIntegrity — The NF525 chain of the ledger, recomputed entry by entry in the order they were posted.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type LedgerIntegrity struct {
+	// Always "ledgerIntegrity".
+	Object string `json:"object"`
+	// Every entry's hash is what its content and the previous hash give.
+	IsIntact bool `json:"isIntact"`
+	// How many entries were checked (up to the first broken one).
+	EntriesChecked int `json:"entriesChecked"`
+	// The first entry whose hash does not match (journalEntry_<uuid>), or null.
+	BrokenAtJournalEntryID *string `json:"brokenAtJournalEntryId"`
+
+	resourceMeta
 }
 
 // LegalForm — The legal form of a company, as the INSEE registry gives it.
@@ -2212,6 +3457,25 @@ type Organization struct {
 	resourceMeta
 }
 
+// OrganizationPresence — Who is there in an organization: the state of each member, with the clock and the two
+// windows the client applies itself between two reads.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type OrganizationPresence struct {
+	// Always "organizationPresence".
+	Object string `json:"object"`
+	// The server's clock (RFC 3339, UTC): the origin of every « seen X ago », a client's own clock drifts.
+	ServerTime string `json:"serverTime"`
+	// A member whose lastSeenAt is older than this many seconds, before serverTime, is not there any more.
+	StaleAfterSeconds int `json:"staleAfterSeconds"`
+	// A member with no interaction for this many seconds is IDLE: the app is open, the person is not at it.
+	IdleAfterSeconds int `json:"idleAfterSeconds"`
+	// Every member of the organization who has declared a device.
+	Entries []Presence `json:"entries"`
+
+	resourceMeta
+}
+
 // OutgoingEinvoiceFailure — A submission that failed and waits for an action: the invoice (its total, or null), the
 // failure read (or null).
 type OutgoingEinvoiceFailure struct {
@@ -2387,6 +3651,16 @@ type PaymentsCollection struct {
 	PausesAt *string `json:"pausesAt"`
 }
 
+// PersonSummary — Who wrote a note, put it in the journal, or is named in it: a person of the organization.
+type PersonSummary struct {
+	// user_<uuid>.
+	ID string `json:"id"`
+	// Always "user".
+	Object string `json:"object"`
+	// The person's name as the organization shows it.
+	Name string `json:"name"`
+}
+
 // PostalAddress — A postal address of a company. openingHours: its own opening hours, the days with hours, Monday
 // first (the company's shape), [] for none; null when it has none of its own and the company's apply (a delivery
 // reads its address's hours, else its company's).
@@ -2432,6 +3706,39 @@ type PostalAddressGeocode struct {
 	Longitude *float64 `json:"longitude"`
 	// When it was located (RFC 3339, UTC), or null.
 	GeocodedAt *string `json:"geocodedAt"`
+}
+
+// Presence — Someone's presence, as `GET /organizations/{id}/presence` lists it and `presence.changed` says it
+// changed.
+type Presence struct {
+	// Always "presence".
+	Object string `json:"object"`
+	// The person (user_<uuid>).
+	UserID string `json:"userId"`
+	// ACTIVE, IDLE or OFFLINE, already corrected for the staleness at the time of the answer.
+	State string `json:"state"`
+	// When they last interacted (RFC 3339, UTC), or null.
+	LastActiveAt *string `json:"lastActiveAt"`
+	// When they were last seen by any device (RFC 3339, UTC), or null: the client applies the staleness with it.
+	LastSeenAt *string `json:"lastSeenAt"`
+	// The kinds of device that are active: DESKTOP, MOBILE.
+	ActiveDeviceTypes []string `json:"activeDeviceTypes"`
+	// true when a push would reach them (a device registered lately).
+	IsReachable bool `json:"isReachable"`
+	// false when they chose not to show their status: state is then OFFLINE for everybody else.
+	IsVisible bool `json:"isVisible"`
+}
+
+// PresenceSettings — Whether the caller shows their status to the others.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type PresenceSettings struct {
+	// Always "presenceSettings".
+	Object string `json:"object"`
+	// false when the caller chose not to show their status: they appear OFFLINE to everybody else.
+	IsVisible bool `json:"isVisible"`
+
+	resourceMeta
 }
 
 // PublicSectorCustomers — Public bodies among the customers of the drafts: validating mails them the original
@@ -2987,6 +4294,26 @@ func (p ShelfLifeInput) MarshalJSON() ([]byte, error) {
 	return o.bytes()
 }
 
+// SourceDocument — A document of this API that an entry books: its object and its id.
+type SourceDocument struct {
+	// invoice, payment or incomingEinvoice. An open enum.
+	Object string `json:"object"`
+	// Its id: invoice_<uuid>, payment_<uuid>, incomingEinvoice_<uuid>.
+	ID string `json:"id"`
+}
+
+// StatementLine — One line of a financial statement: an account, or a group of accounts (customers, suppliers).
+type StatementLine struct {
+	// The account's number, or the group's (411, 401, 409, 419).
+	AccountNumber string `json:"accountNumber"`
+	// The account's or the group's label.
+	AccountLabel string `json:"accountLabel"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Amount Money `json:"amount"`
+	// A group of accounts (every customer account rolled up into « Clients »…), not one account.
+	IsGroup bool `json:"isGroup"`
+}
+
 // StockLot — A lot of a stock that can still give goods.
 type StockLot struct {
 	// Its number (traceability code): send it as a lot's lotNumber.
@@ -2997,6 +4324,78 @@ type StockLot struct {
 	Available string `json:"available"`
 	// What was recorded into it, a decimal string.
 	Recorded string `json:"recorded"`
+}
+
+// TrialBalance — The trial balance (« balance générale »): per account, the totals of its debits and credits over
+// the period and the balance on its side, accounts in number order. totalDebit equals totalCredit.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type TrialBalance struct {
+	// Always "trialBalance".
+	Object string `json:"object"`
+	// The first day of the period read (YYYY-MM-DD), or null when the ledger has no fiscal year.
+	EntryDateFrom *string `json:"entryDateFrom"`
+	// The last day of the period read (YYYY-MM-DD), or null when the ledger has no fiscal year.
+	EntryDateTo *string `json:"entryDateTo"`
+	// The fiscal year the period lies in (fiscalYear_<uuid>), or null when none holds it.
+	FiscalYearID *string `json:"fiscalYearId"`
+	// Whether the fiscal year opens on the balances of the one before, carried by its opening entries (« à-nouveaux
+	// »: journal OD, source type ANOUVEAUX, dated its first day, so only a period from that day holds them).
+	// BOOKED: the fiscal year before is closed, its accounts of classes 1 to 5 were carried into this one.
+	// PREVIOUS_FISCAL_YEAR_OPEN: the fiscal year before is not closed, nothing was carried: the accounts of classes
+	// 1 to 5 show this fiscal year's movements only, not their balances, never a balance sheet (GET
+	// …/reports/financial-statements sums them from the last closing). NO_PREVIOUS_FISCAL_YEAR: no fiscal year
+	// before this one in Myle, nothing to carry (unless entries of the year itself open the accounts: a FEC taken
+	// over with its own opening journal, an entry typed by hand). Null when the period lies in no fiscal year. An
+	// open enum.
+	OpeningBalances *string `json:"openingBalances"`
+	// The accounts that moved over the period.
+	Rows []TrialBalanceRow `json:"rows"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	TotalDebit Money `json:"totalDebit"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	TotalCredit Money `json:"totalCredit"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	TotalDebitBalance Money `json:"totalDebitBalance"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	TotalCreditBalance Money `json:"totalCreditBalance"`
+	// The documents of the period that Myle books and that have no entry in the ledger: the figures leave them out.
+	// Counted: the validated invoices, their payments, the accepted incoming e-invoices, the approved expenses. Not
+	// counted: the Stripe payout fees, known to Stripe only until they are booked. Both zero: none of those
+	// documents is missing.
+	UnbookedDocuments UnbookedDocuments `json:"unbookedDocuments"`
+
+	resourceMeta
+}
+
+// TrialBalanceRow — One account of the trial balance. debit, credit: the totals of its lines over the period;
+// debitBalance, creditBalance: their difference on its side, the other zero.
+type TrialBalanceRow struct {
+	// The account (its number).
+	AccountNumber string `json:"accountNumber"`
+	// Its label in the chart, else the label of its lines' auxiliary account, else empty.
+	AccountLabel string `json:"accountLabel"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Debit Money `json:"debit"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Credit Money `json:"credit"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	DebitBalance Money `json:"debitBalance"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	CreditBalance Money `json:"creditBalance"`
+}
+
+// UnbookedDocuments — The documents of the period that Myle books and that have no entry in the ledger: the figures
+// leave them out. Counted: the validated invoices, their payments, the accepted incoming e-invoices, the approved
+// expenses. Not counted: the Stripe payout fees, known to Stripe only until they are booked. Both zero: none of
+// those documents is missing.
+type UnbookedDocuments struct {
+	// Documents Myle books on its next start: a validated invoice without its sales entry, a payment of such an
+	// invoice, an accepted incoming e-invoice without its purchase entry.
+	Pending int `json:"pending"`
+	// Documents nothing books any more: dated in a closed fiscal year (the ledger refuses the entry), a payment of
+	// an invoice already booked, an approved expense (both booked when they happen, never caught up later).
+	Missing int `json:"missing"`
 }
 
 // UpdateOrderDelivery — A merge patch of an order's delivery: an absent member is unchanged, null clears it. Its
@@ -3040,6 +4439,268 @@ type User struct {
 	CreatedAt string `json:"createdAt"`
 
 	resourceMeta
+}
+
+// VatBox — One box of a VAT form. computed: from the ledger; adjustment: the correction typed, or null; exact:
+// both, to the cent; value: as declared, rounded to the euro.
+type VatBox struct {
+	// The box's id in Myle's form: 08-base, 0979….
+	ID string `json:"id"`
+	// Its column on the paper form, or null.
+	Column *string `json:"column"`
+	// Its code on the official form (the DGFiP's), or null.
+	FormBoxCode *string `json:"formBoxCode"`
+	// Where its value comes from: LEDGER, PREVIOUS_CREDIT, FORMULA (a total), MANUAL.
+	Source string `json:"source"`
+	// The formula of a total, as printed, or null.
+	Formula *string `json:"formula"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Computed Money `json:"computed"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Adjustment *Money `json:"adjustment"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Exact Money `json:"exact"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Value Money `json:"value"`
+	// The boxes whose negative amount was carried here (credit notes over sales…).
+	ReceivedFrom []string `json:"receivedFrom"`
+	// Its lines can be read (GET …/box-sources).
+	HasSources bool `json:"hasSources"`
+}
+
+// VatBoxSourceLine — One line behind a box of a VAT declaration.
+type VatBoxSourceLine struct {
+	// LEDGER (a line of the ledger), SERVICES_INVOICED (a service invoiced, its VAT due on payment),
+	// SERVICES_COLLECTED (a payment received for services), REVERSE_CHARGE (a purchase reverse-charged),
+	// PREVIOUS_DECLARATION (the credit carried). An open enum.
+	Origin string `json:"origin"`
+	// What the line comes from: a journal entry (journalEntry_<uuid>) for LEDGER, a payment, the previous
+	// declaration (vatDeclaration_<uuid>)….
+	SourceID string `json:"sourceId"`
+	// The journal (or the form, for the previous declaration).
+	Journal string `json:"journal"`
+	// The entry's number, 0 when it is no entry.
+	EntryNumber int64 `json:"entryNumber"`
+	// Its date (YYYY-MM-DD).
+	EntryDate string `json:"entryDate"`
+	// The document reference, or null.
+	DocumentReference *string `json:"documentReference"`
+	// The label, or null.
+	Label *string `json:"label"`
+	// The account (its number, or 70x / 4457 for a service's share).
+	AccountNumber string `json:"accountNumber"`
+	// The VAT rate, a decimal string in percent, or null.
+	VatRate *string `json:"vatRate"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Amount Money `json:"amount"`
+	// The invoice it concerns (invoice_<uuid>), or null.
+	InvoiceID *string `json:"invoiceId"`
+}
+
+// VatBoxSources — The lines behind a box of a VAT declaration, by date; at most 500 per account (isTruncated then).
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type VatBoxSources struct {
+	// Always "vatBoxSources".
+	Object string `json:"object"`
+	// The declaration (vatDeclaration_<uuid>).
+	VatDeclarationID string `json:"vatDeclarationId"`
+	// The box.
+	BoxID string `json:"boxId"`
+	// The declaration is declared: its boxes are frozen, its lines are today's ledger's.
+	IsFrozen bool `json:"isFrozen"`
+	// Lines.
+	Lines []VatBoxSourceLine `json:"lines"`
+	// Lines are missing: an account of the box had more lines over the period than the 500 read for it (each read
+	// fetches one more line than it keeps, so this is exact).
+	IsTruncated bool `json:"isTruncated"`
+
+	resourceMeta
+}
+
+// VatDeclaration — A VAT declaration of a period, or a period of the year's grid not computed yet (id null, status
+// TO_DECLARE). amountPaid: paid with it once declared, creditAmount: the credit it carries to the next one,
+// savedAmountDue and savedCreditToCarry: as saved when its boxes were last computed (frozen once declared); each
+// null when there is none.
+type VatDeclaration struct {
+	// The declaration's id (vatDeclaration_<uuid>), or null for a period to declare not computed yet.
+	ID *string `json:"id"`
+	// Always "vatDeclaration".
+	Object string `json:"object"`
+	// The form: CA3 (monthly or quarterly), CA12 or CA12A (annual). An open enum.
+	Form string `json:"form"`
+	// Its first day (YYYY-MM-DD).
+	PeriodStart string `json:"periodStart"`
+	// Its last day (YYYY-MM-DD).
+	PeriodEnd string `json:"periodEnd"`
+	// TO_DECLARE (nothing saved), DRAFT (computed, follows the ledger), DECLARED (frozen).
+	Status string `json:"status"`
+	// ON_INVOICE (services' VAT due on invoicing) or ON_PAYMENT (on receipt), or null when not computed.
+	ServicesExigibility *string `json:"servicesExigibility"`
+	// When it was marked declared (YYYY-MM-DD), or null.
+	DeclaredAt *string `json:"declaredAt"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	AmountPaid *Money `json:"amountPaid"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	CreditAmount *Money `json:"creditAmount"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	SavedAmountDue *Money `json:"savedAmountDue"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	SavedCreditToCarry *Money `json:"savedCreditToCarry"`
+	// When its boxes were last computed and saved (RFC 3339, UTC), or null.
+	ComputedAt *string `json:"computedAt"`
+	// The period is not over yet; null off the year's grid.
+	IsOpen *bool `json:"isOpen"`
+	// The period has not started yet; null off the year's grid.
+	IsFuture *bool `json:"isFuture"`
+}
+
+// VatDeclarationDetail — A VAT declaration, box by box: the members of the list's items, then its form.
+// savedAmountDue, savedCreditToCarry: as its last computation saved them. The boxes, grossVat, deductibleVat,
+// amountDue and creditToCarry: as read now, of a draft recomputed from today's ledger on every read (they may
+// differ from the saved ones), once declared the snapshot frozen then. unbookedDocuments: for a draft, the
+// documents of the period without their entry; null once declared.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type VatDeclarationDetail struct {
+	// The declaration's id (vatDeclaration_<uuid>).
+	ID *string `json:"id"`
+	// Always "vatDeclaration".
+	Object string `json:"object"`
+	// The form: CA3 (monthly or quarterly), CA12 or CA12A (annual). An open enum.
+	Form string `json:"form"`
+	// Its first day (YYYY-MM-DD).
+	PeriodStart string `json:"periodStart"`
+	// Its last day (YYYY-MM-DD).
+	PeriodEnd string `json:"periodEnd"`
+	// DRAFT (computed, follows the ledger) or DECLARED (frozen).
+	Status string `json:"status"`
+	// ON_INVOICE (services' VAT due on invoicing) or ON_PAYMENT (on receipt).
+	ServicesExigibility *string `json:"servicesExigibility"`
+	// When it was marked declared (YYYY-MM-DD), or null.
+	DeclaredAt *string `json:"declaredAt"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	AmountPaid *Money `json:"amountPaid"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	CreditAmount *Money `json:"creditAmount"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	SavedAmountDue *Money `json:"savedAmountDue"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	SavedCreditToCarry *Money `json:"savedCreditToCarry"`
+	// When its boxes were last computed and saved (RFC 3339, UTC).
+	ComputedAt *string `json:"computedAt"`
+	// Always null here: the year's grid says it (GET …/vat-declarations).
+	IsOpen *bool `json:"isOpen"`
+	// Always null here: the year's grid says it (GET …/vat-declarations).
+	IsFuture *bool `json:"isFuture"`
+	// The form's CERFA number.
+	Cerfa string `json:"cerfa"`
+	// The form's name.
+	FormName string `json:"formName"`
+	// Declared: its boxes are the snapshot frozen then, the ledger no longer moves them.
+	IsFrozen bool `json:"isFrozen"`
+	// The form's sections and lines, each line naming its boxes.
+	Sections []VatFormSection `json:"sections"`
+	// Every box of the form, in the form's order.
+	Boxes []VatBox `json:"boxes"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	GrossVat Money `json:"grossVat"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	DeductibleVat Money `json:"deductibleVat"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	AmountDue Money `json:"amountDue"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	CreditToCarry Money `json:"creditToCarry"`
+	// The credit carried from the previous declaration (vatDeclaration_<uuid>), or null.
+	PreviousCreditFromID *string `json:"previousCreditFromId"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	PreviousCredit *Money `json:"previousCredit"`
+	// Warnings.
+	Warnings []VatWarning `json:"warnings"`
+	// The documents of the period that Myle books and that have no entry in the ledger: the figures leave them out.
+	// Counted: the validated invoices, their payments, the accepted incoming e-invoices, the approved expenses. Not
+	// counted: the Stripe payout fees, known to Stripe only until they are booked. Both zero: none of those
+	// documents is missing.
+	UnbookedDocuments *UnbookedDocuments `json:"unbookedDocuments"`
+
+	resourceMeta
+}
+
+// VatFormLine — One line of a VAT form, with its boxes.
+type VatFormLine struct {
+	// The line's number on the form, or null.
+	Line *string `json:"line"`
+	// Its label.
+	Label string `json:"label"`
+	// Its rate, as printed, or null.
+	Rate *string `json:"rate"`
+	// A line of detail only (not declared).
+	IsDetailOnly bool `json:"isDetailOnly"`
+	// A note printed under it, or null.
+	Note *string `json:"note"`
+	// Its boxes, in order: their ids in the declaration's boxes.
+	BoxIDs []string `json:"boxIds"`
+}
+
+// VatFormSection — One section of a VAT form.
+type VatFormSection struct {
+	// Its key.
+	Key string `json:"key"`
+	// Its title.
+	Title string `json:"title"`
+	// Lines.
+	Lines []VatFormLine `json:"lines"`
+}
+
+// VatReturn — The VAT return. netDue: collected less deductible, negative: a credit.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type VatReturn struct {
+	// Always "vatReturn".
+	Object string `json:"object"`
+	// The first day of the period read (YYYY-MM-DD), or null when the ledger has no fiscal year.
+	EntryDateFrom *string `json:"entryDateFrom"`
+	// The last day of the period read (YYYY-MM-DD), or null when the ledger has no fiscal year.
+	EntryDateTo *string `json:"entryDateTo"`
+	// The fiscal year the period lies in (fiscalYear_<uuid>), or null when none holds it.
+	FiscalYearID *string `json:"fiscalYearId"`
+	// Collected.
+	Collected []VatReturnRow `json:"collected"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	TotalCollected Money `json:"totalCollected"`
+	// Deductible.
+	Deductible []VatReturnRow `json:"deductible"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	TotalDeductible Money `json:"totalDeductible"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	NetDue Money `json:"netDue"`
+	// The documents of the period that Myle books and that have no entry in the ledger: the figures leave them out.
+	// Counted: the validated invoices, their payments, the accepted incoming e-invoices, the approved expenses. Not
+	// counted: the Stripe payout fees, known to Stripe only until they are booked. Both zero: none of those
+	// documents is missing.
+	UnbookedDocuments UnbookedDocuments `json:"unbookedDocuments"`
+
+	resourceMeta
+}
+
+// VatReturnRow — The VAT of one account over the period.
+type VatReturnRow struct {
+	// The VAT account (its number).
+	AccountNumber string `json:"accountNumber"`
+	// Its label in the chart, else its number.
+	AccountLabel string `json:"accountLabel"`
+	// Its rate, a decimal string in percent, or null.
+	VatRate *string `json:"vatRate"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Amount Money `json:"amount"`
+}
+
+// VatWarning — A warning about a computed declaration.
+type VatWarning struct {
+	// PREVIOUS_NOT_DECLARED… An open enum.
+	Code string `json:"code"`
+	// What to check, in French.
+	Message string `json:"message"`
 }
 
 // ArticleStatus is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it. Its
@@ -3790,6 +5451,70 @@ const IncomingEinvoiceListStatusPaymentReceived IncomingEinvoiceListStatus = "PA
 // IncomingEinvoiceListStatusRejected is "REJECTED".
 const IncomingEinvoiceListStatusRejected IncomingEinvoiceListStatus = "REJECTED"
 
+// JournalEntryListJournal is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it.
+// Its values: VE, AC, BQ, CA, OD.
+type JournalEntryListJournal string
+
+// JournalEntryListJournalVe is "VE".
+const JournalEntryListJournalVe JournalEntryListJournal = "VE"
+
+// JournalEntryListJournalAc is "AC".
+const JournalEntryListJournalAc JournalEntryListJournal = "AC"
+
+// JournalEntryListJournalBq is "BQ".
+const JournalEntryListJournalBq JournalEntryListJournal = "BQ"
+
+// JournalEntryListJournalCa is "CA".
+const JournalEntryListJournalCa JournalEntryListJournal = "CA"
+
+// JournalEntryListJournalOd is "OD".
+const JournalEntryListJournalOd JournalEntryListJournal = "OD"
+
+// JournalEntryListSort is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it. Its
+// values: entryDate, -entryDate, postedAt, -postedAt.
+type JournalEntryListSort string
+
+// JournalEntryListSortEntryDate is "entryDate".
+const JournalEntryListSortEntryDate JournalEntryListSort = "entryDate"
+
+// JournalEntryListSortEntryDateDesc is "-entryDate".
+const JournalEntryListSortEntryDateDesc JournalEntryListSort = "-entryDate"
+
+// JournalEntryListSortPostedAt is "postedAt".
+const JournalEntryListSortPostedAt JournalEntryListSort = "postedAt"
+
+// JournalEntryListSortPostedAtDesc is "-postedAt".
+const JournalEntryListSortPostedAtDesc JournalEntryListSort = "-postedAt"
+
+// JournalLineListJournal is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it.
+// Its values: VE, AC, BQ, CA, OD.
+type JournalLineListJournal string
+
+// JournalLineListJournalVe is "VE".
+const JournalLineListJournalVe JournalLineListJournal = "VE"
+
+// JournalLineListJournalAc is "AC".
+const JournalLineListJournalAc JournalLineListJournal = "AC"
+
+// JournalLineListJournalBq is "BQ".
+const JournalLineListJournalBq JournalLineListJournal = "BQ"
+
+// JournalLineListJournalCa is "CA".
+const JournalLineListJournalCa JournalLineListJournal = "CA"
+
+// JournalLineListJournalOd is "OD".
+const JournalLineListJournalOd JournalLineListJournal = "OD"
+
+// JournalLineListSort is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it. Its
+// values: entryDate, -entryDate.
+type JournalLineListSort string
+
+// JournalLineListSortEntryDate is "entryDate".
+const JournalLineListSortEntryDate JournalLineListSort = "entryDate"
+
+// JournalLineListSortEntryDateDesc is "-entryDate".
+const JournalLineListSortEntryDateDesc JournalLineListSort = "-entryDate"
+
 // GetInvoicePDFFormat is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it. Its
 // values: pdf, facturx.
 type GetInvoicePDFFormat string
@@ -3799,3 +5524,60 @@ const GetInvoicePDFFormatPDF GetInvoicePDFFormat = "pdf"
 
 // GetInvoicePDFFormatFacturx is "facturx".
 const GetInvoicePDFFormatFacturx GetInvoicePDFFormat = "facturx"
+
+// ReportGetFinancialStatementsSector is an enum of the API, open: a value this SDK does not know yet may arrive,
+// tolerate it. Its values: AGRICOLE, BTP, COMMERCE, INDUSTRIE, TRANSPORT, HOTELLERIE_RESTAURATION, SERVICES,
+// GENERAL.
+type ReportGetFinancialStatementsSector string
+
+// ReportGetFinancialStatementsSectorAgricole is "AGRICOLE".
+const ReportGetFinancialStatementsSectorAgricole ReportGetFinancialStatementsSector = "AGRICOLE"
+
+// ReportGetFinancialStatementsSectorBtp is "BTP".
+const ReportGetFinancialStatementsSectorBtp ReportGetFinancialStatementsSector = "BTP"
+
+// ReportGetFinancialStatementsSectorCommerce is "COMMERCE".
+const ReportGetFinancialStatementsSectorCommerce ReportGetFinancialStatementsSector = "COMMERCE"
+
+// ReportGetFinancialStatementsSectorIndustrie is "INDUSTRIE".
+const ReportGetFinancialStatementsSectorIndustrie ReportGetFinancialStatementsSector = "INDUSTRIE"
+
+// ReportGetFinancialStatementsSectorTransport is "TRANSPORT".
+const ReportGetFinancialStatementsSectorTransport ReportGetFinancialStatementsSector = "TRANSPORT"
+
+// ReportGetFinancialStatementsSectorHotellerieRestauration is "HOTELLERIE_RESTAURATION".
+const ReportGetFinancialStatementsSectorHotellerieRestauration ReportGetFinancialStatementsSector = "HOTELLERIE_RESTAURATION"
+
+// ReportGetFinancialStatementsSectorServices is "SERVICES".
+const ReportGetFinancialStatementsSectorServices ReportGetFinancialStatementsSector = "SERVICES"
+
+// ReportGetFinancialStatementsSectorGeneral is "GENERAL".
+const ReportGetFinancialStatementsSectorGeneral ReportGetFinancialStatementsSector = "GENERAL"
+
+// GetInvoiceAccountingExportExportFormat is an enum of the API, open: a value this SDK does not know yet may
+// arrive, tolerate it. Its values: CEGID, ISACOMPTA, FEC, PENNYLANE, EBP, FULLL, SAGE, CIEL.
+type GetInvoiceAccountingExportExportFormat string
+
+// GetInvoiceAccountingExportExportFormatCegid is "CEGID".
+const GetInvoiceAccountingExportExportFormatCegid GetInvoiceAccountingExportExportFormat = "CEGID"
+
+// GetInvoiceAccountingExportExportFormatIsacompta is "ISACOMPTA".
+const GetInvoiceAccountingExportExportFormatIsacompta GetInvoiceAccountingExportExportFormat = "ISACOMPTA"
+
+// GetInvoiceAccountingExportExportFormatFec is "FEC".
+const GetInvoiceAccountingExportExportFormatFec GetInvoiceAccountingExportExportFormat = "FEC"
+
+// GetInvoiceAccountingExportExportFormatPennylane is "PENNYLANE".
+const GetInvoiceAccountingExportExportFormatPennylane GetInvoiceAccountingExportExportFormat = "PENNYLANE"
+
+// GetInvoiceAccountingExportExportFormatEbp is "EBP".
+const GetInvoiceAccountingExportExportFormatEbp GetInvoiceAccountingExportExportFormat = "EBP"
+
+// GetInvoiceAccountingExportExportFormatFulll is "FULLL".
+const GetInvoiceAccountingExportExportFormatFulll GetInvoiceAccountingExportExportFormat = "FULLL"
+
+// GetInvoiceAccountingExportExportFormatSage is "SAGE".
+const GetInvoiceAccountingExportExportFormatSage GetInvoiceAccountingExportExportFormat = "SAGE"
+
+// GetInvoiceAccountingExportExportFormatCiel is "CIEL".
+const GetInvoiceAccountingExportExportFormatCiel GetInvoiceAccountingExportExportFormat = "CIEL"

@@ -59,7 +59,9 @@ func invoke(t *testing.T, c *myle.Client, op fixtureOp, method string, params js
 		if pt.Kind() != reflect.Pointer {
 			t.Fatalf("%s: argument %d is %s, not params", op.ID, n, pt)
 		}
-		if len(params) > 0 && string(params) != "null" {
+		if op.Upload != nil {
+			args = append(args, uploadParams(t, op, pt))
+		} else if len(params) > 0 && string(params) != "null" {
 			p := reflect.New(pt.Elem())
 			if err := json.Unmarshal(params, p.Interface()); err != nil {
 				t.Fatalf("%s: the fixture's params do not fit %s: %v", op.ID, pt, err)
@@ -148,7 +150,9 @@ func TestEveryOperation(t *testing.T) {
 			if h := r.Header.Get("Accept"); h != "application/json" {
 				t.Errorf("Accept %q", h)
 			}
-			if string(op.Request.Body) != "null" && len(op.Request.Body) > 0 {
+			if op.Upload != nil {
+				assertUpload(t, r, op)
+			} else if string(op.Request.Body) != "null" && len(op.Request.Body) > 0 {
 				jsonEqual(t, r.Raw, op.Request.Body, "the body")
 			} else if len(r.Raw) != 0 {
 				t.Errorf("a body was sent: %s", r.Raw)
@@ -290,6 +294,8 @@ func asStatus(err error, status int) bool {
 	case 422:
 		var e *myle.UnprocessableEntityError
 		return errors.As(err, &e)
+	case 410:
+		return true // a status without a class of its own (Gone): the code's class wraps *APIError, checked by the caller
 	case 429:
 		var e *myle.RateLimitError
 		return errors.As(err, &e)
@@ -355,6 +361,12 @@ func TestEveryErrorCodeWrapsItsStatusType(t *testing.T) {
 			statuses[e.Code] = e.Status
 		}
 	}
+	// A code only a file method declares (the FEC's accounting.ledger.incomplete) is declared all the same.
+	for _, f := range fixtures.Files {
+		for _, e := range f.Errors {
+			statuses[e.Code] = e.Status
+		}
+	}
 	statusTypes := map[int]reflect.Type{
 		400: reflect.TypeOf(&myle.BadRequestError{}), 401: reflect.TypeOf(&myle.AuthenticationError{}),
 		402: reflect.TypeOf(&myle.PaymentRequiredError{}), 403: reflect.TypeOf(&myle.PermissionDeniedError{}),
@@ -385,7 +397,9 @@ func TestEveryErrorCodeWrapsItsStatusType(t *testing.T) {
 		}
 		want := reflect.TypeOf(&myle.APIError{})
 		if declared {
-			want = statusTypes[status]
+			if typ, ok := statusTypes[status]; ok { // a status without a class of its own (410) wraps *APIError
+				want = typ
+			}
 		}
 		if parent.Type != want {
 			t.Errorf("%s: %s wraps %s, want %s", code, typ, parent.Type, want)

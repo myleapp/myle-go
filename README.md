@@ -4,7 +4,7 @@ The official Go SDK of the [Myle API](https://developers.myleapp.fr): typed reso
 error code (`errors.As`), auto-pagination with Go 1.23 iterators, idempotent retries, `ETag` / `If-Match`.
 Standard library only, Go ≥ 1.23. Generated from the API's OpenAPI document by `sdk/generator` (Apache-2.0).
 
-SDK version `0.2.0`, built against `Myle-API-Version: 2026-11-21`.
+SDK version `0.3.0`, built against `Myle-API-Version: 2026-11-21`.
 
 ```sh
 go get github.com/myleapp/myle-go
@@ -213,6 +213,8 @@ before sending.
 | `billing.invoice.correction-fixed` | 409 | `*myle.BillingInvoiceCorrectionFixedError` |
 | `billing.invoice.not-correctable` | 409 | `*myle.BillingInvoiceNotCorrectableError` |
 | `billing.invoice.not-duplicable` | — | `*myle.BillingInvoiceNotDuplicableError` |
+| `billing.invoice.reinvoice-skipped` | — | `*myle.BillingInvoiceReinvoiceSkippedError` |
+| `billing.invoice.reinvoice-conflict` | — | `*myle.BillingInvoiceReinvoiceConflictError` |
 | `quotations.quotation.transition-refused` | 409 | `*myle.QuotationQuotationTransitionRefusedError` |
 | `quotations.quotation.not-extendable` | 409 | `*myle.QuotationQuotationNotExtendableError` |
 | `quotations.quotation.converted` | 409 | `*myle.QuotationQuotationConvertedError` |
@@ -240,6 +242,55 @@ before sending.
 | `delivery-notes.delivery-note.deposit-draft-pending` | 409 | `*myle.DeliveryNoteDeliveryNoteDepositDraftPendingError` |
 | `delivery-notes.delivery-note.recipient-unsubscribed` | — | `*myle.DeliveryNoteDeliveryNoteRecipientUnsubscribedError` |
 | `delivery-notes.delivery-note.lot-blocked` | 409 | `*myle.DeliveryNoteDeliveryNoteLotBlockedError` |
+| `journal.journal-note.not-author` | 403 | `*myle.JournalJournalNoteNotAuthorError` |
+| `journal.journal-note.empty` | 422 | `*myle.JournalJournalNoteEmptyError` |
+| `journal.journal-note.source-deleted` | 409 | `*myle.JournalJournalNoteSourceDeletedError` |
+| `journal.journal-note.source-ephemeral` | 409 | `*myle.JournalJournalNoteSourceEphemeralError` |
+| `journal.journal-note.too-many-tags` | 422 | `*myle.JournalJournalNoteTooManyTagsError` |
+| `journal.reaction.invalid-emoji` | 422 | `*myle.JournalReactionInvalidEmojiError` |
+| `journal.attachment.type-not-allowed` | 415 | `*myle.JournalAttachmentTypeNotAllowedError` |
+| `journal.attachment.file-too-large` | 413 | `*myle.JournalAttachmentFileTooLargeError` |
+| `journal.attachment.storage-quota-exceeded` | 413 | `*myle.JournalAttachmentStorageQuotaExceededError` |
+| `journal.attachment.demo-read-only` | 403 | `*myle.JournalAttachmentDemoReadOnlyError` |
+| `journal.attachment.not-audio` | 422 | `*myle.JournalAttachmentNotAudioError` |
+| `journal.attachment.expired` | 410 | `*myle.JournalAttachmentExpiredError` |
+| `journal.attachment.no-transcript` | 404 | `*myle.JournalAttachmentNoTranscriptError` |
+| `journal.attachment.not-note-author` | 403 | `*myle.JournalAttachmentNotNoteAuthorError` |
+| `journal.attachment.not-rotatable` | 415 | `*myle.JournalAttachmentNotRotatableError` |
+| `journal.attachment.image-too-large` | 413 | `*myle.JournalAttachmentImageTooLargeError` |
+| `journal.attachment.shared-demo-asset` | 409 | `*myle.JournalAttachmentSharedDemoAssetError` |
+| `journal.attachment.changed` | 409 | `*myle.JournalAttachmentChangedError` |
+| `chat.channel.access-required` | 403 | `*myle.ChatChannelAccessRequiredError` |
+| `chat.channel.join-required` | 403 | `*myle.ChatChannelJoinRequiredError` |
+| `chat.channel.admin-required` | 403 | `*myle.ChatChannelAdminRequiredError` |
+| `chat.channel.default-channel` | 409 | `*myle.ChatChannelDefaultChannelError` |
+| `chat.channel.name-taken` | 409 | `*myle.ChatChannelNameTakenError` |
+| `chat.channel.archived` | 409 | `*myle.ChatChannelArchivedError` |
+| `chat.message.not-sender` | 403 | `*myle.ChatMessageNotSenderError` |
+| `chat.message.system-message` | 409 | `*myle.ChatMessageSystemMessageError` |
+| `chat.message.deleted` | 409 | `*myle.ChatMessageDeletedError` |
+| `chat.message.edit-window-expired` | 409 | `*myle.ChatMessageEditWindowExpiredError` |
+| `chat.message.empty` | 422 | `*myle.ChatMessageEmptyError` |
+| `chat.message.consigned-in-journal` | 409 | `*myle.ChatMessageConsignedInJournalError` |
+| `chat.message.own-message` | 422 | `*myle.ChatMessageOwnMessageError` |
+| `chat.reaction.invalid-emoji` | 422 | `*myle.ChatReactionInvalidEmojiError` |
+| `chat.block.self` | 422 | `*myle.ChatBlockSelfError` |
+| `chat.attachment.type-not-allowed` | 415 | `*myle.ChatAttachmentTypeNotAllowedError` |
+| `chat.attachment.file-too-large` | 413 | `*myle.ChatAttachmentFileTooLargeError` |
+| `chat.attachment.storage-quota-exceeded` | 413 | `*myle.ChatAttachmentStorageQuotaExceededError` |
+| `chat.attachment.demo-read-only` | 403 | `*myle.ChatAttachmentDemoReadOnlyError` |
+| `chat.attachment.not-audio` | 422 | `*myle.ChatAttachmentNotAudioError` |
+| `chat.attachment.expired` | 410 | `*myle.ChatAttachmentExpiredError` |
+| `chat.attachment.no-transcript` | 404 | `*myle.ChatAttachmentNoTranscriptError` |
+| `chat.attachment.not-sender` | 403 | `*myle.ChatAttachmentNotSenderError` |
+| `chat.attachment.not-rotatable` | 415 | `*myle.ChatAttachmentNotRotatableError` |
+| `chat.attachment.image-too-large` | 413 | `*myle.ChatAttachmentImageTooLargeError` |
+| `chat.attachment.shared-demo-asset` | 409 | `*myle.ChatAttachmentSharedDemoAssetError` |
+| `chat.attachment.changed` | 409 | `*myle.ChatAttachmentChangedError` |
+| `accounting.ledger.tag-scoped` | 403 | `*myle.AccountingLedgerTagScopedError` |
+| `accounting.ledger.incomplete` | 409 | `*myle.AccountingLedgerIncompleteError` |
+| `accounting.report.period-spans-fiscal-years` | 422 | `*myle.AccountingReportPeriodSpansFiscalYearsError` |
+| `accounting.report.too-large` | 422 | `*myle.AccountingReportTooLargeError` |
 | `einvoicing.organization.paid-plan-required` | 402 | `*myle.EinvoicingOrganizationPaidPlanRequiredError` |
 | `einvoicing.organization.not-subject` | 409 | `*myle.EinvoicingOrganizationNotSubjectError` |
 | `einvoicing.connection.not-connected` | 409 | `*myle.EinvoicingConnectionNotConnectedError` |
@@ -338,6 +389,108 @@ before sending.
 | `Revoke(ctx, apiKeyID)` | `DELETE /me/api-keys/{apiKeyId}` | Revoke one of my API keys |
 | `Update(ctx, apiKeyID, params)` | `PATCH /me/api-keys/{apiKeyId}` | Change one of my API keys |
 | `Rotate(ctx, apiKeyID)` | `POST /me/api-keys/{apiKeyId}/rotate` | Rotate one of my API keys |
+
+### `client.Me.Journal`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `GetUnreadSummary(ctx)` | `GET /me/journal/unread-summary` | Count what the caller has not read in the journals |
+
+### `client.Me.Chat`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `GetMeUnreadSummary(ctx)` | `GET /me/chat/unread-summary` | Count what the caller has not read in the discussions |
+| `GetMeInbox(ctx, params)` | `GET /me/chat/inbox` | Get what is waiting for the caller |
+
+### `client.Me.Chat.BlockedUsers`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `GetMe(ctx)` | `GET /me/chat/blocked-users` | List the people the caller blocked |
+| `BlockChatUser(ctx, userID)` | `PUT /me/chat/blocked-users/{userId}` | Block a person |
+| `UnblockChatUser(ctx, userID)` | `DELETE /me/chat/blocked-users/{userId}` | Unblock a person |
+
+### `client.Me.ChatMessages`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `GetMe(ctx, params)` | `GET /me/chat-messages` | Search the messages of all the caller's channels |
+
+### `client.Me.ChatChannels`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `GetMe(ctx)` | `GET /me/chat-channels` | List the caller's channels |
+| `GetMeChatChannel(ctx, chatChannelID)` | `GET /me/chat-channels/{chatChannelId}` | Get a channel |
+| `UpdateMe(ctx, chatChannelID, params)` | `PATCH /me/chat-channels/{chatChannelId}` | Edit a channel |
+| `Archive(ctx, chatChannelID)` | `POST /me/chat-channels/{chatChannelId}/archive` | Archive a channel |
+| `Unarchive(ctx, chatChannelID)` | `POST /me/chat-channels/{chatChannelId}/unarchive` | Restore an archived channel |
+| `Join(ctx, chatChannelID)` | `POST /me/chat-channels/{chatChannelId}/join` | Join a public channel |
+| `Leave(ctx, chatChannelID)` | `POST /me/chat-channels/{chatChannelId}/leave` | Leave a channel |
+| `SetNotificationLevel(ctx, chatChannelID, params)` | `PUT /me/chat-channels/{chatChannelId}/notification-level` | Set the notification level of a channel |
+| `MarkRead(ctx, chatChannelID, params)` | `POST /me/chat-channels/{chatChannelId}/mark-read` | Mark a channel read |
+| `SignalChatTyping(ctx, chatChannelID)` | `POST /me/chat-channels/{chatChannelId}/typing` | Say the caller is typing in a channel |
+
+### `client.Me.ChatChannels.Members`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `Add(ctx, chatChannelID, userID)` | `PUT /me/chat-channels/{chatChannelId}/members/{userId}` | Add a member to a channel |
+| `Remove(ctx, chatChannelID, userID)` | `DELETE /me/chat-channels/{chatChannelId}/members/{userId}` | Remove a member from a channel |
+
+### `client.Me.ChatChannels.ReadReceipts`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `List(ctx, chatChannelID)` | `GET /me/chat-channels/{chatChannelId}/read-receipts` | List who has read a channel |
+
+### `client.Me.ChatChannels.Activity`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `List(ctx, chatChannelID, params)` | `GET /me/chat-channels/{chatChannelId}/activity` | Count the messages per day |
+
+### `client.Me.ChatChannels.Messages`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `ListChat(ctx, chatChannelID, params)` | `GET /me/chat-channels/{chatChannelId}/messages` | List a channel's messages |
+| `CreateChat(ctx, chatChannelID, params)` | `POST /me/chat-channels/{chatChannelId}/messages` | Write a message |
+| `GetChat(ctx, chatChannelID, chatMessageID)` | `GET /me/chat-channels/{chatChannelId}/messages/{chatMessageId}` | Get a message |
+| `DeleteChat(ctx, chatChannelID, chatMessageID)` | `DELETE /me/chat-channels/{chatChannelId}/messages/{chatMessageId}` | Delete a message |
+| `UpdateChat(ctx, chatChannelID, chatMessageID, params)` | `PATCH /me/chat-channels/{chatChannelId}/messages/{chatMessageId}` | Edit a message |
+| `ReportChat(ctx, chatChannelID, chatMessageID, params)` | `POST /me/chat-channels/{chatChannelId}/messages/{chatMessageId}/report` | Report a message |
+| `GetChatLinkPreview(ctx, chatChannelID, chatMessageID, params)` | `GET /me/chat-channels/{chatChannelId}/messages/{chatMessageId}/link-preview` | Get the card of a link in a message |
+| `GetChatThread(ctx, chatChannelID, chatMessageID)` | `GET /me/chat-channels/{chatChannelId}/messages/{chatMessageId}/thread` | Get a thread |
+| `FollowChatThread(ctx, chatChannelID, chatMessageID)` | `POST /me/chat-channels/{chatChannelId}/messages/{chatMessageId}/follow-thread` | Follow a thread |
+| `UnfollowChatThread(ctx, chatChannelID, chatMessageID)` | `POST /me/chat-channels/{chatChannelId}/messages/{chatMessageId}/unfollow-thread` | Stop following a thread |
+| `MarkChatThreadRead(ctx, chatChannelID, chatMessageID, params)` | `POST /me/chat-channels/{chatChannelId}/messages/{chatMessageId}/mark-thread-read` | Mark a thread read |
+
+### `client.Me.ChatChannels.Messages.Reactions`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `AddChatMessage(ctx, chatChannelID, chatMessageID, reactionID)` | `PUT /me/chat-channels/{chatChannelId}/messages/{chatMessageId}/reactions/{reactionId}` | React to a message |
+| `RemoveChatMessage(ctx, chatChannelID, chatMessageID, reactionID)` | `DELETE /me/chat-channels/{chatChannelId}/messages/{chatMessageId}/reactions/{reactionId}` | Take back a reaction to a message |
+
+### `client.Me.ChatChannels.Attachments`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `UploadChat(ctx, chatChannelID, params)` | `POST /me/chat-channels/{chatChannelId}/attachments` | Upload a file to a channel |
+| `DeleteChat(ctx, chatChannelID, chatAttachmentID)` | `DELETE /me/chat-channels/{chatChannelId}/attachments/{chatAttachmentId}` | Cancel an upload |
+| `GetChatTranscript(ctx, chatChannelID, chatAttachmentID)` | `GET /me/chat-channels/{chatChannelId}/attachments/{chatAttachmentId}/transcript` | Read the transcript of a voice note |
+| `RequestChatTranscript(ctx, chatChannelID, chatAttachmentID)` | `POST /me/chat-channels/{chatChannelId}/attachments/{chatAttachmentId}/transcript` | Transcribe a voice note |
+| `RotateChat(ctx, chatChannelID, chatAttachmentID, params)` | `POST /me/chat-channels/{chatChannelId}/attachments/{chatAttachmentId}/rotate` | Rotate a photo of a message |
+
+### `client.Me.Presence`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `SetMe(ctx, params)` | `PUT /me/presence` | Declare a device's presence |
+| `GetMeSettings(ctx)` | `GET /me/presence/settings` | Get the caller's presence settings |
+| `UpdateMeSettings(ctx, params)` | `PATCH /me/presence/settings` | Change the caller's presence settings |
 
 ### `client.Organization(id)`
 
@@ -572,6 +725,36 @@ before sending.
 | `List(ctx, params)` | `GET /organizations/{id}/delivery-modes` | List the delivery modes |
 | `Get(ctx, deliveryModeID)` | `GET /organizations/{id}/delivery-modes/{deliveryModeId}` | Get a delivery mode |
 
+### `client.Organization(id).JournalNotes`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `List(ctx, params)` | `GET /organizations/{id}/journal-notes` | List the journal's notes |
+| `Create(ctx, params)` | `POST /organizations/{id}/journal-notes` | File a note in the journal |
+| `ListPinned(ctx)` | `GET /organizations/{id}/journal-notes/pinned` | List the pinned notes |
+| `ListTags(ctx)` | `GET /organizations/{id}/journal-notes/tags` | List the journal's tags |
+| `ListActivity(ctx, params)` | `GET /organizations/{id}/journal-notes/activity` | Count the notes per day |
+| `ListJournalReadReceipts(ctx)` | `GET /organizations/{id}/journal-notes/read-receipts` | List who has read the journal |
+| `MarkJournalRead(ctx, params)` | `POST /organizations/{id}/journal-notes/mark-read` | Mark the journal read |
+| `Get(ctx, journalNoteID)` | `GET /organizations/{id}/journal-notes/{journalNoteId}` | Get a journal note |
+| `Delete(ctx, journalNoteID)` | `DELETE /organizations/{id}/journal-notes/{journalNoteId}` | Delete a journal note |
+| `Update(ctx, journalNoteID, params)` | `PATCH /organizations/{id}/journal-notes/{journalNoteId}` | Edit a journal note |
+| `Pin(ctx, journalNoteID)` | `POST /organizations/{id}/journal-notes/{journalNoteId}/pin` | Pin a journal note |
+| `Unpin(ctx, journalNoteID)` | `POST /organizations/{id}/journal-notes/{journalNoteId}/unpin` | Unpin a journal note |
+
+### `client.Organization(id).JournalNotes.Revisions`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `List(ctx, journalNoteID)` | `GET /organizations/{id}/journal-notes/{journalNoteId}/revisions` | List a journal note's prior versions |
+
+### `client.Organization(id).JournalNotes.Reactions`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `Add(ctx, journalNoteID, reactionID)` | `PUT /organizations/{id}/journal-notes/{journalNoteId}/reactions/{reactionId}` | React to a journal note |
+| `Remove(ctx, journalNoteID, reactionID)` | `DELETE /organizations/{id}/journal-notes/{journalNoteId}/reactions/{reactionId}` | Take back a reaction to a journal note |
+
 ### `client.Organization(id).Einvoicing`
 
 | Method | HTTP | Summary |
@@ -614,3 +797,85 @@ before sending.
 | `ReplaceOnlinePaymentSetting(ctx, params)` | `PUT /organizations/{id}/payments-account/online-payment` | Turn the online payment of invoices on or off |
 | `ListSepaFees(ctx, params)` | `GET /organizations/{id}/payments-account/sepa-fees` | List the SEPA debits' fees |
 | `GetSepaQuota(ctx)` | `GET /organizations/{id}/payments-account/sepa-quota` | Get the SEPA quota |
+
+### `client.Organization(id).ChartAccounts`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `List(ctx)` | `GET /organizations/{id}/chart-accounts` | List the chart of accounts |
+
+### `client.Organization(id).ChartAccountMappings`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `List(ctx)` | `GET /organizations/{id}/chart-account-mappings` | List the account mappings |
+
+### `client.Organization(id).JournalEntries`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `List(ctx, params)` | `GET /organizations/{id}/journal-entries` | List the journal entries |
+| `Get(ctx, journalEntryID)` | `GET /organizations/{id}/journal-entries/{journalEntryId}` | Get a journal entry |
+
+### `client.Organization(id).JournalLines`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `List(ctx, params)` | `GET /organizations/{id}/journal-lines` | List the journal lines |
+
+### `client.Organization(id).FiscalYears`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `List(ctx)` | `GET /organizations/{id}/fiscal-years` | List the fiscal years |
+| `Get(ctx, fiscalYearID)` | `GET /organizations/{id}/fiscal-years/{fiscalYearId}` | Get a fiscal year |
+
+### `client.Organization(id).Reports`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `GetTrialBalance(ctx, params)` | `GET /organizations/{id}/reports/trial-balance` | Get the trial balance |
+| `GetGeneralLedger(ctx, params)` | `GET /organizations/{id}/reports/general-ledger` | Get the general ledger of an account |
+| `GetFinancialStatements(ctx, params)` | `GET /organizations/{id}/reports/financial-statements` | Get the financial statements |
+| `DownloadPDF(ctx, params)` | `GET /organizations/{id}/reports/financial-statements` (`Accept: application/pdf`) | Get the financial statements as a PDF file |
+| `GetVatReturn(ctx, params)` | `GET /organizations/{id}/reports/vat-return` | Get the VAT return |
+| `GetFec(ctx, params)` | `GET /organizations/{id}/reports/fec` (`Accept: text/plain`) | Get the FEC |
+| `GetLedgerIntegrity(ctx)` | `GET /organizations/{id}/reports/ledger-integrity` | Check the ledger's integrity |
+| `GetInvoiceAccountingExport(ctx, params)` | `GET /organizations/{id}/reports/invoice-accounting-export` (`Accept: text/plain`) | Export a period's invoices for an accounting software |
+
+### `client.Organization(id).VatDeclarations`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `List(ctx, params)` | `GET /organizations/{id}/vat-declarations` | List a year's VAT declarations |
+| `Get(ctx, vatDeclarationID)` | `GET /organizations/{id}/vat-declarations/{vatDeclarationId}` | Get a VAT declaration |
+| `GetBoxSources(ctx, vatDeclarationID, params)` | `GET /organizations/{id}/vat-declarations/{vatDeclarationId}/box-sources` | Get the lines behind a box of a VAT declaration |
+
+### `client.Organization(id).JournalAttachments`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `Upload(ctx, params)` | `POST /organizations/{id}/journal-attachments` | Upload a file to the logbook |
+| `Delete(ctx, journalAttachmentID)` | `DELETE /organizations/{id}/journal-attachments/{journalAttachmentId}` | Cancel an upload |
+| `GetTranscript(ctx, journalAttachmentID)` | `GET /organizations/{id}/journal-attachments/{journalAttachmentId}/transcript` | Read the transcript of a voice note |
+| `RequestTranscript(ctx, journalAttachmentID)` | `POST /organizations/{id}/journal-attachments/{journalAttachmentId}/transcript` | Transcribe a voice note |
+| `Rotate(ctx, journalAttachmentID, params)` | `POST /organizations/{id}/journal-attachments/{journalAttachmentId}/rotate` | Rotate a photo of a note |
+
+### `client.Organization(id).ChatChannels`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `List(ctx, params)` | `GET /organizations/{id}/chat-channels` | List the organization's channels |
+| `Create(ctx, params)` | `POST /organizations/{id}/chat-channels` | Create a channel |
+
+### `client.Organization(id).ChatDocumentReferences`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `List(ctx, params)` | `GET /organizations/{id}/chat-document-references` | Search the documents a message may refer to |
+
+### `client.Organization(id).Presence`
+
+| Method | HTTP | Summary |
+|---|---|---|
+| `GetOrganization(ctx)` | `GET /organizations/{id}/presence` | Get who is there in an organization |

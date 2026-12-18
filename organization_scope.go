@@ -36,6 +36,9 @@ type OrganizationScope struct {
 	// DeliveryModes — the organization's delivery notes: the goods handed to a customer, with the lots they left
 	// from (/organizations/{id}/delivery-modes).
 	DeliveryModes *DeliveryModesService
+	// JournalNotes — the organization's shared logbook: dated notes written or consigned from a chat message, their
+	// tags, reactions, pins, revisions, and who has read the journal (/organizations/{id}/journal-notes).
+	JournalNotes *JournalNotesService
 	// Einvoicing — e-invoicing through the organization's approved platform (SuperPDP): its connection and address,
 	// a customer's routing, the e-invoice of an invoice, and the e-invoices suppliers send
 	// (/organizations/{id}/einvoicing).
@@ -51,6 +54,47 @@ type OrganizationScope struct {
 	// PaymentsAccount — the organization's Stripe account, its customers' SEPA mandates, the debit and the refund
 	// of an invoice, its payment status (/organizations/{id}/payments-account).
 	PaymentsAccount *PaymentsAccountResourceService
+	// ChartAccounts — the organization's books, read only: the chart of accounts, the journal entries and their
+	// lines, the fiscal years, the trial balance, the general ledger, the financial statements, the VAT return and
+	// declarations, the FEC (/organizations/{id}/chart-accounts).
+	ChartAccounts *ChartAccountsService
+	// ChartAccountMappings — the organization's books, read only: the chart of accounts, the journal entries and
+	// their lines, the fiscal years, the trial balance, the general ledger, the financial statements, the VAT
+	// return and declarations, the FEC (/organizations/{id}/chart-account-mappings).
+	ChartAccountMappings *ChartAccountMappingsService
+	// JournalEntries — the organization's books, read only: the chart of accounts, the journal entries and their
+	// lines, the fiscal years, the trial balance, the general ledger, the financial statements, the VAT return and
+	// declarations, the FEC (/organizations/{id}/journal-entries).
+	JournalEntries *JournalEntriesService
+	// JournalLines — the organization's books, read only: the chart of accounts, the journal entries and their
+	// lines, the fiscal years, the trial balance, the general ledger, the financial statements, the VAT return and
+	// declarations, the FEC (/organizations/{id}/journal-lines).
+	JournalLines *JournalLinesService
+	// FiscalYears — the organization's books, read only: the chart of accounts, the journal entries and their
+	// lines, the fiscal years, the trial balance, the general ledger, the financial statements, the VAT return and
+	// declarations, the FEC (/organizations/{id}/fiscal-years).
+	FiscalYears *FiscalYearsService
+	// Reports — the organization's books, read only: the chart of accounts, the journal entries and their lines,
+	// the fiscal years, the trial balance, the general ledger, the financial statements, the VAT return and
+	// declarations, the FEC (/organizations/{id}/reports).
+	Reports *ReportsService
+	// VatDeclarations — the organization's books, read only: the chart of accounts, the journal entries and their
+	// lines, the fiscal years, the trial balance, the general ledger, the financial statements, the VAT return and
+	// declarations, the FEC (/organizations/{id}/vat-declarations).
+	VatDeclarations *VatDeclarationsService
+	// JournalAttachments — the files of the logbook (« Journal de bord »): uploaded first, then sent with a note;
+	// the transcript of a voice note and the rotation of a photo (/organizations/{id}/journal-attachments).
+	JournalAttachments *JournalAttachmentsService
+	// ChatChannels — the organization's discussions: channels and their members, messages, reactions, threads,
+	// search, the inbox, the unread counts and the people the caller blocked (/organizations/{id}/chat-channels).
+	ChatChannels *ChatChannelsService
+	// ChatDocumentReferences — the organization's discussions: channels and their members, messages, reactions,
+	// threads, search, the inbox, the unread counts and the people the caller blocked
+	// (/organizations/{id}/chat-document-references).
+	ChatDocumentReferences *ChatDocumentReferencesService
+	// Presence — who is there: what the caller declares of their devices, whether they show their status, and the
+	// presence of an organization's members (/organizations/{id}/presence).
+	Presence *PresenceResourceService
 
 	core *clientCore
 }
@@ -65,10 +109,22 @@ func newOrganizationScope(core *clientCore, organizationID string) *Organization
 	s.Orders = newOrdersService(core, organizationID)
 	s.DeliveryNotes = newDeliveryNotesService(core, organizationID)
 	s.DeliveryModes = newDeliveryModesService(core, organizationID)
+	s.JournalNotes = newJournalNotesService(core, organizationID)
 	s.Einvoicing = newEinvoicingResourceService(core, organizationID)
 	s.Einvoices = newEinvoicesService(core, organizationID)
 	s.IncomingEinvoices = newIncomingEinvoicesService(core, organizationID)
 	s.PaymentsAccount = newPaymentsAccountResourceService(core, organizationID)
+	s.ChartAccounts = newChartAccountsService(core, organizationID)
+	s.ChartAccountMappings = newChartAccountMappingsService(core, organizationID)
+	s.JournalEntries = newJournalEntriesService(core, organizationID)
+	s.JournalLines = newJournalLinesService(core, organizationID)
+	s.FiscalYears = newFiscalYearsService(core, organizationID)
+	s.Reports = newReportsService(core, organizationID)
+	s.VatDeclarations = newVatDeclarationsService(core, organizationID)
+	s.JournalAttachments = newJournalAttachmentsService(core, organizationID)
+	s.ChatChannels = newChatChannelsService(core, organizationID)
+	s.ChatDocumentReferences = newChatDocumentReferencesService(core, organizationID)
+	s.Presence = newPresenceResourceService(core, organizationID)
 	return s
 }
 

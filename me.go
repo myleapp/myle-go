@@ -12,6 +12,21 @@ type MeService struct {
 	// APIKeys — credentials for programs: user keys act as their owner, organization keys as their own robot
 	// account, with Myle rights. Managed with a signed-in session only (/me/api-keys).
 	APIKeys *MyAPIKeysService
+	// Journal — the organization's shared logbook: dated notes written or consigned from a chat message, their
+	// tags, reactions, pins, revisions, and who has read the journal (/me/journal).
+	Journal *MyJournalService
+	// Chat — the organization's discussions: channels and their members, messages, reactions, threads, search, the
+	// inbox, the unread counts and the people the caller blocked (/me/chat).
+	Chat *MyChatService
+	// ChatMessages — the organization's discussions: channels and their members, messages, reactions, threads,
+	// search, the inbox, the unread counts and the people the caller blocked (/me/chat-messages).
+	ChatMessages *MyChatMessagesService
+	// ChatChannels — the organization's discussions: channels and their members, messages, reactions, threads,
+	// search, the inbox, the unread counts and the people the caller blocked (/me/chat-channels).
+	ChatChannels *MyChatChannelsService
+	// Presence — who is there: what the caller declares of their devices, whether they show their status, and the
+	// presence of an organization's members (/me/presence).
+	Presence *MyPresenceService
 
 	core *clientCore
 }
@@ -19,6 +34,11 @@ type MeService struct {
 func newMeService(core *clientCore) *MeService {
 	s := &MeService{core: core}
 	s.APIKeys = newMyAPIKeysService(core)
+	s.Journal = newMyJournalService(core)
+	s.Chat = newMyChatService(core)
+	s.ChatMessages = newMyChatMessagesService(core)
+	s.ChatChannels = newMyChatChannelsService(core)
+	s.Presence = newMyPresenceService(core)
 	return s
 }
 
