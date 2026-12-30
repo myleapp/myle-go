@@ -1945,6 +1945,516 @@ type EstablishmentWarning struct {
 	Alternatives []EstablishmentAlternative `json:"alternatives"`
 }
 
+// Expense — An expense: a supplier invoice or a receipt the organization records, reviews and books to its ledger.
+// subtotal, vat, total and the VAT lines are money in `currency`; euroTotal, what is booked, in EUR. vat is the sum
+// of vatLines; journalEntryId is set while the expense is APPROVED.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type Expense struct {
+	// The expense's id (expense_<uuid>).
+	ID string `json:"id"`
+	// Always "expense".
+	Object string `json:"object"`
+	// The organization's id (organization_<uuid>).
+	OrganizationID string `json:"organizationId"`
+	// DRAFT (being entered), REVIEW (submitted), APPROVED (booked to the ledger) or REFUSED.
+	Status string `json:"status"`
+	// The supplier's name, or null.
+	SupplierName *string `json:"supplierName"`
+	// The supplier's SIREN (9 digits), or null.
+	SupplierSiren *string `json:"supplierSiren"`
+	// The supplier's SIRET (14 digits), or null.
+	SupplierSiret *string `json:"supplierSiret"`
+	// The supplier's intra-EU VAT number, or null.
+	SupplierVatNumber *string `json:"supplierVatNumber"`
+	// The invoice's number, or null.
+	InvoiceNumber *string `json:"invoiceNumber"`
+	// The invoice's date (YYYY-MM-DD), or null.
+	InvoiceDate *string `json:"invoiceDate"`
+	// The invoice's due date (YYYY-MM-DD), or null.
+	DueDate *string `json:"dueDate"`
+	// The ISO 4217 currency of the document's amounts (EUR unless a foreign supplier invoiced otherwise).
+	Currency string `json:"currency"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Subtotal *Money `json:"subtotal"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Vat *Money `json:"vat"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Total *Money `json:"total"`
+	// The VAT by rate, as read from the invoice.
+	VatLines []ExpenseVatLine `json:"vatLines"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	EuroTotal *Money `json:"euroTotal"`
+	// The date of the ECB rate euroTotal was converted at, or null (typed, or a euro expense).
+	ExchangeRateDate *string `json:"exchangeRateDate"`
+	// The chart account (its number: 606100) the charge is booked to, or null for the default.
+	AccountNumber *string `json:"accountNumber"`
+	// Is the VAT reclaimed (deducted) when the expense is booked.
+	VatDeductible bool `json:"vatDeductible"`
+	// Reverse charge: the supplier invoiced no VAT, the organization assesses and deducts it itself.
+	ReverseCharge bool `json:"reverseCharge"`
+	// The VAT rate of a reverse charge, a decimal string in percent (20 when none was set).
+	ReverseChargeRate string `json:"reverseChargeRate"`
+	// CARD (a company card), BANK (a transfer or a debit), CASH (the company's) or PERSONAL (out of the author's
+	// pocket: a reimbursable expense), or null.
+	PaymentMethod *string `json:"paymentMethod"`
+	// The day it was paid or reimbursed (YYYY-MM-DD), or null.
+	PaidAt *string `json:"paidAt"`
+	// The company card it was paid with (bankCard_<uuid>), or null.
+	BankCardID *string `json:"bankCardId"`
+	// The card's label (« CB Thomas ••0423 »), or null.
+	BankCardLabel *string `json:"bankCardLabel"`
+	// Was the card chosen by Myle from the last digits read on the receipt rather than by a person.
+	PaymentSuggested bool `json:"paymentSuggested"`
+	// The motif: the business context (guests, purpose) that backs the deduction, or null.
+	Description *string `json:"description"`
+	// Why a validator refused it, or null.
+	RefusalReason *string `json:"refusalReason"`
+	// The document an expense was made from (a PDF, a photo, a scan), served by GET …/document.
+	Document *ExpenseDocument `json:"document"`
+	// How the fields of an expense were read from its document.
+	Extraction ExpenseExtraction `json:"extraction"`
+	// The import it was cut from (expenseImport_<uuid>): the invoices of one multi-invoice file, or of the files
+	// sent together; or null.
+	ImportID *string `json:"importId"`
+	// The reimbursement that settled it (expenseReimbursement_<uuid>), or null.
+	ReimbursementID *string `json:"reimbursementId"`
+	// For a mileage allowance, the vehicle (mileageVehicle_<uuid>), or null.
+	MileageVehicleID *string `json:"mileageVehicleId"`
+	// For a mileage allowance, its period (2026-03, or 2026-REGUL), or null.
+	MileagePeriod *string `json:"mileagePeriod"`
+	// The ledger entry that books it (journalEntry_<uuid>) while it is APPROVED, or null.
+	JournalEntryID *string `json:"journalEntryId"`
+	// Who did something: a person (USER) or the robot account of an organization API key (ROBOT), which acts in the
+	// key's name.
+	CreatedBy *Author `json:"createdBy"`
+	// When it was made (RFC 3339, UTC).
+	CreatedAt string `json:"createdAt"`
+	// Who did something: a person (USER) or the robot account of an organization API key (ROBOT), which acts in the
+	// key's name.
+	ReviewedBy *Author `json:"reviewedBy"`
+	// When it was approved or refused (RFC 3339, UTC), or null.
+	ReviewedAt *string `json:"reviewedAt"`
+
+	resourceMeta
+}
+
+// ExpenseClaimant — A person who claims expenses back and how they are paid: the account kind (EMPLOYEE: 421,
+// PARTNER: 455, an associate's current account), the IBAN and BIC of their transfers (the IBAN is never shown, only
+// its last four characters), and what is still owed to them (approved expenses paid out of their pocket, not
+// reimbursed yet: pendingCount, and pendingTotal in EUR).
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type ExpenseClaimant struct {
+	// Always "expenseClaimant".
+	Object string `json:"object"`
+	// The person (user_<uuid>).
+	UserID string `json:"userId"`
+	// The organization's id (organization_<uuid>).
+	OrganizationID string `json:"organizationId"`
+	// The person's name, or null.
+	Name *string `json:"name"`
+	// EMPLOYEE (account 421) or PARTNER (455); an employee until set otherwise.
+	PayableKind string `json:"payableKind"`
+	// The ledger account their expenses are owed on: 421000 or 455000.
+	PayableAccount string `json:"payableAccount"`
+	// The last four characters of their IBAN, or null without one.
+	IbanLastFour *string `json:"ibanLastFour"`
+	// Their BIC, or null.
+	Bic *string `json:"bic"`
+	// How many approved expenses of theirs wait to be reimbursed.
+	PendingCount int `json:"pendingCount"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	PendingTotal Money `json:"pendingTotal"`
+
+	resourceMeta
+}
+
+// ExpenseDocument — The document an expense was made from (a PDF, a photo, a scan), served by GET …/document.
+type ExpenseDocument struct {
+	// Its file name as sent, or null.
+	Filename *string `json:"filename"`
+	// Its type, as detected from its content.
+	ContentType *string `json:"contentType"`
+	// Its size in bytes, or null.
+	Size *int64 `json:"size"`
+	// Changes whenever the document is replaced (a rotation): a cache key for clients.
+	Version string `json:"version"`
+}
+
+// ExpenseExpenseAmountMismatchContext — The detail of this error.
+//
+// The context of an error code.
+type ExpenseExpenseAmountMismatchContext struct {
+	// The subtotal (excluding VAT), or null.
+	Subtotal *Money `json:"subtotal"`
+	// The sum of the VAT lines.
+	Vat *Money `json:"vat"`
+	// The total (including VAT), or null.
+	Total *Money `json:"total"`
+}
+
+// ExpenseExpenseDuplicateContext — The detail of this error.
+//
+// The context of an error code.
+type ExpenseExpenseDuplicateContext struct {
+	// The expenses already holding these invoices (expense_<uuid>), possibly none known.
+	ExpenseIDs []string `json:"expenseIds"`
+}
+
+// ExpenseExpenseDuplicateEinvoiceContext — The detail of this error.
+//
+// The context of an error code.
+type ExpenseExpenseDuplicateEinvoiceContext struct {
+	// The e-invoice received (incomingEinvoice_<uuid>).
+	IncomingEinvoiceID string `json:"incomingEinvoiceId"`
+	// Its sender, or null.
+	SenderName string `json:"senderName"`
+	// Its number, or null.
+	InvoiceNumber string `json:"invoiceNumber"`
+	// Its total, or null.
+	Total *Money `json:"total"`
+}
+
+// ExpenseExpenseNoDocumentContext — The detail of this error.
+//
+// The context of an error code.
+type ExpenseExpenseNoDocumentContext struct {
+	// The expense (expense_<uuid>).
+	ExpenseID string `json:"expenseId"`
+}
+
+// ExpenseExpenseNotRotatableContext — The detail of this error.
+//
+// The context of an error code.
+type ExpenseExpenseNotRotatableContext struct {
+	// The type of the document, or null.
+	ContentType string `json:"contentType"`
+}
+
+// ExpenseExpenseRetainedContext — The detail of this error.
+//
+// The context of an error code.
+type ExpenseExpenseRetainedContext struct {
+	// BOOKED (an entry cites it) or BANK_MATCHED (a bank transaction is matched to it).
+	Reason string `json:"reason"`
+}
+
+// ExpenseExpenseTypeNotAllowedContext — The detail of this error.
+//
+// The context of an error code.
+type ExpenseExpenseTypeNotAllowedContext struct {
+	// The type the file was sent with.
+	ContentType string `json:"contentType"`
+}
+
+// ExpenseExpenseVatJustificationMissingContext — The detail of this error.
+//
+// The context of an error code.
+type ExpenseExpenseVatJustificationMissingContext struct {
+	// What is missing: supplierTaxId, vatLines, invoiceNumber.
+	Missing []string `json:"missing"`
+}
+
+// ExpenseExtraction — How the fields of an expense were read from its document.
+type ExpenseExtraction struct {
+	// MANUAL (typed), FACTURX (the invoice's own data), TEXT_LAYER, OCR or NONE: an open list.
+	Source string `json:"source"`
+	// NONE, DONE or FAILED (the photo analysis was available and read nothing: ask again with …/reextract); PENDING
+	// is legacy.
+	Status string `json:"status"`
+}
+
+// ExpenseImport — What a document imported: the expenses it made, and the invoices it held that were captured
+// already.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type ExpenseImport struct {
+	// The import's id (expenseImport_<uuid>): shared by the expenses of a multi-invoice document, or of the files
+	// sent with the same importId; null for a lone invoice.
+	ID *string `json:"id"`
+	// Always "expenseImport".
+	Object string `json:"object"`
+	// The expenses made, DRAFT, in the order of the document's pages.
+	Expenses []Expense `json:"expenses"`
+	// The invoices of a multi-invoice document that were captured before: no expense was made for them.
+	SkippedDuplicates []ExpenseSkippedDuplicate `json:"skippedDuplicates"`
+
+	resourceMeta
+}
+
+// ExpenseNeighbors — An expense's place in the list: previous, the expense right before it, and next, the one right
+// after it; each null at an end of the list, both null when the filters leave the expense out of it.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type ExpenseNeighbors struct {
+	// An expense, in short: enough to name it and to fetch it.
+	Previous *ExpenseSummary `json:"previous"`
+	// An expense, in short: enough to name it and to fetch it.
+	Next *ExpenseSummary `json:"next"`
+
+	resourceMeta
+}
+
+// ExpensePaidWithOption — A company card the « paid with » of an expense can name.
+type ExpensePaidWithOption struct {
+	// Always "expensePaidWithOption".
+	Object string `json:"object"`
+	// The card (bankCard_<uuid>), what an expense's bankCardId takes.
+	BankCardID string `json:"bankCardId"`
+	// What the selector shows: « CB Thomas ••0423 ».
+	Label string `json:"label"`
+	// The card's name.
+	Name string `json:"name"`
+	// Its last four digits.
+	Last4 string `json:"last4"`
+	// The member who holds it (user_<uuid>), or null.
+	HolderID *string `json:"holderId"`
+	// The holder's name, or null.
+	HolderName *string `json:"holderName"`
+	// Is it held by the caller.
+	Mine bool `json:"mine"`
+}
+
+// ExpenseReimbursement — A reimbursement: what one transfer pays one person back for the expenses it settles. It
+// books a ledger entry (the person's account 421 or 455 against the bank) dated paidOn; cancelling it reverses the
+// entry and the expenses are owed again. amount is what was paid, in EUR.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type ExpenseReimbursement struct {
+	// The reimbursement's id (expenseReimbursement_<uuid>).
+	ID string `json:"id"`
+	// Always "expenseReimbursement".
+	Object string `json:"object"`
+	// The organization's id (organization_<uuid>).
+	OrganizationID string `json:"organizationId"`
+	// The person paid back (user_<uuid>).
+	UserID string `json:"userId"`
+	// Their name, or null.
+	UserName *string `json:"userName"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Amount Money `json:"amount"`
+	// How many expenses it settles.
+	ExpenseCount int `json:"expenseCount"`
+	// The expenses it settles (expense_<uuid>); none once it is cancelled.
+	ExpenseIDs []string `json:"expenseIds"`
+	// TRANSFER (a pain.001 file for the bank) or RECORDED (a payment made already).
+	Method string `json:"method"`
+	// The day of the payment (YYYY-MM-DD): the entry's date.
+	PaidOn string `json:"paidOn"`
+	// The bank account that pays (bankAccount_<uuid>), or null.
+	BankAccountID *string `json:"bankAccountId"`
+	// The ledger account of the person: 421000 or 455000.
+	PayableAccount string `json:"payableAccount"`
+	// The message id of the transfer file (a TRANSFER), or null.
+	TransferMessageID *string `json:"transferMessageId"`
+	// PAID, or CANCELLED.
+	Status string `json:"status"`
+	// Is a debit of the bank statement matched to it: then it cannot be cancelled.
+	BankMatched bool `json:"bankMatched"`
+	// When it was made (RFC 3339, UTC).
+	CreatedAt string `json:"createdAt"`
+	// When it was cancelled (RFC 3339, UTC), or null.
+	CancelledAt *string `json:"cancelledAt"`
+
+	resourceMeta
+}
+
+// ExpenseReimbursementClaimantAccountContext — The detail of this error.
+//
+// The context of an error code.
+type ExpenseReimbursementClaimantAccountContext struct {
+	// The person (user_<uuid>).
+	UserID string `json:"userId"`
+	// IBAN_MISSING, IBAN_INVALID, IBAN_NOT_SEPA or BIC_INVALID.
+	Problem string `json:"problem"`
+}
+
+// ExpenseReimbursementExclusion — A payment the plan cannot make: what is wrong with a person's account or with an
+// expense.
+type ExpenseReimbursementExclusion struct {
+	// The expense left out (expense_<uuid>).
+	ExpenseID string `json:"expenseId"`
+	// Why: NOT_FOUND, NOT_PERSONAL (paid with the company's money), NOT_APPROVED, ALREADY_REIMBURSED, ALREADY_PAID
+	// (settled by a bank match or marked paid) or NO_AMOUNT: an open list.
+	Reason string `json:"reason"`
+}
+
+// ExpenseReimbursementPayer — The organization's own side of a transfer: its name, the last four characters of its
+// IBAN, what is missing.
+type ExpenseReimbursementPayer struct {
+	// The name the transfer file carries as the debtor.
+	Name string `json:"name"`
+	// The last four characters of the organization's IBAN, or null without one.
+	IbanLastFour *string `json:"ibanLastFour"`
+	// For a TRANSFER, what stops it: IBAN_MISSING, IBAN_INVALID or BIC_INVALID; else null.
+	Problem *string `json:"problem"`
+}
+
+// ExpenseReimbursementPayerAccountContext — The detail of this error.
+//
+// The context of an error code.
+type ExpenseReimbursementPayerAccountContext struct {
+	// IBAN_MISSING, IBAN_INVALID or BIC_INVALID.
+	Problem string `json:"problem"`
+}
+
+// ExpenseReimbursementPlanChangedContext — The detail of this error.
+//
+// The context of an error code.
+type ExpenseReimbursementPlanChangedContext struct {
+	// The expenses that no longer qualify (expense_<uuid>).
+	ExpenseIDs []string `json:"expenseIds"`
+}
+
+// ExpenseReimbursementPreview — What a reimbursement of the expenses asked would do, as the creation would do it:
+// nothing is written (the totals are money in EUR).
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type ExpenseReimbursementPreview struct {
+	// Always "expenseReimbursementPreview".
+	Object string `json:"object"`
+	// TRANSFER or RECORDED.
+	Method string `json:"method"`
+	// The day of the payment (YYYY-MM-DD): the execution date of a transfer (a business day, today at the
+	// earliest), or the day of a payment made already.
+	ExecutionDate string `json:"executionDate"`
+	// The bank account that pays (bankAccount_<uuid>): the one asked for, else the only active one, else the
+	// oldest; or null.
+	BankAccountID *string `json:"bankAccountId"`
+	// The organization's own side of a transfer: its name, the last four characters of its IBAN, what is missing.
+	Payer ExpenseReimbursementPayer `json:"payer"`
+	// One group per person to pay.
+	Groups []ExpenseReimbursementPreviewGroup `json:"groups"`
+	// The expenses asked that would not be reimbursed, and why.
+	Excluded []ExpenseReimbursementExclusion `json:"excluded"`
+	// How many expenses would be reimbursed.
+	Count int `json:"count"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Total Money `json:"total"`
+
+	resourceMeta
+}
+
+// ExpenseReimbursementPreviewGroup — What a reimbursement would pay one person: their expenses (the oldest invoice
+// first), the total, what stops a transfer.
+type ExpenseReimbursementPreviewGroup struct {
+	// The person (user_<uuid>).
+	UserID string `json:"userId"`
+	// Their name.
+	Name string `json:"name"`
+	// The last four characters of their IBAN, or null.
+	IbanLastFour *string `json:"ibanLastFour"`
+	// How many expenses.
+	Count int `json:"count"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Total Money `json:"total"`
+	// The expenses (expense_<uuid>).
+	ExpenseIDs []string `json:"expenseIds"`
+	// For a TRANSFER, what stops it: IBAN_MISSING, IBAN_INVALID, IBAN_NOT_SEPA or BIC_INVALID; else null.
+	Problem *string `json:"problem"`
+}
+
+// ExpenseReimbursementSettlement — What making reimbursements answers: one reimbursement per person, and the
+// transfer file of a TRANSFER.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type ExpenseReimbursementSettlement struct {
+	// Always "expenseReimbursementSettlement".
+	Object string `json:"object"`
+	// Reimbursements.
+	Reimbursements []ExpenseReimbursement `json:"reimbursements"`
+	// The pain.001 file of a TRANSFER; null for a RECORDED payment.
+	TransferFile *ExpenseReimbursementTransferFile `json:"transferFile"`
+
+	resourceMeta
+}
+
+// ExpenseReimbursementTransferFile — The pain.001 file of a TRANSFER; null for a RECORDED payment.
+type ExpenseReimbursementTransferFile struct {
+	// The file's name.
+	Filename string `json:"filename"`
+	// application/xml.
+	ContentType string `json:"contentType"`
+	// The file itself: an ISO 20022 pain.001.001.03 credit transfer initiation, as text.
+	Content string `json:"content"`
+}
+
+// ExpenseSkippedDuplicate — An invoice of a document that an expense held already, so that none was made for it.
+type ExpenseSkippedDuplicate struct {
+	// The invoice's number, or null.
+	InvoiceNumber *string `json:"invoiceNumber"`
+	// The expense that holds it (expense_<uuid>).
+	ExpenseID string `json:"expenseId"`
+}
+
+// ExpenseSummary — An expense, in short: enough to name it and to fetch it.
+type ExpenseSummary struct {
+	// The expense's id (expense_<uuid>).
+	ID string `json:"id"`
+	// Always "expense".
+	Object string `json:"object"`
+	// Its status (see the expense's).
+	Status string `json:"status"`
+	// The supplier's name, or null.
+	SupplierName *string `json:"supplierName"`
+	// The invoice's number, or null.
+	InvoiceNumber *string `json:"invoiceNumber"`
+}
+
+// ExpenseSupplierSuggestion — What a supplier field of the expense form suggests: a supplier already typed, learned
+// or received.
+type ExpenseSupplierSuggestion struct {
+	// Always "expenseSupplierSuggestion".
+	Object string `json:"object"`
+	// The supplier's name, or null.
+	Name *string `json:"name"`
+	// Its SIREN, or null.
+	Siren *string `json:"siren"`
+	// Its intra-EU VAT number, or null.
+	VatNumber *string `json:"vatNumber"`
+	// The chart account (its number) its expenses were booked to last, or null.
+	DefaultAccountNumber *string `json:"defaultAccountNumber"`
+	// Was the VAT of its last expenses reclaimed, or null.
+	DefaultVatDeductible *bool `json:"defaultVatDeductible"`
+	// How its last expenses were paid, or null.
+	DefaultPaymentMethod *string `json:"defaultPaymentMethod"`
+	// How many expenses name it (always 0 for a caller who sees only their own expenses).
+	TimesUsed int `json:"timesUsed"`
+}
+
+// ExpenseVatLine — One VAT rate present on the invoice: the rate, the taxable base and the VAT.
+type ExpenseVatLine struct {
+	// The VAT rate in percent, a decimal string: 20, 10, 5.5, 2.1 or 0.
+	Rate string `json:"rate"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Base *Money `json:"base"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Amount Money `json:"amount"`
+}
+
+// ExpenseVatLineInput — A VAT line of an invoice: base (optional) and amount are money in the expense's currency.
+// (as sent in a request)
+//
+// A member of type Opt is left out unless set; myle.Null sends null.
+type ExpenseVatLineInput struct {
+	// The VAT rate in percent: 20, 10, 5.5, 2.1 or 0.
+	Rate string `json:"rate"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Base Opt[Money] `json:"base"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Amount Money `json:"amount"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p ExpenseVatLineInput) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	o.field("rate", p.Rate)
+	optField(&o, "base", p.Base)
+	o.field("amount", p.Amount)
+	return o.bytes()
+}
+
 // FinancialStatements — The financial statements of a period, computed from the ledger.
 //
 // A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
@@ -2094,6 +2604,116 @@ type HostedLink struct {
 	Object string `json:"object"`
 	// The page's address, at Stripe.
 	URL string `json:"url"`
+
+	resourceMeta
+}
+
+// InboundMailAttachment — What became of one attachment of a message.
+type InboundMailAttachment struct {
+	// Its file name.
+	Filename string `json:"filename"`
+	// Its type.
+	ContentType string `json:"contentType"`
+	// Its size in bytes.
+	Size int64 `json:"size"`
+	// CREATED (an expense was made), SKIPPED, DUPLICATE (captured before) or FAILED.
+	Outcome string `json:"outcome"`
+	// Why nothing was made, when nothing was: NO_INVOICE, ANNEX, TOO_LARGE, UNSUPPORTED_TYPE…: an open list; else
+	// null.
+	Reason *string `json:"reason"`
+}
+
+// InboundMailExpense — An expense a message made, with where it stands against the bank statement.
+type InboundMailExpense struct {
+	// The expense (expense_<uuid>).
+	ExpenseID string `json:"expenseId"`
+	// DRAFT, REVIEW, APPROVED or REFUSED.
+	Status string `json:"status"`
+	// The supplier's name, or null.
+	SupplierName *string `json:"supplierName"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Total *Money `json:"total"`
+	// MATCHED (a bank movement is matched), PAYMENT_FOUND (a debit of the same amount waits to be validated),
+	// TO_REVIEW or REFUSED.
+	Reconciliation string `json:"reconciliation"`
+}
+
+// InboundMailMessage — A message received at the deposit address, and what it gave. The expenses are the ones the
+// caller can see.
+type InboundMailMessage struct {
+	// The message's id (inboundMailMessage_<uuid>).
+	ID string `json:"id"`
+	// Always "inboundMailMessage".
+	Object string `json:"object"`
+	// The organization's id (organization_<uuid>).
+	OrganizationID string `json:"organizationId"`
+	// The sender's address, or null.
+	FromAddress *string `json:"fromAddress"`
+	// The sender's display name, or null.
+	FromName *string `json:"fromName"`
+	// The subject, or null.
+	Subject *string `json:"subject"`
+	// When it was received (RFC 3339, UTC).
+	ReceivedAt string `json:"receivedAt"`
+	// How many attachments it carried.
+	AttachmentCount int `json:"attachmentCount"`
+	// Was the sender trusted when it arrived (or trusted since).
+	KnownSender bool `json:"knownSender"`
+	// Did the mail provider authenticate the sender (DKIM/SPF aligned): false means the From cannot be believed;
+	// null for the oldest messages.
+	SenderAuthenticated *bool `json:"senderAuthenticated"`
+	// PROCESSING (its attachments are being read), CREATED (at least one expense was made), IGNORED or FAILED.
+	Status string `json:"status"`
+	// Why nothing was made, when nothing was: NO_INVOICE, DUPLICATE, SPAM, RATE_LIMITED… an open list; else null.
+	Reason *string `json:"reason"`
+	// Attachments.
+	Attachments []InboundMailAttachment `json:"attachments"`
+	// Expenses.
+	Expenses []InboundMailExpense `json:"expenses"`
+}
+
+// InboundMailSender — A sender the deposit mailbox trusts: what it sends is not « to check ».
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type InboundMailSender struct {
+	// The sender's id (inboundMailSender_<uuid>).
+	ID string `json:"id"`
+	// Always "inboundMailSender".
+	Object string `json:"object"`
+	// The organization's id (organization_<uuid>).
+	OrganizationID string `json:"organizationId"`
+	// Its e-mail address, lower case.
+	Email string `json:"email"`
+	// MANUAL (someone trusted it) or AUTO (learned from what the organization accepted).
+	Source string `json:"source"`
+	// When it was trusted (RFC 3339, UTC).
+	CreatedAt string `json:"createdAt"`
+	// When it last wrote (RFC 3339, UTC), or null.
+	LastSeenAt *string `json:"lastSeenAt"`
+
+	resourceMeta
+}
+
+// InboundMailbox — The organization's deposit mailbox: the address documents are e-mailed to. address is null until
+// the first POST …/regenerate (a read never makes it). It is a SECRET: anyone who knows it can post documents to
+// the organization.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type InboundMailbox struct {
+	// Always "inboundMail".
+	Object string `json:"object"`
+	// The organization's id (organization_<uuid>).
+	OrganizationID string `json:"organizationId"`
+	// The address to send documents to (<name>-<token>@<domain>), or null while none was made. A secret.
+	Address *string `json:"address"`
+	// The deposit domain of this environment.
+	Domain string `json:"domain"`
+	// When the address was made (RFC 3339, UTC), or null.
+	CreatedAt *string `json:"createdAt"`
+	// When the last message that made an expense was received (RFC 3339, UTC), or null.
+	LastInvoiceReceivedAt *string `json:"lastInvoiceReceivedAt"`
+	// How many senders are trusted.
+	KnownSenderCount int `json:"knownSenderCount"`
 
 	resourceMeta
 }
@@ -3041,6 +3661,146 @@ type LocalizedText struct {
 	Fr string `json:"fr"`
 	// In English.
 	En string `json:"en"`
+}
+
+// MileageScale — The scale a year's allowances are computed with: the official scale of the year, or the last known
+// one while it is awaited.
+type MileageScale struct {
+	// The year of the scale applied.
+	Year int `json:"year"`
+	// Where it comes from (the decree or the BOFiP page it was read from).
+	Source string `json:"source"`
+	// true: the scale of the year is not published yet, the last known one applies, to be regularized later.
+	Provisional bool `json:"provisional"`
+}
+
+// MileageSummary — A person's year of mileage allowances, computed from their trips and claims at the scale of the
+// year: totalDue, the allowance of the year, and totalClaimed, what was claimed, in EUR.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type MileageSummary struct {
+	// Always "mileageSummary".
+	Object string `json:"object"`
+	// The year.
+	Year int `json:"year"`
+	// Whose year (user_<uuid>).
+	UserID string `json:"userId"`
+	// The scale a year's allowances are computed with: the official scale of the year, or the last known one while
+	// it is awaited.
+	Scale MileageScale `json:"scale"`
+	// All their vehicles' km, a decimal string.
+	TotalDistanceKm string `json:"totalDistanceKm"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	TotalDue Money `json:"totalDue"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	TotalClaimed Money `json:"totalClaimed"`
+	// Vehicles.
+	Vehicles []MileageSummaryVehicle `json:"vehicles"`
+
+	resourceMeta
+}
+
+// MileageSummaryMonth — A month of the summary: the km driven, the trips and how many are not claimed yet, what was
+// claimed (claimed, money in EUR, refused claims excluded).
+type MileageSummaryMonth struct {
+	// The month (YYYY-MM).
+	Month string `json:"month"`
+	// The km driven, a decimal string.
+	DistanceKm string `json:"distanceKm"`
+	// How many trips.
+	Trips int `json:"trips"`
+	// How many of them no claim holds yet.
+	UnclaimedTrips int `json:"unclaimedTrips"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Claimed Money `json:"claimed"`
+	// The claims (expense_<uuid>).
+	ExpenseIDs []string `json:"expenseIds"`
+}
+
+// MileageSummaryVehicle — A vehicle of the summary: the km of the year, the allowance due at the scale, what was
+// claimed, what remains.
+type MileageSummaryVehicle struct {
+	// The vehicle (mileageVehicle_<uuid>).
+	VehicleID string `json:"vehicleId"`
+	// Name.
+	Name string `json:"name"`
+	// FiscalPower.
+	FiscalPower int `json:"fiscalPower"`
+	// Electric.
+	Electric bool `json:"electric"`
+	// The km of the year, a decimal string.
+	DistanceKm string `json:"distanceKm"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Due Money `json:"due"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Claimed Money `json:"claimed"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	ToClaim Money `json:"toClaim"`
+	// The band of the scale the year's distance falls in: UP_TO_5000, FROM_5001_TO_20000 or OVER_20000.
+	Band string `json:"band"`
+	// The months that have trips or claims.
+	Months []MileageSummaryMonth `json:"months"`
+}
+
+// MileageTrip — A business trip. distanceKm is one way, totalKm counts the way back when roundTrip; a trip a claim
+// holds (claimed) is no longer changed nor deleted.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type MileageTrip struct {
+	// The trip's id (mileageTrip_<uuid>).
+	ID string `json:"id"`
+	// Always "mileageTrip".
+	Object string `json:"object"`
+	// The organization's id (organization_<uuid>).
+	OrganizationID string `json:"organizationId"`
+	// Who drove (user_<uuid>): the person of the vehicle.
+	UserID string `json:"userId"`
+	// The vehicle (mileageVehicle_<uuid>).
+	VehicleID string `json:"vehicleId"`
+	// The day (YYYY-MM-DD).
+	Date string `json:"date"`
+	// Where it started.
+	Origin string `json:"origin"`
+	// Where it ended.
+	Destination string `json:"destination"`
+	// The distance one way, in km: a decimal string with one decimal ("120.5").
+	DistanceKm string `json:"distanceKm"`
+	// Was the way back driven too.
+	RoundTrip bool `json:"roundTrip"`
+	// The distance counted, in km: distanceKm, twice for a round trip.
+	TotalKm string `json:"totalKm"`
+	// The business reason, required.
+	Purpose string `json:"purpose"`
+	// The claim that asks for it (expense_<uuid>), or null.
+	ExpenseID *string `json:"expenseId"`
+	// Does a claim hold it (an expense that is neither refused nor deleted): it is then read only.
+	Claimed bool `json:"claimed"`
+
+	resourceMeta
+}
+
+// MileageVehicle — A person's vehicle for the mileage allowances: its fiscal power decides the scale.
+//
+// A call returning it sets its ETag() (for myle.IfMatch) and LastResponse(); a member null in the answer is nil.
+type MileageVehicle struct {
+	// The vehicle's id (mileageVehicle_<uuid>).
+	ID string `json:"id"`
+	// Always "mileageVehicle".
+	Object string `json:"object"`
+	// The organization's id (organization_<uuid>).
+	OrganizationID string `json:"organizationId"`
+	// Whose vehicle it is (user_<uuid>).
+	UserID string `json:"userId"`
+	// Its name (« Clio de Thomas »).
+	Name string `json:"name"`
+	// Its fiscal power in CV (1 to 99), from the registration certificate.
+	FiscalPower int `json:"fiscalPower"`
+	// A 100 % electric vehicle: its allowance is raised by 20 %.
+	Electric bool `json:"electric"`
+	// Archived: it no longer takes trips, and shows in the yearly summary only if it has some.
+	Archived bool `json:"archived"`
+
+	resourceMeta
 }
 
 // Money — An amount of money: a decimal string and its ISO 4217 currency.
@@ -5418,6 +6178,57 @@ const DeliveryNoteListSortDeliveryDateDesc DeliveryNoteListSort = "-deliveryDate
 
 // DeliveryNoteListSortDeliveryDate is "deliveryDate".
 const DeliveryNoteListSortDeliveryDate DeliveryNoteListSort = "deliveryDate"
+
+// ExpenseListStatus is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it. Its
+// values: DRAFT, REVIEW, APPROVED, REFUSED.
+type ExpenseListStatus string
+
+// ExpenseListStatusDraft is "DRAFT".
+const ExpenseListStatusDraft ExpenseListStatus = "DRAFT"
+
+// ExpenseListStatusReview is "REVIEW".
+const ExpenseListStatusReview ExpenseListStatus = "REVIEW"
+
+// ExpenseListStatusApproved is "APPROVED".
+const ExpenseListStatusApproved ExpenseListStatus = "APPROVED"
+
+// ExpenseListStatusRefused is "REFUSED".
+const ExpenseListStatusRefused ExpenseListStatus = "REFUSED"
+
+// ExpenseListSort is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate it. Its
+// values: -createdAt, createdAt, -invoiceDate, invoiceDate, -dueDate, dueDate, -total, total, -supplierName,
+// supplierName.
+type ExpenseListSort string
+
+// ExpenseListSortCreatedAtDesc is "-createdAt".
+const ExpenseListSortCreatedAtDesc ExpenseListSort = "-createdAt"
+
+// ExpenseListSortCreatedAt is "createdAt".
+const ExpenseListSortCreatedAt ExpenseListSort = "createdAt"
+
+// ExpenseListSortInvoiceDateDesc is "-invoiceDate".
+const ExpenseListSortInvoiceDateDesc ExpenseListSort = "-invoiceDate"
+
+// ExpenseListSortInvoiceDate is "invoiceDate".
+const ExpenseListSortInvoiceDate ExpenseListSort = "invoiceDate"
+
+// ExpenseListSortDueDateDesc is "-dueDate".
+const ExpenseListSortDueDateDesc ExpenseListSort = "-dueDate"
+
+// ExpenseListSortDueDate is "dueDate".
+const ExpenseListSortDueDate ExpenseListSort = "dueDate"
+
+// ExpenseListSortTotalDesc is "-total".
+const ExpenseListSortTotalDesc ExpenseListSort = "-total"
+
+// ExpenseListSortTotal is "total".
+const ExpenseListSortTotal ExpenseListSort = "total"
+
+// ExpenseListSortSupplierNameDesc is "-supplierName".
+const ExpenseListSortSupplierNameDesc ExpenseListSort = "-supplierName"
+
+// ExpenseListSortSupplierName is "supplierName".
+const ExpenseListSortSupplierName ExpenseListSort = "supplierName"
 
 // IncomingEinvoiceListStatus is an enum of the API, open: a value this SDK does not know yet may arrive, tolerate
 // it. Its values: PENDING_SUBMISSION, SUBMISSION_FAILED, SUBMITTED, ISSUED, RECEIVED, MADE_AVAILABLE, IN_HAND,

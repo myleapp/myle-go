@@ -36,6 +36,18 @@ type OrganizationScope struct {
 	// DeliveryModes — the organization's delivery notes: the goods handed to a customer, with the lots they left
 	// from (/organizations/{id}/delivery-modes).
 	DeliveryModes *DeliveryModesService
+	// Expenses — paying the members back for the expenses they advanced: who claims what and how they are paid, a
+	// reimbursement previewed, made (one transfer per person, its pain.001 file) and cancelled, the monthly summary
+	// of a person, the company cards to choose « paid with » (/organizations/{id}/expenses).
+	Expenses *ExpensesService
+	// Mileage — the mileage allowances (indemnités kilométriques): a person's vehicles and business trips, the
+	// yearly scale applied to them, the month's claim and the year-end regularization, which end as expenses
+	// (/organizations/{id}/mileage).
+	Mileage *MileageService
+	// InboundMail — the deposit mailbox: the e-mail address suppliers send their invoices to (a secret: anyone who
+	// knows it can post documents), the messages it received and what they gave, the senders it trusts
+	// (/organizations/{id}/inbound-mail).
+	InboundMail *InboundMailService
 	// JournalNotes — the organization's shared logbook: dated notes written or consigned from a chat message, their
 	// tags, reactions, pins, revisions, and who has read the journal (/organizations/{id}/journal-notes).
 	JournalNotes *JournalNotesService
@@ -109,6 +121,9 @@ func newOrganizationScope(core *clientCore, organizationID string) *Organization
 	s.Orders = newOrdersService(core, organizationID)
 	s.DeliveryNotes = newDeliveryNotesService(core, organizationID)
 	s.DeliveryModes = newDeliveryModesService(core, organizationID)
+	s.Expenses = newExpensesService(core, organizationID)
+	s.Mileage = newMileageService(core, organizationID)
+	s.InboundMail = newInboundMailService(core, organizationID)
 	s.JournalNotes = newJournalNotesService(core, organizationID)
 	s.Einvoicing = newEinvoicingResourceService(core, organizationID)
 	s.Einvoices = newEinvoicesService(core, organizationID)

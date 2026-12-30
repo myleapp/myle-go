@@ -1341,6 +1341,396 @@ func (e *DeliveryNoteDeliveryNoteLotBlockedError) Unwrap() error {
 	return e.ConflictError
 }
 
+// ExpenseExpenseAlreadyBookedError is the error code expenses.expense.already-booked (409): The expense is
+// approved: it was booked to the ledger and is no longer corrected, submitted again or re-read. Refuse it first
+// (the entry is reversed), then correct it. Nothing was written.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseExpenseAlreadyBookedError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ExpenseExpenseAlreadyBookedError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ExpenseExpenseRefusedError is the error code expenses.expense.refused (409): The expense is refused: only a
+// member who reviews the accounting reopens it (POST …/submit) before it is corrected, submitted or approved.
+// Nothing was written.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseExpenseRefusedError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ExpenseExpenseRefusedError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ExpenseExpenseChangedError is the error code expenses.expense.changed (409): The expense was approved, refused or
+// rewritten by someone else while this write ran: read it again and retry. Nothing was written.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseExpenseChangedError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ExpenseExpenseChangedError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ExpenseExpenseAmountMismatchError is the error code expenses.expense.amount-mismatch (422): The subtotal plus the
+// VAT lines does not give the total (a rounding of two cents is accepted): one of the three was misread or
+// mistyped. Correct it first (PATCH). Nothing was written.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseExpenseAmountMismatchError struct {
+	*UnprocessableEntityError
+	// Context is the detail of the error.
+	Context ExpenseExpenseAmountMismatchContext
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *ExpenseExpenseAmountMismatchError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// ExpenseExpenseMissingTotalError is the error code expenses.expense.missing-total (422): The expense has no total
+// (including VAT): it cannot be booked. Nothing was written.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseExpenseMissingTotalError struct {
+	*UnprocessableEntityError
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *ExpenseExpenseMissingTotalError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// ExpenseExpenseMissingEuroTotalError is the error code expenses.expense.missing-euro-total (422): The expense is
+// in a foreign currency and has no total in euros (the reference rate of its invoice date could not be read): send
+// euroTotal, the amount the bank debited. Nothing was written.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseExpenseMissingEuroTotalError struct {
+	*UnprocessableEntityError
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *ExpenseExpenseMissingEuroTotalError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// ExpenseExpenseReverseChargeWithVatError is the error code expenses.expense.reverse-charge-with-vat (422): Under
+// reverse charge the supplier invoiced no VAT, but the expense carries VAT lines: booking both would deduct the VAT
+// and assess it again. Remove the lines or the reverse charge. Nothing was written.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseExpenseReverseChargeWithVatError struct {
+	*UnprocessableEntityError
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *ExpenseExpenseReverseChargeWithVatError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// ExpenseExpenseVatJustificationMissingError is the error code expenses.expense.vat-justification-missing (422):
+// VAT is only deductible on an invoice that names the supplier's tax identity, details the VAT by rate and has a
+// number (CGI art. 271): complete those, or send vatDeductible false. Nothing was written.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseExpenseVatJustificationMissingError struct {
+	*UnprocessableEntityError
+	// Context is the detail of the error.
+	Context ExpenseExpenseVatJustificationMissingContext
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *ExpenseExpenseVatJustificationMissingError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// ExpenseExpenseDuplicateEinvoiceError is the error code expenses.expense.duplicate-einvoice (409): The same
+// supplier invoice was already received as an e-invoice: booking this expense too would deduct its VAT twice. Send
+// force true to book it anyway. Nothing was written.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseExpenseDuplicateEinvoiceError struct {
+	*ConflictError
+	// Context is the detail of the error.
+	Context ExpenseExpenseDuplicateEinvoiceContext
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ExpenseExpenseDuplicateEinvoiceError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ExpenseExpenseNotBookableError is the error code expenses.expense.not-bookable (422): No ledger entry can be made
+// from this expense as it stands. Nothing was written.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseExpenseNotBookableError struct {
+	*UnprocessableEntityError
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *ExpenseExpenseNotBookableError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// ExpenseExpenseReimbursedError is the error code expenses.expense.reimbursed (409): The expense was reimbursed to
+// its author: refusing it would leave the reimbursement's entry without its counterpart. Cancel the reimbursement
+// first. Nothing was changed.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseExpenseReimbursedError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ExpenseExpenseReimbursedError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ExpenseExpenseRetainedError is the error code expenses.expense.retained (409): The expense was booked to the
+// ledger at some point, or a bank transaction is matched to it: it and its document back the books and are kept 10
+// years (L. 102 B LPF), so it is neither deleted nor is its document rotated. Nothing was changed.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseExpenseRetainedError struct {
+	*ConflictError
+	// Context is the detail of the error.
+	Context ExpenseExpenseRetainedContext
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ExpenseExpenseRetainedError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ExpenseExpenseDuplicateError is the error code expenses.expense.duplicate (409): This supplier invoice was
+// captured already (the same supplier and invoice number): for a document holding several invoices, every one was.
+// Nothing was created.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseExpenseDuplicateError struct {
+	*ConflictError
+	// Context is the detail of the error.
+	Context ExpenseExpenseDuplicateContext
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ExpenseExpenseDuplicateError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ExpenseExpenseTypeNotAllowedError is the error code expenses.expense.type-not-allowed (415): Only a PDF or an
+// image (a photo or a scan, not an SVG) is kept as a receipt. Nothing was stored.
+//
+// It wraps *UnsupportedMediaTypeError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseExpenseTypeNotAllowedError struct {
+	*UnsupportedMediaTypeError
+	// Context is the detail of the error.
+	Context ExpenseExpenseTypeNotAllowedContext
+}
+
+// Unwrap answers the *UnsupportedMediaTypeError it is.
+func (e *ExpenseExpenseTypeNotAllowedError) Unwrap() error {
+	return e.UnsupportedMediaTypeError
+}
+
+// ExpenseExpenseNoDocumentError is the error code expenses.expense.no-document (404): The expense has no document
+// (it was entered by hand).
+//
+// It wraps *NotFoundError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseExpenseNoDocumentError struct {
+	*NotFoundError
+	// Context is the detail of the error.
+	Context ExpenseExpenseNoDocumentContext
+}
+
+// Unwrap answers the *NotFoundError it is.
+func (e *ExpenseExpenseNoDocumentError) Unwrap() error {
+	return e.NotFoundError
+}
+
+// ExpenseExpenseNotRotatableError is the error code expenses.expense.not-rotatable (415): Only a JPEG, PNG or WebP
+// image can be rotated. Nothing was changed.
+//
+// It wraps *UnsupportedMediaTypeError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseExpenseNotRotatableError struct {
+	*UnsupportedMediaTypeError
+	// Context is the detail of the error.
+	Context ExpenseExpenseNotRotatableContext
+}
+
+// Unwrap answers the *UnsupportedMediaTypeError it is.
+func (e *ExpenseExpenseNotRotatableError) Unwrap() error {
+	return e.UnsupportedMediaTypeError
+}
+
+// ExpenseExpenseImageTooLargeError is the error code expenses.expense.image-too-large (413): The image is too large
+// to be rotated (its decoded size is bounded). Nothing was changed.
+//
+// It wraps *PayloadTooLargeError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseExpenseImageTooLargeError struct {
+	*PayloadTooLargeError
+}
+
+// Unwrap answers the *PayloadTooLargeError it is.
+func (e *ExpenseExpenseImageTooLargeError) Unwrap() error {
+	return e.PayloadTooLargeError
+}
+
+// ExpenseExpenseSharedDemoAssetError is the error code expenses.expense.shared-demo-asset (409): This receipt is
+// shared by every demo organization: it is never rewritten. Nothing was changed.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseExpenseSharedDemoAssetError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ExpenseExpenseSharedDemoAssetError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ExpenseReimbursementPlanChangedError is the error code expenses.reimbursement.plan-changed (409): One or more of
+// the expenses asked can no longer be reimbursed (not approved, not paid out of the author's pocket, reimbursed or
+// paid already, with no amount, or unknown): a reimbursement is all or nothing. Read POST …/reimbursements/preview
+// for the reason of each. Nothing was written.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseReimbursementPlanChangedError struct {
+	*ConflictError
+	// Context is the detail of the error.
+	Context ExpenseReimbursementPlanChangedContext
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ExpenseReimbursementPlanChangedError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ExpenseReimbursementClaimantAccountError is the error code expenses.reimbursement.claimant-account (422): A
+// transfer needs the person's IBAN, valid and in the SEPA area, and a well-formed BIC if there is one: set them
+// with PATCH …/expenses/claimants/{userId} (or send method RECORDED if the payment was made already). Nothing was
+// written.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseReimbursementClaimantAccountError struct {
+	*UnprocessableEntityError
+	// Context is the detail of the error.
+	Context ExpenseReimbursementClaimantAccountContext
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *ExpenseReimbursementClaimantAccountError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// ExpenseReimbursementPayerAccountError is the error code expenses.reimbursement.payer-account (422): A transfer
+// file needs the organization's own IBAN, valid, and a well-formed BIC if there is one: they are set in the
+// organization's settings. Nothing was written.
+//
+// It wraps *UnprocessableEntityError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseReimbursementPayerAccountError struct {
+	*UnprocessableEntityError
+	// Context is the detail of the error.
+	Context ExpenseReimbursementPayerAccountContext
+}
+
+// Unwrap answers the *UnprocessableEntityError it is.
+func (e *ExpenseReimbursementPayerAccountError) Unwrap() error {
+	return e.UnprocessableEntityError
+}
+
+// ExpenseReimbursementBankMatchedError is the error code expenses.reimbursement.bank-matched (409): A debit of the
+// bank statement is matched to this reimbursement: undo that match first. Nothing was changed.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseReimbursementBankMatchedError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ExpenseReimbursementBankMatchedError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ExpenseMileageTripClaimedError is the error code expenses.mileage.trip-claimed (409): A claim (an expense that is
+// not refused) holds this trip: it is no longer changed nor deleted. Refuse or delete the claim first. Nothing was
+// changed.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseMileageTripClaimedError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ExpenseMileageTripClaimedError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ExpenseMileageNothingToClaimError is the error code expenses.mileage.nothing-to-claim (409): No trip of the year
+// up to that month is left to claim, or nothing more is due at the cumulated distance (regularize the year if trips
+// changed). Nothing was written.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseMileageNothingToClaimError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ExpenseMileageNothingToClaimError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ExpenseMileageNothingToRegularizeError is the error code expenses.mileage.nothing-to-regularize (409): The year's
+// claims already match the scale. Nothing was written.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseMileageNothingToRegularizeError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ExpenseMileageNothingToRegularizeError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ExpenseMileageChangedError is the error code expenses.mileage.changed (409): The trip was moved to another
+// vehicle or deleted by someone else while this write ran: read it again and retry. Nothing was written.
+//
+// It wraps *ConflictError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseMileageChangedError struct {
+	*ConflictError
+}
+
+// Unwrap answers the *ConflictError it is.
+func (e *ExpenseMileageChangedError) Unwrap() error {
+	return e.ConflictError
+}
+
+// ExpenseInboundMailDisabledError is the error code expenses.inbound-mail.disabled (404): This environment has no
+// deposit domain: there is no deposit mailbox to read or change.
+//
+// It wraps *NotFoundError, which wraps *APIError: errors.As matches any of the three.
+type ExpenseInboundMailDisabledError struct {
+	*NotFoundError
+}
+
+// Unwrap answers the *NotFoundError it is.
+func (e *ExpenseInboundMailDisabledError) Unwrap() error {
+	return e.NotFoundError
+}
+
 // JournalJournalNoteNotAuthorError is the error code journal.journal-note.not-author (403): A journal note is
 // edited and deleted by its author, by the member who consigned it, and, for a deletion, by a member who manages
 // the organization's roles. Nothing was written.
@@ -2690,6 +3080,82 @@ func codeError(b *APIError) error {
 		e := &DeliveryNoteDeliveryNoteLotBlockedError{ConflictError: newConflictError(b)}
 		decodeContext(b, &e.Context)
 		return e
+	case "expenses.expense.already-booked":
+		return &ExpenseExpenseAlreadyBookedError{ConflictError: newConflictError(b)}
+	case "expenses.expense.refused":
+		return &ExpenseExpenseRefusedError{ConflictError: newConflictError(b)}
+	case "expenses.expense.changed":
+		return &ExpenseExpenseChangedError{ConflictError: newConflictError(b)}
+	case "expenses.expense.amount-mismatch":
+		e := &ExpenseExpenseAmountMismatchError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "expenses.expense.missing-total":
+		return &ExpenseExpenseMissingTotalError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+	case "expenses.expense.missing-euro-total":
+		return &ExpenseExpenseMissingEuroTotalError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+	case "expenses.expense.reverse-charge-with-vat":
+		return &ExpenseExpenseReverseChargeWithVatError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+	case "expenses.expense.vat-justification-missing":
+		e := &ExpenseExpenseVatJustificationMissingError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "expenses.expense.duplicate-einvoice":
+		e := &ExpenseExpenseDuplicateEinvoiceError{ConflictError: newConflictError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "expenses.expense.not-bookable":
+		return &ExpenseExpenseNotBookableError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+	case "expenses.expense.reimbursed":
+		return &ExpenseExpenseReimbursedError{ConflictError: newConflictError(b)}
+	case "expenses.expense.retained":
+		e := &ExpenseExpenseRetainedError{ConflictError: newConflictError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "expenses.expense.duplicate":
+		e := &ExpenseExpenseDuplicateError{ConflictError: newConflictError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "expenses.expense.type-not-allowed":
+		e := &ExpenseExpenseTypeNotAllowedError{UnsupportedMediaTypeError: newUnsupportedMediaTypeError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "expenses.expense.no-document":
+		e := &ExpenseExpenseNoDocumentError{NotFoundError: newNotFoundError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "expenses.expense.not-rotatable":
+		e := &ExpenseExpenseNotRotatableError{UnsupportedMediaTypeError: newUnsupportedMediaTypeError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "expenses.expense.image-too-large":
+		return &ExpenseExpenseImageTooLargeError{PayloadTooLargeError: newPayloadTooLargeError(b)}
+	case "expenses.expense.shared-demo-asset":
+		return &ExpenseExpenseSharedDemoAssetError{ConflictError: newConflictError(b)}
+	case "expenses.reimbursement.plan-changed":
+		e := &ExpenseReimbursementPlanChangedError{ConflictError: newConflictError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "expenses.reimbursement.claimant-account":
+		e := &ExpenseReimbursementClaimantAccountError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "expenses.reimbursement.payer-account":
+		e := &ExpenseReimbursementPayerAccountError{UnprocessableEntityError: newUnprocessableEntityError(b)}
+		decodeContext(b, &e.Context)
+		return e
+	case "expenses.reimbursement.bank-matched":
+		return &ExpenseReimbursementBankMatchedError{ConflictError: newConflictError(b)}
+	case "expenses.mileage.trip-claimed":
+		return &ExpenseMileageTripClaimedError{ConflictError: newConflictError(b)}
+	case "expenses.mileage.nothing-to-claim":
+		return &ExpenseMileageNothingToClaimError{ConflictError: newConflictError(b)}
+	case "expenses.mileage.nothing-to-regularize":
+		return &ExpenseMileageNothingToRegularizeError{ConflictError: newConflictError(b)}
+	case "expenses.mileage.changed":
+		return &ExpenseMileageChangedError{ConflictError: newConflictError(b)}
+	case "expenses.inbound-mail.disabled":
+		return &ExpenseInboundMailDisabledError{NotFoundError: newNotFoundError(b)}
 	case "journal.journal-note.not-author":
 		return &JournalJournalNoteNotAuthorError{PermissionDeniedError: newPermissionDeniedError(b)}
 	case "journal.journal-note.empty":

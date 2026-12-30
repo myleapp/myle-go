@@ -22,8 +22,13 @@ einvoices.go
 einvoicing_resource.go
 errors.go
 errors_base.go
+expense_claimants.go
+expense_reimbursements.go
+expenses.go
 fiscal_years.go
 go.mod
+inbound_mail.go
+inbound_mail_senders.go
 incoming_einvoices.go
 invoice_correctable_invoices.go
 invoice_credit_notes.go
@@ -37,6 +42,9 @@ journal_note_reactions.go
 journal_note_revisions.go
 journal_notes.go
 me.go
+mileage.go
+mileage_trips.go
+mileage_vehicles.go
 models.go
 my_api_keys.go
 my_chat.go

@@ -3107,6 +3107,805 @@ func (p *DeliveryModeListParams) query() url.Values {
 	return q
 }
 
+// ExpenseListParams is the parameters of ExpensesService.List (listExpenses): its query parameters. A nil
+// *ExpenseListParams sends none.
+type ExpenseListParams struct {
+	// Expenses of one of these statuses (repeat it for several): DRAFT, REVIEW, APPROVED, REFUSED. Each value is
+	// sent (name=a&name=b).
+	Status []ExpenseListStatus `json:"-"`
+	// Text searched in the supplier, the invoice number, the motif, the file name, the author's name and the total
+	// (accents and case ignored).
+	Q Opt[string] `json:"-"`
+	// Expenses whose supplier's name contains this (accents and case ignored).
+	SupplierName Opt[string] `json:"-"`
+	// Expenses whose invoice number contains this.
+	InvoiceNumber Opt[string] `json:"-"`
+	// Invoices dated on or after this day (YYYY-MM-DD).
+	InvoiceDateFrom Opt[string] `json:"-"`
+	// Invoices dated on or before this day (YYYY-MM-DD).
+	InvoiceDateTo Opt[string] `json:"-"`
+	// Invoices due on or after this day (YYYY-MM-DD).
+	DueDateFrom Opt[string] `json:"-"`
+	// Invoices due on or before this day (YYYY-MM-DD).
+	DueDateTo Opt[string] `json:"-"`
+	// Expenses made on or after this day (YYYY-MM-DD, UTC).
+	CreatedAtFrom Opt[string] `json:"-"`
+	// Expenses made on or before this day (YYYY-MM-DD, UTC).
+	CreatedAtTo Opt[string] `json:"-"`
+	// Expenses made by this person or robot (user_<uuid>, robot_<uuid>).
+	CreatedBy Opt[string] `json:"-"`
+	// The expenses of one import (expenseImport_<uuid>); with sort=createdAt, in the order of the documents sent
+	// and of their pages.
+	ImportID Opt[string] `json:"-"`
+	// -createdAt (the default, the newest first), createdAt, invoiceDate, dueDate, total or supplierName; with a
+	// leading - for descending. An expense without the value comes last in both directions; ties are broken by the
+	// expense's id.
+	Sort Opt[ExpenseListSort] `json:"-"`
+	// The page size, 50 by default, 200 at most.
+	Limit Opt[int] `json:"-"`
+	// The nextCursor of the previous page. The paginator starts there, then follows nextCursor.
+	Cursor Opt[string] `json:"-"`
+	// true: the answer gives totalCount, the number of expenses of the whole list with these filters (one more
+	// count on the server); absent or false: it does not.
+	IncludeTotal Opt[bool] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *ExpenseListParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQueryList(q, "status", p.Status)
+	addQuery(q, "q", p.Q)
+	addQuery(q, "supplierName", p.SupplierName)
+	addQuery(q, "invoiceNumber", p.InvoiceNumber)
+	addQuery(q, "invoiceDateFrom", p.InvoiceDateFrom)
+	addQuery(q, "invoiceDateTo", p.InvoiceDateTo)
+	addQuery(q, "dueDateFrom", p.DueDateFrom)
+	addQuery(q, "dueDateTo", p.DueDateTo)
+	addQuery(q, "createdAtFrom", p.CreatedAtFrom)
+	addQuery(q, "createdAtTo", p.CreatedAtTo)
+	addQuery(q, "createdBy", p.CreatedBy)
+	addQuery(q, "importId", p.ImportID)
+	addQuery(q, "sort", p.Sort)
+	addQuery(q, "limit", p.Limit)
+	addQuery(q, "cursor", p.Cursor)
+	addQuery(q, "includeTotal", p.IncludeTotal)
+	return q
+}
+
+// ExpenseCreateParams is the parameters of ExpensesService.Create (createExpense): its body's members. A nil
+// *ExpenseCreateParams sends none.
+//
+// The fields of an expense to record, all optional: a draft is made of what is known. subtotal, total and the VAT
+// lines' base and amount are money ({amount, currency}) in `currency` (EUR when absent); euroTotal is in EUR, what
+// the bank debited.
+//
+// A member of type Opt is left out unless set.
+type ExpenseCreateParams struct {
+	// The supplier's name.
+	SupplierName Opt[string] `json:"supplierName"`
+	// The supplier's SIREN (9 digits; a SIRET's first nine are taken).
+	SupplierSiren Opt[string] `json:"supplierSiren"`
+	// The supplier's SIRET (14 digits).
+	SupplierSiret Opt[string] `json:"supplierSiret"`
+	// The supplier's intra-EU VAT number (key-checked for a French one).
+	SupplierVatNumber Opt[string] `json:"supplierVatNumber"`
+	// The invoice's number.
+	InvoiceNumber Opt[string] `json:"invoiceNumber"`
+	// The invoice's date (YYYY-MM-DD).
+	InvoiceDate Opt[string] `json:"invoiceDate"`
+	// The due date (YYYY-MM-DD).
+	DueDate Opt[string] `json:"dueDate"`
+	// The ISO 4217 currency of the amounts, EUR by default; the amounts below must be in it.
+	Currency Opt[string] `json:"currency"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Subtotal Opt[Money] `json:"subtotal"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Total Opt[Money] `json:"total"`
+	// The VAT by rate; the French legal rates only (20, 10, 5.5, 2.1, 0).
+	VatLines Opt[[]ExpenseVatLineInput] `json:"vatLines"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	EuroTotal Opt[Money] `json:"euroTotal"`
+	// The chart account (its number) the charge is booked to; it must be an account of the organization.
+	AccountNumber Opt[string] `json:"accountNumber"`
+	// Is the VAT reclaimed when it is booked: true by default (an invoice that names the supplier, details the VAT
+	// and has a number).
+	VatDeductible Opt[bool] `json:"vatDeductible"`
+	// Reverse charge: the supplier invoiced no VAT.
+	ReverseCharge Opt[bool] `json:"reverseCharge"`
+	// The reverse charge's VAT rate in percent, a legal non-zero rate (20 by default).
+	ReverseChargeRate Opt[string] `json:"reverseChargeRate"`
+	// CARD, BANK, CASH or PERSONAL.
+	PaymentMethod Opt[string] `json:"paymentMethod"`
+	// The day it was paid (YYYY-MM-DD).
+	PaidAt Opt[string] `json:"paidAt"`
+	// The company card it was paid with (bankCard_<uuid>), for paymentMethod CARD.
+	BankCardID Opt[string] `json:"bankCardId"`
+	// The motif: the business context that backs the deduction, 2000 characters at most.
+	Description Opt[string] `json:"description"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p ExpenseCreateParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	optField(&o, "supplierName", p.SupplierName)
+	optField(&o, "supplierSiren", p.SupplierSiren)
+	optField(&o, "supplierSiret", p.SupplierSiret)
+	optField(&o, "supplierVatNumber", p.SupplierVatNumber)
+	optField(&o, "invoiceNumber", p.InvoiceNumber)
+	optField(&o, "invoiceDate", p.InvoiceDate)
+	optField(&o, "dueDate", p.DueDate)
+	optField(&o, "currency", p.Currency)
+	optField(&o, "subtotal", p.Subtotal)
+	optField(&o, "total", p.Total)
+	optField(&o, "vatLines", p.VatLines)
+	optField(&o, "euroTotal", p.EuroTotal)
+	optField(&o, "accountNumber", p.AccountNumber)
+	optField(&o, "vatDeductible", p.VatDeductible)
+	optField(&o, "reverseCharge", p.ReverseCharge)
+	optField(&o, "reverseChargeRate", p.ReverseChargeRate)
+	optField(&o, "paymentMethod", p.PaymentMethod)
+	optField(&o, "paidAt", p.PaidAt)
+	optField(&o, "bankCardId", p.BankCardID)
+	optField(&o, "description", p.Description)
+	return o.bytes()
+}
+
+// ExpenseImportParams is the parameters of ExpensesService.Import (importExpenses): the file and its fields (a
+// multipart/form-data body). A nil *ExpenseImportParams is refused: the file is required.
+type ExpenseImportParams struct {
+	// The document: a PDF, or an image (a photo or a scan, not an SVG). Its type is checked against its content.
+	// Required: FileFromPath, FileFromBytes or FileFromReader.
+	File *FileUpload `json:"-"`
+	// The name to keep, as the client knows it. A client that percent-escapes the name of a part (React Native)
+	// sends the real one here; absent, the part's own file name is used.
+	Filename Opt[string] `json:"-"`
+	// Ties several files into ONE import: an id the client made (expenseImport_<uuid>), sent with each of them;
+	// every expense made takes it. Absent, a multi-invoice document makes its own.
+	ImportID Opt[string] `json:"-"`
+}
+
+// multipart answers the body to send: the fields given as text parts, then the file.
+func (p *ExpenseImportParams) multipart() (*multipartBody, error) {
+	if p == nil {
+		return newMultipart("importExpenses", "file", nil, nil)
+	}
+	var form []formField
+	addForm(&form, "filename", p.Filename)
+	addForm(&form, "importId", p.ImportID)
+	return newMultipart("importExpenses", "file", p.File, form)
+}
+
+// ExpenseListSupplierSuggestionsParams is the parameters of ExpensesService.ListSupplierSuggestions
+// (listExpenseSupplierSuggestions): its query parameters. A nil *ExpenseListSupplierSuggestionsParams sends none.
+type ExpenseListSupplierSuggestionsParams struct {
+	// Text searched in the suppliers' names, SIREN and VAT numbers.
+	Q Opt[string] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *ExpenseListSupplierSuggestionsParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "q", p.Q)
+	return q
+}
+
+// ExpenseUpdateParams is the parameters of ExpensesService.Update (updateExpense): its body's members. A nil
+// *ExpenseUpdateParams sends none.
+//
+// A merge patch of an expense (RFC 7396): an absent member is unchanged, null clears it (not currency,
+// vatDeductible nor reverseCharge). Money ({amount, currency}) is in the expense's currency once the patch is
+// applied (send currency to change it); euroTotal in EUR. Only while the expense is not approved. The status moves
+// through POST …/submit, …/approve and …/refuse.
+//
+// A merge patch: a member left out is unchanged, myle.Null clears it.
+type ExpenseUpdateParams struct {
+	// The supplier's name.
+	SupplierName Opt[string] `json:"supplierName"`
+	// The supplier's SIREN (9 digits; a SIRET's first nine are taken).
+	SupplierSiren Opt[string] `json:"supplierSiren"`
+	// The supplier's SIRET (14 digits).
+	SupplierSiret Opt[string] `json:"supplierSiret"`
+	// The supplier's intra-EU VAT number.
+	SupplierVatNumber Opt[string] `json:"supplierVatNumber"`
+	// The invoice's number.
+	InvoiceNumber Opt[string] `json:"invoiceNumber"`
+	// The invoice's date (YYYY-MM-DD).
+	InvoiceDate Opt[string] `json:"invoiceDate"`
+	// The due date (YYYY-MM-DD).
+	DueDate Opt[string] `json:"dueDate"`
+	// The ISO 4217 currency of the amounts; changing it changes the euro total too.
+	Currency Opt[string] `json:"currency"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Subtotal Opt[Money] `json:"subtotal"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	Total Opt[Money] `json:"total"`
+	// The VAT by rate, all of them; null for none.
+	VatLines Opt[[]ExpenseVatLineInput] `json:"vatLines"`
+	// An amount of money: a decimal string and its ISO 4217 currency.
+	EuroTotal Opt[Money] `json:"euroTotal"`
+	// The chart account (its number) the charge is booked to.
+	AccountNumber Opt[string] `json:"accountNumber"`
+	// Is the VAT reclaimed when it is booked.
+	VatDeductible Opt[bool] `json:"vatDeductible"`
+	// Reverse charge: the supplier invoiced no VAT.
+	ReverseCharge Opt[bool] `json:"reverseCharge"`
+	// The reverse charge's VAT rate in percent; null goes back to 20.
+	ReverseChargeRate Opt[string] `json:"reverseChargeRate"`
+	// CARD, BANK, CASH or PERSONAL; anything but CARD clears the card.
+	PaymentMethod Opt[string] `json:"paymentMethod"`
+	// The day it was paid (YYYY-MM-DD).
+	PaidAt Opt[string] `json:"paidAt"`
+	// The company card (bankCard_<uuid>), for paymentMethod CARD.
+	BankCardID Opt[string] `json:"bankCardId"`
+	// The motif, 2000 characters at most.
+	Description Opt[string] `json:"description"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p ExpenseUpdateParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	optField(&o, "supplierName", p.SupplierName)
+	optField(&o, "supplierSiren", p.SupplierSiren)
+	optField(&o, "supplierSiret", p.SupplierSiret)
+	optField(&o, "supplierVatNumber", p.SupplierVatNumber)
+	optField(&o, "invoiceNumber", p.InvoiceNumber)
+	optField(&o, "invoiceDate", p.InvoiceDate)
+	optField(&o, "dueDate", p.DueDate)
+	optField(&o, "currency", p.Currency)
+	optField(&o, "subtotal", p.Subtotal)
+	optField(&o, "total", p.Total)
+	optField(&o, "vatLines", p.VatLines)
+	optField(&o, "euroTotal", p.EuroTotal)
+	optField(&o, "accountNumber", p.AccountNumber)
+	optField(&o, "vatDeductible", p.VatDeductible)
+	optField(&o, "reverseCharge", p.ReverseCharge)
+	optField(&o, "reverseChargeRate", p.ReverseChargeRate)
+	optField(&o, "paymentMethod", p.PaymentMethod)
+	optField(&o, "paidAt", p.PaidAt)
+	optField(&o, "bankCardId", p.BankCardID)
+	optField(&o, "description", p.Description)
+	return o.bytes()
+}
+
+// ExpenseGetNeighborsParams is the parameters of ExpensesService.GetNeighbors (getExpenseNeighbors): its query
+// parameters. A nil *ExpenseGetNeighborsParams sends none.
+type ExpenseGetNeighborsParams struct {
+	// Expenses of one of these statuses (repeat it for several): DRAFT, REVIEW, APPROVED, REFUSED. Each value is
+	// sent (name=a&name=b).
+	Status []ExpenseListStatus `json:"-"`
+	// Text searched in the supplier, the invoice number, the motif, the file name, the author's name and the total
+	// (accents and case ignored).
+	Q Opt[string] `json:"-"`
+	// Expenses whose supplier's name contains this (accents and case ignored).
+	SupplierName Opt[string] `json:"-"`
+	// Expenses whose invoice number contains this.
+	InvoiceNumber Opt[string] `json:"-"`
+	// Invoices dated on or after this day (YYYY-MM-DD).
+	InvoiceDateFrom Opt[string] `json:"-"`
+	// Invoices dated on or before this day (YYYY-MM-DD).
+	InvoiceDateTo Opt[string] `json:"-"`
+	// Invoices due on or after this day (YYYY-MM-DD).
+	DueDateFrom Opt[string] `json:"-"`
+	// Invoices due on or before this day (YYYY-MM-DD).
+	DueDateTo Opt[string] `json:"-"`
+	// Expenses made on or after this day (YYYY-MM-DD, UTC).
+	CreatedAtFrom Opt[string] `json:"-"`
+	// Expenses made on or before this day (YYYY-MM-DD, UTC).
+	CreatedAtTo Opt[string] `json:"-"`
+	// Expenses made by this person or robot (user_<uuid>, robot_<uuid>).
+	CreatedBy Opt[string] `json:"-"`
+	// The expenses of one import (expenseImport_<uuid>); with sort=createdAt, in the order of the documents sent
+	// and of their pages.
+	ImportID Opt[string] `json:"-"`
+	// -createdAt (the default, the newest first), createdAt, invoiceDate, dueDate, total or supplierName; with a
+	// leading - for descending. An expense without the value comes last in both directions; ties are broken by the
+	// expense's id.
+	Sort Opt[ExpenseListSort] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *ExpenseGetNeighborsParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQueryList(q, "status", p.Status)
+	addQuery(q, "q", p.Q)
+	addQuery(q, "supplierName", p.SupplierName)
+	addQuery(q, "invoiceNumber", p.InvoiceNumber)
+	addQuery(q, "invoiceDateFrom", p.InvoiceDateFrom)
+	addQuery(q, "invoiceDateTo", p.InvoiceDateTo)
+	addQuery(q, "dueDateFrom", p.DueDateFrom)
+	addQuery(q, "dueDateTo", p.DueDateTo)
+	addQuery(q, "createdAtFrom", p.CreatedAtFrom)
+	addQuery(q, "createdAtTo", p.CreatedAtTo)
+	addQuery(q, "createdBy", p.CreatedBy)
+	addQuery(q, "importId", p.ImportID)
+	addQuery(q, "sort", p.Sort)
+	return q
+}
+
+// ExpenseApproveParams is the parameters of ExpensesService.Approve (approveExpense): its body's members. A nil
+// *ExpenseApproveParams sends none.
+//
+// What approving an expense asks: nothing, but whether to book it although it was received as an e-invoice.
+//
+// A member of type Opt is left out unless set.
+type ExpenseApproveParams struct {
+	// true: book it although the same supplier invoice was already received as an e-invoice (the VAT is then
+	// deducted once, by this expense: cancel the e-invoice's).
+	Force Opt[bool] `json:"force"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p ExpenseApproveParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	optField(&o, "force", p.Force)
+	return o.bytes()
+}
+
+// ExpenseRefuseParams is the parameters of ExpensesService.Refuse (refuseExpense): its body's members. A nil
+// *ExpenseRefuseParams sends none.
+//
+// What refusing an expense says.
+//
+// A member of type Opt is left out unless set.
+type ExpenseRefuseParams struct {
+	// Why: the only thing its author gets back, 2000 characters at most.
+	Reason Opt[string] `json:"reason"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p ExpenseRefuseParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	optField(&o, "reason", p.Reason)
+	return o.bytes()
+}
+
+// GetExpenseDocumentParams is the parameters of ExpensesService.GetDocument (getExpenseDocument): its query
+// parameters. A nil *GetExpenseDocumentParams sends none.
+type GetExpenseDocumentParams struct {
+	// An image only: serve a JPEG at most this wide, in pixels.
+	Width Opt[int] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *GetExpenseDocumentParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "width", p.Width)
+	return q
+}
+
+// ExpenseRotateDocumentParams is the parameters of ExpensesService.RotateDocument (rotateExpenseDocument): its
+// body's members. A nil *ExpenseRotateDocumentParams sends none.
+//
+// How to turn the photo of a receipt.
+//
+// A member of type Opt is left out unless set.
+type ExpenseRotateDocumentParams struct {
+	// How many quarter turns clockwise: 1 (90°), 2 (180°) or 3 (270°).
+	QuarterTurns int `json:"quarterTurns"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p ExpenseRotateDocumentParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	o.field("quarterTurns", p.QuarterTurns)
+	return o.bytes()
+}
+
+// ExpenseClaimantUpdateParams is the parameters of ExpenseClaimantsService.Update (updateExpenseClaimant): its
+// body's members. A nil *ExpenseClaimantUpdateParams sends none.
+//
+// A merge patch of a claimant (RFC 7396): an absent member is unchanged, null clears the IBAN or the BIC (not the
+// kind). Changing someone's IBAN is the validators' alone, and the audit trail keeps it masked.
+//
+// A merge patch: a member left out is unchanged, myle.Null clears it.
+type ExpenseClaimantUpdateParams struct {
+	// EMPLOYEE (their expenses are owed on account 421) or PARTNER (455, an associate's current account).
+	PayableKind Opt[string] `json:"payableKind"`
+	// The IBAN of their reimbursement transfers: spaces and case are ignored, the key is checked.
+	Iban Opt[string] `json:"iban"`
+	// The BIC of their bank, optional.
+	Bic Opt[string] `json:"bic"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p ExpenseClaimantUpdateParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	optField(&o, "payableKind", p.PayableKind)
+	optField(&o, "iban", p.Iban)
+	optField(&o, "bic", p.Bic)
+	return o.bytes()
+}
+
+// GetExpenseClaimantSummaryParams is the parameters of ExpenseClaimantsService.GetSummary
+// (getExpenseClaimantSummary): its query parameters. A nil *GetExpenseClaimantSummaryParams sends none.
+type GetExpenseClaimantSummaryParams struct {
+	// The month, YYYY-MM.
+	Month string `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *GetExpenseClaimantSummaryParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "month", Value(p.Month))
+	return q
+}
+
+// ExpenseReimbursementPreviewParams is the parameters of ExpenseReimbursementsService.Preview
+// (previewExpenseReimbursements): its body's members. A nil *ExpenseReimbursementPreviewParams sends none.
+//
+// What a reimbursement asks: the expenses to pay back, and how.
+//
+// A member of type Opt is left out unless set.
+type ExpenseReimbursementPreviewParams struct {
+	// The expenses to reimburse (expense_<uuid>), 1 to 500: approved, paid out of the author's pocket, not
+	// reimbursed nor paid yet.
+	ExpenseIDs []string `json:"expenseIds"`
+	// TRANSFER (default: the answer carries the pain.001 file to submit to the bank) or RECORDED (a payment made
+	// already).
+	Method Opt[string] `json:"method"`
+	// The day of the payment (YYYY-MM-DD). TRANSFER: a business day, not in the past, within a year (a weekend or a
+	// holiday moves to the next business day); RECORDED: not in the future. Today by default.
+	ExecutionDate Opt[string] `json:"executionDate"`
+	// The bank account that pays (bankAccount_<uuid>); by default the only active one, else the oldest.
+	BankAccountID Opt[string] `json:"bankAccountId"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p ExpenseReimbursementPreviewParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	o.field("expenseIds", p.ExpenseIDs)
+	optField(&o, "method", p.Method)
+	optField(&o, "executionDate", p.ExecutionDate)
+	optField(&o, "bankAccountId", p.BankAccountID)
+	return o.bytes()
+}
+
+// ExpenseReimbursementListParams is the parameters of ExpenseReimbursementsService.List
+// (listExpenseReimbursements): its query parameters. A nil *ExpenseReimbursementListParams sends none.
+type ExpenseReimbursementListParams struct {
+	// The reimbursements of this person (user_<uuid>); a caller who sees only their own gets nothing for another.
+	UserID Opt[string] `json:"-"`
+	// true: only the cancelled ones; false: only those still paid; absent: both.
+	Cancelled Opt[bool] `json:"-"`
+	// Paid on or after this day (YYYY-MM-DD).
+	PaidOnFrom Opt[string] `json:"-"`
+	// Paid on or before this day (YYYY-MM-DD).
+	PaidOnTo Opt[string] `json:"-"`
+	// The page size, 50 by default, 200 at most.
+	Limit Opt[int] `json:"-"`
+	// The nextCursor of the previous page. The paginator starts there, then follows nextCursor.
+	Cursor Opt[string] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *ExpenseReimbursementListParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "userId", p.UserID)
+	addQuery(q, "cancelled", p.Cancelled)
+	addQuery(q, "paidOnFrom", p.PaidOnFrom)
+	addQuery(q, "paidOnTo", p.PaidOnTo)
+	addQuery(q, "limit", p.Limit)
+	addQuery(q, "cursor", p.Cursor)
+	return q
+}
+
+// ExpenseReimbursementCreateParams is the parameters of ExpenseReimbursementsService.Create
+// (createExpenseReimbursements): its body's members. A nil *ExpenseReimbursementCreateParams sends none.
+//
+// What a reimbursement asks: the expenses to pay back, and how.
+//
+// A member of type Opt is left out unless set.
+type ExpenseReimbursementCreateParams struct {
+	// The expenses to reimburse (expense_<uuid>), 1 to 500: approved, paid out of the author's pocket, not
+	// reimbursed nor paid yet.
+	ExpenseIDs []string `json:"expenseIds"`
+	// TRANSFER (default: the answer carries the pain.001 file to submit to the bank) or RECORDED (a payment made
+	// already).
+	Method Opt[string] `json:"method"`
+	// The day of the payment (YYYY-MM-DD). TRANSFER: a business day, not in the past, within a year (a weekend or a
+	// holiday moves to the next business day); RECORDED: not in the future. Today by default.
+	ExecutionDate Opt[string] `json:"executionDate"`
+	// The bank account that pays (bankAccount_<uuid>); by default the only active one, else the oldest.
+	BankAccountID Opt[string] `json:"bankAccountId"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p ExpenseReimbursementCreateParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	o.field("expenseIds", p.ExpenseIDs)
+	optField(&o, "method", p.Method)
+	optField(&o, "executionDate", p.ExecutionDate)
+	optField(&o, "bankAccountId", p.BankAccountID)
+	return o.bytes()
+}
+
+// MileageGetSummaryParams is the parameters of MileageService.GetSummary (getMileageSummary): its query parameters.
+// A nil *MileageGetSummaryParams sends none.
+type MileageGetSummaryParams struct {
+	// The year; the current one by default.
+	Year Opt[int] `json:"-"`
+	// Whose (user_<uuid>); the caller by default. Another person's needs ACCOUNTING_VIEW or ACCOUNTING_MANAGE:
+	// without them the answer is empty, never someone else's.
+	UserID Opt[string] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *MileageGetSummaryParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "year", p.Year)
+	addQuery(q, "userId", p.UserID)
+	return q
+}
+
+// MileageCreateClaimParams is the parameters of MileageService.CreateClaim (createMileageClaim): its body's
+// members. A nil *MileageCreateClaimParams sends none.
+//
+// The claim of a month: the trips of the year up to its end that no claim holds yet, at the cumulated allowance.
+//
+// A member of type Opt is left out unless set.
+type MileageCreateClaimParams struct {
+	// The vehicle (mileageVehicle_<uuid>): the caller's own, or anyone's for ACCOUNTING_MANAGE.
+	VehicleID string `json:"vehicleId"`
+	// The month (YYYY-MM), not after the current one.
+	Month string `json:"month"`
+	// true: the expense is submitted for review at once; false (default): it stays a draft.
+	Submit Opt[bool] `json:"submit"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p MileageCreateClaimParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	o.field("vehicleId", p.VehicleID)
+	o.field("month", p.Month)
+	optField(&o, "submit", p.Submit)
+	return o.bytes()
+}
+
+// MileageCreateRegularizationParams is the parameters of MileageService.CreateRegularization
+// (createMileageRegularization): its body's members. A nil *MileageCreateRegularizationParams sends none.
+//
+// The year-end regularization: the allowance of the whole year as it is now, minus everything claimed.
+//
+// A member of type Opt is left out unless set.
+type MileageCreateRegularizationParams struct {
+	// The vehicle (mileageVehicle_<uuid>): the caller's own, or anyone's for ACCOUNTING_MANAGE.
+	VehicleID string `json:"vehicleId"`
+	// The year, not after the current one.
+	Year int `json:"year"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p MileageCreateRegularizationParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	o.field("vehicleId", p.VehicleID)
+	o.field("year", p.Year)
+	return o.bytes()
+}
+
+// MileageVehicleListParams is the parameters of MileageVehiclesService.List (listMileageVehicles): its query
+// parameters. A nil *MileageVehicleListParams sends none.
+type MileageVehicleListParams struct {
+	// Whose (user_<uuid>); the caller by default. Another person's needs ACCOUNTING_VIEW or ACCOUNTING_MANAGE:
+	// without them the answer is empty, never someone else's.
+	UserID Opt[string] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *MileageVehicleListParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "userId", p.UserID)
+	return q
+}
+
+// MileageVehicleCreateParams is the parameters of MileageVehiclesService.Create (createMileageVehicle): its body's
+// members. A nil *MileageVehicleCreateParams sends none.
+//
+// A vehicle to register.
+//
+// A member of type Opt is left out unless set.
+type MileageVehicleCreateParams struct {
+	// Its name, 200 characters at most.
+	Name string `json:"name"`
+	// Its fiscal power in CV, 1 to 99.
+	FiscalPower int `json:"fiscalPower"`
+	// A 100 % electric vehicle: false by default.
+	Electric Opt[bool] `json:"electric"`
+	// Whose vehicle (user_<uuid>); the caller by default. Another person's needs ACCOUNTING_MANAGE.
+	UserID Opt[string] `json:"userId"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p MileageVehicleCreateParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	o.field("name", p.Name)
+	o.field("fiscalPower", p.FiscalPower)
+	optField(&o, "electric", p.Electric)
+	optField(&o, "userId", p.UserID)
+	return o.bytes()
+}
+
+// MileageVehicleUpdateParams is the parameters of MileageVehiclesService.Update (updateMileageVehicle): its body's
+// members. A nil *MileageVehicleUpdateParams sends none.
+//
+// A merge patch of a vehicle (RFC 7396): an absent member is unchanged; none can be null.
+//
+// A merge patch: a member left out is unchanged, myle.Null clears it.
+type MileageVehicleUpdateParams struct {
+	// Its name, 200 characters at most.
+	Name Opt[string] `json:"name"`
+	// Its fiscal power in CV, 1 to 99.
+	FiscalPower Opt[int] `json:"fiscalPower"`
+	// A 100 % electric vehicle.
+	Electric Opt[bool] `json:"electric"`
+	// true archives it (it takes no new trip), false brings it back.
+	Archived Opt[bool] `json:"archived"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p MileageVehicleUpdateParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	optField(&o, "name", p.Name)
+	optField(&o, "fiscalPower", p.FiscalPower)
+	optField(&o, "electric", p.Electric)
+	optField(&o, "archived", p.Archived)
+	return o.bytes()
+}
+
+// MileageTripListParams is the parameters of MileageTripsService.List (listMileageTrips): its query parameters. A
+// nil *MileageTripListParams sends none.
+type MileageTripListParams struct {
+	// The year; the current one by default.
+	Year Opt[int] `json:"-"`
+	// A month of the year (1 to 12); absent: the whole year.
+	Month Opt[int] `json:"-"`
+	// Whose (user_<uuid>); the caller by default. Another person's needs ACCOUNTING_VIEW or ACCOUNTING_MANAGE:
+	// without them the answer is empty, never someone else's.
+	UserID Opt[string] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *MileageTripListParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "year", p.Year)
+	addQuery(q, "month", p.Month)
+	addQuery(q, "userId", p.UserID)
+	return q
+}
+
+// MileageTripCreateParams is the parameters of MileageTripsService.Create (createMileageTrip): its body's members.
+// A nil *MileageTripCreateParams sends none.
+//
+// A business trip to record, for the person of the vehicle.
+//
+// A member of type Opt is left out unless set.
+type MileageTripCreateParams struct {
+	// The vehicle (mileageVehicle_<uuid>): the caller's own, or anyone's for ACCOUNTING_MANAGE; not archived.
+	VehicleID string `json:"vehicleId"`
+	// The day (YYYY-MM-DD), not in the future; today by default.
+	Date Opt[string] `json:"date"`
+	// Where it started.
+	Origin string `json:"origin"`
+	// Where it ended.
+	Destination string `json:"destination"`
+	// The distance one way, in km: a decimal string, above 0 and under 10 000 (one decimal is kept).
+	DistanceKm string `json:"distanceKm"`
+	// Was the way back driven too: false by default.
+	RoundTrip Opt[bool] `json:"roundTrip"`
+	// The business reason: required, it backs the deduction.
+	Purpose string `json:"purpose"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p MileageTripCreateParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	o.field("vehicleId", p.VehicleID)
+	optField(&o, "date", p.Date)
+	o.field("origin", p.Origin)
+	o.field("destination", p.Destination)
+	o.field("distanceKm", p.DistanceKm)
+	optField(&o, "roundTrip", p.RoundTrip)
+	o.field("purpose", p.Purpose)
+	return o.bytes()
+}
+
+// MileageTripUpdateParams is the parameters of MileageTripsService.Update (updateMileageTrip): its body's members.
+// A nil *MileageTripUpdateParams sends none.
+//
+// A merge patch of a trip no claim holds (RFC 7396): an absent member is unchanged; none can be null.
+//
+// A merge patch: a member left out is unchanged, myle.Null clears it.
+type MileageTripUpdateParams struct {
+	// The vehicle (mileageVehicle_<uuid>): one of the same person's, not archived.
+	VehicleID Opt[string] `json:"vehicleId"`
+	// The day (YYYY-MM-DD), not in the future.
+	Date Opt[string] `json:"date"`
+	// Where it started.
+	Origin Opt[string] `json:"origin"`
+	// Where it ended.
+	Destination Opt[string] `json:"destination"`
+	// The distance one way, in km: a decimal string, above 0 and under 10 000.
+	DistanceKm Opt[string] `json:"distanceKm"`
+	// Was the way back driven too.
+	RoundTrip Opt[bool] `json:"roundTrip"`
+	// The business reason.
+	Purpose Opt[string] `json:"purpose"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p MileageTripUpdateParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	optField(&o, "vehicleId", p.VehicleID)
+	optField(&o, "date", p.Date)
+	optField(&o, "origin", p.Origin)
+	optField(&o, "destination", p.Destination)
+	optField(&o, "distanceKm", p.DistanceKm)
+	optField(&o, "roundTrip", p.RoundTrip)
+	optField(&o, "purpose", p.Purpose)
+	return o.bytes()
+}
+
+// InboundMailListMessagesParams is the parameters of InboundMailService.ListMessages (listInboundMailMessages): its
+// query parameters. A nil *InboundMailListMessagesParams sends none.
+type InboundMailListMessagesParams struct {
+	// How many messages, 30 by default, 100 at most.
+	Limit Opt[int] `json:"-"`
+}
+
+// query answers the query parameters given.
+func (p *InboundMailListMessagesParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	addQuery(q, "limit", p.Limit)
+	return q
+}
+
+// InboundMailSenderCreateParams is the parameters of InboundMailSendersService.Create (createInboundMailSender):
+// its body's members. A nil *InboundMailSenderCreateParams sends none.
+//
+// A sender to trust.
+//
+// A member of type Opt is left out unless set.
+type InboundMailSenderCreateParams struct {
+	// Its e-mail address: a bare address or « Name <address> » (320 characters at most).
+	Email string `json:"email"`
+}
+
+// MarshalJSON writes the body: the members given, in the document's order.
+func (p InboundMailSenderCreateParams) MarshalJSON() ([]byte, error) {
+	var o jsonObject
+	o.field("email", p.Email)
+	return o.bytes()
+}
+
 // JournalNoteListParams is the parameters of JournalNotesService.List (listJournalNotes): its query parameters. A
 // nil *JournalNoteListParams sends none.
 type JournalNoteListParams struct {
