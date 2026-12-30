@@ -239,7 +239,7 @@ func (s *MyChatChannelMessagesService) ReportChat(ctx context.Context, chatChann
 //
 // Example:
 //
-//	chatLinkPreview, err := client.Me.ChatChannels.Messages.GetChatLinkPreview(ctx, "chatChannel_…", "chatMessage_…", nil)
+//	chatLinkPreview, err := client.Me.ChatChannels.Messages.GetChatLinkPreview(ctx, "chatChannel_…", "chatMessage_…", &myle.MyChatChannelMessageGetChatLinkPreviewParams{URL: "url"})
 //	if err != nil {
 //		return err
 //	}

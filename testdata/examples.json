@@ -30,7 +30,16 @@
           "email": "contact@example.com",
           "firstName": "firstName",
           "lastName": "lastName",
-          "createdAt": "2026-11-21T09:14:03Z"
+          "createdAt": "2026-11-21T09:14:03Z",
+          "credential": {
+            "kind": "kind",
+            "apiKeyId": "apiKey_0193a7c2-5b1e-7c3d-9f40-1a2b3c4d5e6f",
+            "clientId": "clientId",
+            "organizationIds": [
+              "organizationIds"
+            ],
+            "expiresAt": "2026-11-21T09:14:03Z"
+          }
         }
       },
       "errors": [

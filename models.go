@@ -1295,6 +1295,25 @@ type CorrectableInvoice struct {
 	Status string `json:"status"`
 }
 
+// Credential — What this request was authenticated with, and what it reaches.
+type Credential struct {
+	// SESSION (a web or mobile session), USER_KEY (a user API key), ORGANIZATION_KEY (an organization API key) or
+	// OAUTH_GRANT (an application the person authorized, such as the Myle CLI).
+	Kind string `json:"kind"`
+	// The API key's id (apiKey_<uuid>) for USER_KEY and ORGANIZATION_KEY, else null.
+	APIKeyID *string `json:"apiKeyId"`
+	// The application's id (for example myle-cli) for OAUTH_GRANT, else null.
+	ClientID *string `json:"clientId"`
+	// The organizations this credential reaches (organization_<uuid>): the ones the person ticked for OAUTH_GRANT,
+	// the one of an ORGANIZATION_KEY, the key's list for a USER_KEY narrowed to some. Null: all the user's
+	// organizations.
+	OrganizationIDs []string `json:"organizationIds"`
+	// When the credential stops working if nothing changes (RFC 3339, UTC): the key's expiry, or for OAUTH_GRANT
+	// the end of the authorization, which an application that renews it (the Myle CLI) moves forward each time it
+	// refreshes. Null: no end (a session, a key that does not expire).
+	ExpiresAt *string `json:"expiresAt"`
+}
+
 // CrmCompanyAccountingNumberTakenContext — The detail of this error.
 //
 // The context of an error code.
@@ -4437,6 +4456,8 @@ type User struct {
 	LastName string `json:"lastName"`
 	// When the account was created (RFC 3339, UTC).
 	CreatedAt string `json:"createdAt"`
+	// What this request was authenticated with, and what it reaches.
+	Credential Credential `json:"credential"`
 
 	resourceMeta
 }

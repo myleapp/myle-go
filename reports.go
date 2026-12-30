@@ -112,7 +112,7 @@ func (s *ReportsService) GetTrialBalance(ctx context.Context, params *ReportGetT
 // Example:
 //
 //	org := client.Organization("organization_…")
-//	generalLedger, err := org.Reports.GetGeneralLedger(ctx, nil)
+//	generalLedger, err := org.Reports.GetGeneralLedger(ctx, &myle.ReportGetGeneralLedgerParams{AccountNumber: "accountNumber"})
 //	if err != nil {
 //		return err
 //	}
@@ -416,7 +416,7 @@ func (s *ReportsService) GetLedgerIntegrity(ctx context.Context, opts ...Request
 // Example:
 //
 //	org := client.Organization("organization_…")
-//	file, err := org.Reports.GetInvoiceAccountingExport(ctx, &myle.GetInvoiceAccountingExportParams{ExportFormat: myle.GetInvoiceAccountingExportExportFormatCiel})
+//	file, err := org.Reports.GetInvoiceAccountingExport(ctx, &myle.GetInvoiceAccountingExportParams{ExportFormat: myle.GetInvoiceAccountingExportExportFormatCiel, IssueDateFrom: "2026-11-21", IssueDateTo: "2026-11-21"})
 //	if err != nil {
 //		return err
 //	}

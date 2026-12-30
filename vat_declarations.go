@@ -127,7 +127,7 @@ func (s *VatDeclarationsService) Get(ctx context.Context, vatDeclarationID strin
 // Example:
 //
 //	org := client.Organization("organization_…")
-//	vatBoxSources, err := org.VatDeclarations.GetBoxSources(ctx, "vatDeclaration_…", nil)
+//	vatBoxSources, err := org.VatDeclarations.GetBoxSources(ctx, "vatDeclaration_…", &myle.VatDeclarationGetBoxSourcesParams{BoxID: "boxId"})
 //	if err != nil {
 //		return err
 //	}
